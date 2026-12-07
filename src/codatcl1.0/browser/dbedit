@@ -3,127 +3,136 @@
 exec /usr/bin/wish -f "$0" ${1+"$@"}
 #
 
+set ::DEBUG 1
+proc dputs {msg} {
+    if {$::DEBUG} { puts $msg }
+}
 
-# standard packages
-
-package require Tix
-
+package require Tk 8.5
 package require Itcl
-package require Itk
 package require mysqltcl
 
 # coda package
 lappend auto_path $env(CODA)/$env(OSTYPE_MACHINE)/lib/codatcl
 package require Codatcl
 
-#
-# program structure:
-#
-#   proc NoteBook {w} -> chooseHost -> create Host object, create Display object
-#
-#
+catch {ttk::style theme use clam}
+ttk::style configure Header.TLabel -font {Helvetica 16 bold} -foreground blue -background white -anchor center
+ttk::style configure Dirty.TLabel  -foreground red
+ttk::style configure Clean.TLabel  -foreground gray60
 
-#
-# sergey: most important changes between 7.3 and 8.4
-#   class -> itcl::class
-#   body -> itcl::body
-#   info objects -> itcl::find objects
-#   @scope -> namespace inscope
-#
-#   if {[catch {namespace inscope ::Host $host set database $dbname} msg] == 1} {
-#     -> if {[catch {mysqluse $mysql $dbname} msg] == 1} {
-#
-#   if {[catch {namespace inscope ::Host $host get tables} msg] == 1} {
-#     -> if {[catch {mysqlinfo $mysql tables} msg] == 1} {
-#
-#
-#
-# TODO
-#  remove hostlist
-#
+###############################################################################
+# Scrolled frame helper (used only by the small TableDef fields editor)
+###############################################################################
+proc createScrolledFrame {w {height ""}} {
+    ttk::frame $w
+    if {$height ne ""} {
+        canvas $w.c -highlightthickness 0 -borderwidth 0 -height $height \
+            -xscrollcommand [list $w.hsb set] -yscrollcommand [list $w.vsb set]
+    } else {
+        canvas $w.c -highlightthickness 0 -borderwidth 0 \
+            -xscrollcommand [list $w.hsb set] -yscrollcommand [list $w.vsb set]
+    }
+    ttk::scrollbar $w.vsb -orient vertical   -command [list $w.c yview]
+    ttk::scrollbar $w.hsb -orient horizontal -command [list $w.c xview]
+    ttk::frame $w.c.inner
 
-####################################
-#
-# CLASS DEFINITIONS
-#
-####################################
+    $w.c create window 0 0 -window $w.c.inner -anchor nw
+    bind $w.c.inner <Configure> [list apply {{c} {
+        $c configure -scrollregion [$c bbox all]
+    }} $w.c]
 
+    grid $w.c   -row 0 -column 0 -sticky nsew
+    grid $w.vsb -row 0 -column 1 -sticky ns
+    grid $w.hsb -row 1 -column 0 -sticky ew
+    grid rowconfigure    $w 0 -weight 1
+    grid columnconfigure $w 0 -weight 1
+
+    return $w.c.inner
+}
+
+###############################################################################
+# Host Class
+###############################################################################
 itcl::class Host {
     constructor {hostname} {}
     destructor  {}
-    private common hostlist	;# list of hosts w/ connected msql servers
-    set hostlist {}
+    private common hostlist {}
 
-    private variable name ;# name must be replaced everywhere with mysqlhandler (?)
-    private common mysqlhandler
+    private variable name
+    private common mysqlhandler ""
+    private common current_db ""
     public proc get_mysqlhandler {} {return $mysqlhandler}
+    public proc use_db {dbname}
 
-    private variable dblist
+    private variable dblist {}
 
     public method find_dbs  {}
     public method get       {option}
-    public proc   get_hostlist  {} {return $hostlist}
+    public proc   get_hostlist {} {return $hostlist}
 }
 
-itcl::body Host::constructor { {hostname} } {
-    # check to see if an object with connection to host exists
+itcl::body Host::constructor {hostname} {
     if {[lsearch -exact $hostlist $hostname] != -1} {
-	tk_dialog .err ERROR "Connection to $name already exists" {error} 0 "DISMISS"
-	return   -code error "Connection to $name already exists"
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "Connection to $hostname already exists"
+        return -code error "Connection to $hostname already exists"
     }
 
-
-    # connect to mysql server; if there's an error ...
     if {[catch {mysqlconnect -host $hostname -user clasrun -password ""} mysqlhandler] == 1} {
-	tk_dialog .err ERROR "$mysqlhandler" {error} 0 "DISMISS"
-	return   -code error "$mysqlhandler"
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "$mysqlhandler"
+        return -code error "$mysqlhandler"
     } else {
-	puts "MYSQLCONNECT: mysqlhandler >$mysqlhandler<"
+        dputs "MYSQLCONNECT: mysqlhandler >$mysqlhandler<"
     }
 
-
+    set current_db ""
     set name $hostname
     lappend hostlist $name
     return
 }
 
+itcl::body Host::use_db {dbname} {
+    if {$dbname eq "" || $current_db eq $dbname} {return}
+    if {[catch {mysqluse $mysqlhandler $dbname} msg] == 1} {
+        return -code error $msg
+    }
+    set current_db $dbname
+    return
+}
+
 itcl::body Host::get {option} {
     switch -- $option {
-	-name     {return $name}
-	-dblist   {return $dblist}
-	-hostlist {return $hostlist}
+        -name     {return $name}
+        -dblist   {return $dblist}
+        -hostlist {return $hostlist}
     }
     error "Host::get bad option \"$option\""
 }
 
 itcl::body Host::destructor {} {
-    $name disconnect
+    catch {$name disconnect}
     set index [lsearch -exact $hostlist $name]
     if {$index != -1} {
-	set hostlist [lreplace $hostlist $index $index]
+        set hostlist [lreplace $hostlist $index $index]
     }
     return
 }
 
-
 itcl::body Host::find_dbs {} {
-    # returns: error if error in talking to msql server
-    #          number of dbs found if no error
-
-    # Get databases for host
     if {[catch {mysqlinfo $mysqlhandler databases} msg] == 1} {
-	tk_dialog .err ERROR "$msg" {error} 0 "DISMISS"
-	return -code error $msg
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" -message "$msg"
+        return -code error $msg
     } else {
-
-	# TODO: must select only databases with names starting from 'daq_'
-	set dblist [lsort $msg]
-
+        set dblist [lsort $msg]
     }
     return [llength $msg]
 }
-####################
 
+###############################################################################
+# Display Class
+###############################################################################
 itcl::class Display {
     constructor {hostname} {}
     destructor  {}
@@ -134,18 +143,18 @@ itcl::class Display {
     private variable id
     private variable edit
     private variable flash
+    private variable page 0
+    private variable pagesize 200
 
-    private variable mysql ;# mysql handler
+    private variable mysql
     
-    # Store the widget name, value, and indexname (unique name)
-    # of field currently in focus before its value is changed.
     private variable focus_value
     private variable focus_widget
     private variable focus_indexname
     
-    private common counter 0;	# keep counter to number new displays
-    private common displaylist;	# keep array of lists of active displays
-    set displaylist(init)  0
+    private common counter 0
+    private common displaylist
+    array set displaylist {init 0}
     public  proc   get_counter     {}         {return $counter}
     public  proc   get_displaylist {hostname} {return $displaylist($hostname)}
 
@@ -156,22 +165,16 @@ itcl::class Display {
     public method bind_db   {dbname window}
     public method flash_on  {}
     public method flash_off {}
-
-    public method deiconify  {} {}
-    public method withdraw   {} {}
 }
 
 itcl::body Display::constructor {hostname} {
-    # check to see if hostname exists
-    set index [lsearch [Host::get_hostlist] $hostname]
-    if {$index == -1} {
-	tk_dialog .err ERROR "Connection to $hostname does NOT exist" {error} 0 "DISMISS"
-	return   -code error "Connection to $hostname does NOT exist"
+    if {[lsearch -exact [Host::get_hostlist] $hostname] == -1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "Connection to $hostname does NOT exist"
+        return -code error "Connection to $hostname does NOT exist"
     }
 
     set mysql [Host::get_mysqlhandler]
-puts "Display: set mysql handler to >$mysql<"
-    
     incr counter
     set host  $hostname
     set db    ""
@@ -179,6 +182,8 @@ puts "Display: set mysql handler to >$mysql<"
     set id    $counter
     set edit  normal
     set flash off
+    set page  0
+    set pagesize 200
     set focus_value ""
     set focus_widget ""
     set focus_indexname ""
@@ -190,94 +195,99 @@ puts "Display: set mysql handler to >$mysql<"
 
 itcl::body Display::get {option} {
     switch -- $option {
-	-host    {return $host}
-	-db      {return $db}
-	-table   {return $table}
-	-id      {return $id}
-	-window  {return [.fright.n subwidget editors:dbedit:$host$id]}
-	-edit    {return $edit}
-	-flash   {return $flash}
-	-fvalue  {return $focus_value}
-	-fwidget {return $focus_widget}
-	-fname   {return $focus_indexname}
-	-counter {return $counter}
-	-mysql   {return $mysql}
-   }
+        -host     {return $host}
+        -db       {return $db}
+        -table    {return $table}
+        -id       {return $id}
+        -window   {return .fright.n.tab$id}
+        -edit     {return $edit}
+        -flash    {return $flash}
+        -fvalue   {return $focus_value}
+        -fwidget  {return $focus_widget}
+        -fname    {return $focus_indexname}
+        -counter  {return $counter}
+        -mysql    {return $mysql}
+        -page     {return $page}
+        -pagesize {return $pagesize}
+    }
     error "Display::get bad option \"$option\""
 }
 
 itcl::body Display::set_it {option a} {
     switch -- $option {
-	-table   {set table $a; return}
-	-fvalue  {set focus_value $a; return}
-	-fwidget {set focus_widget $a; return}
-	-fname   {set focus_indexname $a; return}
+        -table    {set table $a; return}
+        -fvalue   {set focus_value $a; return}
+        -fwidget  {set focus_widget $a; return}
+        -fname    {set focus_indexname $a; return}
+        -page     {set page $a; return}
+        -pagesize {set pagesize $a; return}
     }
     error "Display::set_it bad option \"$option\""
 }
 
 itcl::body Display::destructor {} {
-    set index [lsearch -exact $displaylist($host) $id]
-    if {$index != -1} {
-	set displaylist [lreplace $displaylist($host) $index $index]
+    if {[info exists displaylist($host)]} {
+        set index [lsearch -exact $displaylist($host) $id]
+        if {$index != -1} {
+            set displaylist($host) [lreplace $displaylist($host) $index $index]
+        }
     }
     
     catch {delete object ${host}_${db}_$table.obj}
-    
-    destroy [get -window]
+    catch {destroy .text_$host$id}
+    catch {unset ::editViewMode($host,$id)}
+    catch {unset ::searchTerm($host,$id)}
+    set win [get -window]
+    catch {.fright.n forget $win}
+    catch {destroy $win}
     return
 }
 
-
 itcl::body Display::set_db {dbname} {
-
-puts "Display::set_db: >$mysql< >$dbname<"
-
-    if {[catch {mysqluse $mysql $dbname} msg] == 1} {
-	return -code error $msg
+    if {[catch {Host::use_db $dbname} msg] == 1} {
+        return -code error $msg
     }
-
-    # binding to set current database when mouse enters window
-    bind [.fright.n subwidget editors:dbedit:$host$id] <Enter> "$this bind_db $dbname %W"
-    
+    bind [get -window] <Enter> "$this bind_db $dbname %W"
     set db $dbname
 }
 
 itcl::body Display::bind_db {dbname window} {
-    if {"$window" == "[get -window]"} {
-	if {[catch {mysqluse $mysql $dbname} msg] == 1} {
-	    tk_dialog .err ERROR "$msg" {error} 0 "DISMISS"
-	    return
-	}
+    if {$window eq [get -window]} {
+        if {[catch {Host::use_db $dbname} msg] == 1} {
+            tk_messageBox -parent .fright -icon error -type ok -title "ERROR" -message "$msg"
+            return
+        }
     }
     return
 }
 
 itcl::body Display::set_edit {a} {
-    if {("[string tolower $a]" == "on")   || \
-        ("[string tolower $a]" == "true") || ($a == 1)} {
-    	set edit normal
-    } elseif {("[string tolower $a]" == "off")   || \
-              ("[string tolower $a]" == "false") || ($a == 0)} {
-    	set edit disabled
+    set la [string tolower $a]
+    if {$la in {on true 1}} {
+        set edit normal
+    } elseif {$la in {off false 0}} {
+        set edit disabled
     }
     return
 }
 
 itcl::body Display::flash_on {} {
-    flashOn [get -window].f2.f2.f1.label2
+    if {$flash eq "on"} {return}
+    [get -window].f2.f2.f1.label2 configure -style Dirty.TLabel
     set flash on
     return
 }
 
 itcl::body Display::flash_off {} {
-    flashOff [get -window].f2.f2.f1.label2
+    if {$flash eq "off"} {return}
+    [get -window].f2.f2.f1.label2 configure -style Clean.TLabel
     set flash off
     return
 }
 
-####################
-
+###############################################################################
+# Table Class
+###############################################################################
 itcl::class Table {
     constructor {hostname dbname tablename} {}
     destructor  {}
@@ -285,140 +295,95 @@ itcl::class Table {
     private variable db
     private variable host
     private variable table
-    private variable names	;# list of field names
-    private variable types	;# list of field types
-    private variable sizes	;# list of field sizes
-    private variable nulls	;# list of field nulls
-    private variable keys 	;# list of field keys
+    private variable names {}
+    private variable types {}
+    private variable sizes {}
+    private variable nulls {}
+    private variable keys  {}
     
-    private variable data	;# list of lists
-    private variable datarows	;# no. entries/field
-    private variable datacols	;# no. fields
+    private variable data {}
+    private variable datarows 0
+    private variable datacols 0
     
-    private variable index	;# index no. of unique fieldname in "names"
-    private variable indexname	;# unique fieldname in "names"
-    private variable indextype	;# type of unique fieldname in "names"
-    private variable indexvals	;# values of unique fieldname
+    private variable index -1
+    private variable indexname {}
+    private variable indextype {}
+    private variable indexvals {}
     
-    private variable deletions	;# list of deleted rows
-    private variable display	;# host's display number if actually
-				 # displayed, else -1
+    private variable deletions ""
+    private variable display -1
     
-    public method get           {options}
-    public method set_it        {options a}
-    public method find_fields   {}
-    public method find_data     {}
+    public method get         {option}
+    public method set_it      {option a}
+    public method update_cell {row col val}
+    public method find_fields {}
+    public method find_data   {}
 }
 
 itcl::body Table::constructor {hostname dbname tablename} {
-    # Only become an object under certain conditions.
-    # First, see if host object exists:
     if {[lsearch -exact [Host::get_hostlist] $hostname] == -1} {
-	tk_dialog .err ERROR "No connection to \"$hostname\" msql server exists" {error} 0 "DISMISS"
-	return   -code error "No connection to \"$hostname\" msql server exists"
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "No connection to \"$hostname\" mysql server exists"
+        return -code error "No connection to \"$hostname\" mysql server exists"
     }
-    
-puts "11"
 
-    # Next, see if host object has a database called $dbname:
     if {[lsearch -exact [$hostname.obj get -dblist] $dbname] == -1} {
-	tk_dialog .err ERROR "No database \"$dbname\" exists" {error} 0 "DISMISS"
-	return   -code error "No database \"$dbname\" exists"
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "No database \"$dbname\" exists"
+        return -code error "No database \"$dbname\" exists"
     }
-    
-puts "12"
 
-    # Finally, see if db object has a table called $tablename:
     if {[lsearch -exact [${hostname}_$dbname.obj get -tables] $tablename] == -1} {
-	tk_dialog .err ERROR "No table \"$tablename\" exists" {error} 0 "DISMISS"
-	return   -code error "No table \"$tablename\" exists"
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "No table \"$tablename\" exists"
+        return -code error "No table \"$tablename\" exists"
     }
 
-puts "13"
-
-    set name  ${hostname}_${dbname}_$tablename
     set db    $dbname
     set host  $hostname
     set table $tablename
-    set data      {}
-    set datarows  {0}
-    set datacols  {0}
-    set index     {-1}
-    set indexname {}
-    set indextype {}
-    set indexvals {}
-    set deletions ""
-    set display   {-1}
-    
-    # Note: although the defined fields in a table may not change, it is
-    # possible to delete the table and recreate it with different fields.
-    # Thus, this constructor will NOT go out and find the fields. It will
-    # be done just before the user needs to use the field values.
-    
     return
 }
 
 itcl::body Table::get {option} {
     switch -- $option {
-	-host      {return $host}
-	-db        {return $db}
-	-table     {return $table}
-	-names     {return $names}
-	-types     {return $types}
-	-sizes     {return $sizes}
-	-nulls     {return $nulls}
-	-keys      {return $keys}
-	-data      {return $data}
-	-datarows  {return $datarows}
-	-datacols  {return $datacols}
-	-index     {return $index}
-	-indexname {return $indexname}
-	-indextype {return $indextype}
-	-indexvals {return $indexvals}
-	-deletions {return $deletions}
-	-display   {return $display}
+        -host      {return $host}
+        -db        {return $db}
+        -table     {return $table}
+        -names     {return $names}
+        -types     {return $types}
+        -sizes     {return $sizes}
+        -nulls     {return $nulls}
+        -keys      {return $keys}
+        -data      {return $data}
+        -datarows  {return $datarows}
+        -datacols  {return $datacols}
+        -index     {return $index}
+        -indexname {return $indexname}
+        -indextype {return $indextype}
+        -indexvals {return $indexvals}
+        -deletions {return $deletions}
+        -display   {return $display}
     }
     error "Table::get bad option \"$option\""
 }
 
 itcl::body Table::set_it {option a} {
     switch -- $option {
-	-indexvals {set indexvals $a; return}
-	-deletions {set deletions $a; return}
-	-display   {set display $a; return}
+        -indexvals {set indexvals $a; return}
+        -deletions {set deletions $a; return}
+        -display   {set display $a; return}
     }
     error "Table::set_it bad option \"$option\""
 }
 
-
-
-
-#msql
-#Table::find_fields: names >name code inputs outputs first next inuse<
-#Table::find_fields: types >CHAR CHAR CHAR CHAR CHAR CHAR CHAR<
-#Table::find_fields: sizes >32 512 400 400 32 32 32<
-#Table::find_fields: nulls >1 1 1 1 1 1 1<
-#Table::find_fields: keys >2 0 0 0 0 0 0<
-#mysql
-#Table::find_fields: fieldinfo1 >name code inputs outputs first next inuse<
-#Table::find_fields: fieldinfo2 >{var string} blob blob blob {var string} {var string} {var string}<
-#Table::find_fields: fieldinfo3 >32 65535 65535 65535 32 32 32<
-#Table::find_fields: fieldinfo4 >1 0 0 0 0 0 0<
-
+itcl::body Table::update_cell {row col val} {
+    lset data $row $col $val
+    return
+}
 
 itcl::body Table::find_fields {} {
-    # returns: error if error in talking to msql server
-    #          number of tables found if no error
-
     set mysql [Host::get_mysqlhandler]
-puts "Table::find_fields:: set mysql handler to >$mysql<"
-
-puts "Table::find_fields: table >$table<"
-
-
-    #
-    # get field definition data
-    #
 
     set index {-1}
     set names {}
@@ -428,144 +393,90 @@ puts "Table::find_fields: table >$table<"
     set nulls {}
     set keys  {}
 
-    if {[catch {mysqlcol $mysql $table name} msg] == 1} {
-    puts "Table::find_fields: ERROR >$msg<"
-	return -code error $msg
-    } else {
-	set names $msg
+    if {[catch {mysqlcol $mysql $table name} names] == 1} {
+        return -code error $names
     }
-    if {$names == ""} {return 0}
+    if {$names eq ""} {return 0}
 
-    if {[catch {mysqlcol $mysql $table type} msg] == 1} {
-    puts "Table::find_fields: ERROR >$msg<"
-	return -code error $msg
-    } else {
-	set typestmp $msg
+    if {[catch {mysqlcol $mysql $table type} typestmp] == 1} {
+        return -code error $typestmp
     }
-    if {$typestmp == ""} {return 0}
+    if {$typestmp eq ""} {return 0}
 
-    if {[catch {mysqlcol $mysql $table length} msg] == 1} {
-    puts "Table::find_fields: ERROR >$msg<"
-	return -code error $msg
-    } else {
-	set sizes $msg
+    if {[catch {mysqlcol $mysql $table length} sizes] == 1} {
+        return -code error $sizes
     }
-    if {$sizes == ""} {return 0}
+    if {$sizes eq ""} {return 0}
 
-    if {[catch {mysqlcol $mysql $table prim_key} msg] == 1} {
-    puts "Table::find_fields: ERROR >$msg<"
-	return -code error $msg
-    } else {
-	set keys $msg
+    if {[catch {mysqlcol $mysql $table prim_key} keys] == 1} {
+        return -code error $keys
     }
-    if {$keys == ""} {return 0}
+    if {$keys eq ""} {return 0}
 
-
-    #
-    # fill null, other corrections if necessary
-    #
-    for {set i 0} {$i < [llength $names]} {incr i} {
-	lappend nulls 0
+    foreach _ $names {
+        lappend nulls 0
     }
 
-
-#sergey (may not need to do it for INT and REAL ...
-    #replace 'var string' by CHAR
-    for {set i 0} {$i < [llength $typestmp]} {incr i} {
-    set next    [lindex $typestmp $i]
-puts "333 >$next<"
-	if {$next == "blob"} {
-	lappend types "CHAR"
-	} elseif {$next == "string"} {
-	lappend types "CHAR"
-	} elseif {$next == "var string"} {
-	lappend types "CHAR"
-	} elseif {$next == "long"} {
-	lappend types "INT"
-	} elseif {$next == "float"} {
-	lappend types "REAL"
-	} elseif {$next == "double"} {
-	lappend types "REAL"
-	} else {
-puts "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! UNKNOWN TYPE >$next< !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
-	lappend types $next}
+    foreach next $typestmp {
+        switch -- $next {
+            "blob" - "string" - "var string" { lappend types "CHAR" }
+            "long"                           { lappend types "INT" }
+            "float" - "double"               { lappend types "REAL" }
+            default {
+                dputs "UNKNOWN TYPE >$next<"
+                lappend types $next
+            }
+        }
     }
 
-
-
-puts "Table::find_fields: names >$names<"
-puts "Table::find_fields: types >$types<"
-puts "Table::find_fields: sizes >$sizes<"
-puts "Table::find_fields: nulls >$nulls<"
-puts "Table::find_fields: keys >$keys<"
-
-
-    # search for "name" or "index" among field-names list & store its index,
-    # name and type since they're useful for manipulating rows.
-    # index = position that the unique field is in the row data
-    #       = -1 if none
     set index     [lsearch -exact $names {name}]
     set indexname {name}
     set indextype [lindex $types $index]
     
-    # do the same for "index" if "name" not present
     if {$index == -1} {
-	set index     [lsearch -exact $names {index}]
-	set indexname {index}
-	set indextype [lindex $types $index]
+        set index     [lsearch -exact $names {index}]
+        set indexname {index}
+        set indextype [lindex $types $index]
     }
     
     if {$index == -1} {
-	set indexname {}
-	set indextype {}
+        set indexname {}
+        set indextype {}
     }
 
-    return [llength $names];#    return [llength $fieldinfo]
+    return [llength $names]
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 itcl::body Table::find_data {} {
-
     set mysql [Host::get_mysqlhandler]
-puts "Table::find_data: set mysql handler to >$mysql<"
+    
+#    set Fields [join $names ,]
+#    set querycmd "SELECT $Fields FROM $table"
 
-    # construct msql query command
-    set Fields [join $names ,]
-    set querycmd "SELECT $Fields FROM $table"
+    set Fields "`[join $names "`,`"]`"
+    set querycmd "SELECT $Fields FROM `$table`"
 
-    # get all data
+dputs "QUERY: $querycmd"
 
     if {[catch {mysqlsel $mysql $querycmd -list} data] == 1} {
-	tk_dialog .err ERROR "Table::find_data: $data" {error} 0 "DISMISS"
-	return
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "Table::find_data: $data"
+        return
     }
-    set datarows [mysqlsel $mysql $querycmd]; # number rows
-    set datacols [mysqlresult $mysql cols]; # number of columns
+    set datarows [llength $data]
+    set datacols [llength $names]
 
-puts "Table::find_data1: >$data<"
-puts "Table::find_data2: >$datarows<"
-puts "Table::find_data3: >$datacols<"
- 
-    if {$data == ""} {
-	tk_dialog .err ERROR "Table::find_data: No data in $table" {error} 0 "DISMISS"
-	return
+    if {$datarows == 0} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "Table::find_data: No data in $table"
+        return
     }
     return
 }
 
-####################
-
+###############################################################################
+# Database Class
+###############################################################################
 itcl::class Database {
     constructor {dbase dbhost} {}
     destructor  {}
@@ -573,504 +484,420 @@ itcl::class Database {
     private variable host
     private variable db
     private variable name
-    private variable tablelist
+    private variable tablelist {}
     
     public method get {option}
     public method find_tables {}
     public method set_current {dis} {}
 }
 
-
 itcl::body Database::constructor {dbase dbhost} {
-    # Only become an object under certain conditions.
-    # First, see if host object exists:
     if {[lsearch -exact [Host::get_hostlist] $dbhost] == -1} {
-	tk_dialog .err ERROR "No connection to \"$dbhost\" msql server exists" {error} 0 "DISMISS"
-	return   -code error "No connection to \"$dbhost\" msql server exists"
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "No connection to \"$dbhost\" mysql server exists"
+        return -code error "No connection to \"$dbhost\" mysql server exists"
     }
     
-    # Next, see if host object has a database called $dbase:
     if {[lsearch -exact [$dbhost.obj get -dblist] $dbase] == -1} {
-	tk_dialog .err ERROR "No database \"$dbase\" exists" {error} 0 "DISMISS"
-	return   -code error "No database \"$dbase\" exists"
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "No database \"$dbase\" exists"
+        return -code error "No database \"$dbase\" exists"
     }
     
     set name ${dbhost}_$dbase
     set host $dbhost
     set db   $dbase
-    set tablelist {}
-    
-    # Note: we'll find all the tables only when this dbase is displayed
-    # and the table widget is used to list the available tables since
-    # this info could easily become outdated between this object's creation
-    # and when the user wants to find the tables.
-    
     return
 }
 
 itcl::body Database::get {option} {
     switch -- $option {
-	-db     {return $db}
-	-host   {return $host}
-	-name   {return $name}
-	-tables {return $tablelist}
+        -db     {return $db}
+        -host   {return $host}
+        -name   {return $name}
+        -tables {return $tablelist}
     }
     error "Database::get bad option \"$option\""
 }
 
 itcl::body Database::set_current {dis} {
-    # make this the current database for a host/display
-    
-    set mysql [Host::get_mysqlhandler]
-    if {[catch {mysqluse $mysql $db} msg] == 1} {
-	tk_dialog .err ERROR "$msg" {error} 0 "DISMISS"
-	return
+    if {[catch {Host::use_db $db} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" -message "$msg"
+        return
     }
     return
 }
 
-
-
 itcl::body Database::find_tables {} {
-    # returns: error if error in talking to msql server
-    #          number of tables found if no error
-
     set mysql [Host::get_mysqlhandler]
-puts "Database::find_tables: set mysql handler to >$mysql<"
-
-    if {("$host" == "") || ("$db" == "")} {return 0}
-
-    # Get tables for current db in host
+    if {$host eq "" || $db eq ""} {return 0}
 
     if {[catch {mysqlinfo $mysql tables} msg] == 1} {
-puts "Database::find_tables: ERROR >$msg<"
-	# instead of returning an error, return blank list of tables
-	set tablelist ""
-	return 0
+        set tablelist ""
+        return 0
     }
     
     set tablelist [lsort $msg]
     return [llength $msg]
 }
 
-
-###############################################################################
-################################ procedures ###################################
-###############################################################################
-
-# Get rid of dangerous behavior. Prevent entry widgets
-# changing value without being entered in the database.
+# Prevent accidental value changes via Tab or middle-click paste
 bind all <Tab> {}
 bind Entry <ButtonRelease-2> {}
+bind TEntry <ButtonRelease-2> {}
 
-####################################
+###############################################################################
+# Main Window Setup
+###############################################################################
 wm withdraw .
-####################################
-proc destroy_callback {args} {
-  if { "$args" == ".fright" } {
-    puts "DBEDIT: runcontrol has quit."
-    exit
-  }
+
+proc destroy_callback {w} {
+    if {$w eq ".fright"} {
+        exit
+    }
 }
 
-if { [lsearch $argv -embed] != -1 } {
-    puts "connect to RC"
-    if { [catch "rcframe .fright dbedit"] } {
-#standalone window
-    puts "RC 1"
-	toplevel .fright
-	wm geometry .fright 900x750
-	wm maxsize .fright 1000 750
-	set embedded 0
+if {[lsearch -exact $argv -embed] != -1} {
+    if {[catch {rcframe .fright dbedit}]} {
+        toplevel .fright
+        wm geometry .fright 900x750
+        wm maxsize .fright 1200 1500
+        set embedded 0
     } else {
-#runcontrol window
-    puts "RC 2"
-	update 
-	update
-	update
-	set wh [wm maxsize .fright]
-	puts "wh is $wh"
-	set width [lindex $wh 0]
-	set height [lindex $wh 1]
-	puts "$width $height"
-	
-	wm maxsize .fright $width $height
-	.fright configure -width $width -height $height
-	wm geometry .fright ${width}x${height}
-	set embedded 1
-	bind .fright <Destroy> "destroy_callback %W"
+        update
+        lassign [wm maxsize .fright] width height
+        wm maxsize .fright $width $height
+        .fright configure -width $width -height $height
+        wm geometry .fright ${width}x${height}
+        set embedded 1
+        bind .fright <Destroy> {destroy_callback %W}
     }
 } else {
     toplevel .fright
     wm geometry .fright 900x750
-    wm maxsize .fright 1000 750
+    wm maxsize .fright 1200 1500
     set embedded 0
-    bind .fright <Destroy> "destroy_callback %W"
+    bind .fright <Destroy> {destroy_callback %W}
 }
 
 wm title .fright "CODA 2.0   dbedit"
 
 proc NoteBook {w} {
-    global env
-    set top $w
-    #----------------------------------------------------------------------
-    # Create the ListNoteBook with nice icons
-    #----------------------------------------------------------------------
-    
-puts "111 $top"
-    tixNoteBook ${top}.n -ipadx 6 -ipady 6
-puts "222"
-
-# Sergey: need it ? if yes, need about.xpm
-#    set img0 [tix getimage about]
-
-    ${top}.n add editors:dbedit -label dbedit
-
-    # We use these options to set the sizes of the subwidgets inside the
-    # notebook, so that they are well-aligned on the screen.
-    #
-    set name [tixOptionName ${top}.n]
-    option add *$name*TixControl*entry.width 10
-    option add *$name*TixControl*label.width 18
-    option add *$name*TixControl*label.anchor e
-    
-    pack .fright.n -expand yes -fill both
+    ttk::notebook ${w}.n
+    ttk::frame ${w}.n.main -padding 6
+    ${w}.n add ${w}.n.main -text "dbedit"
+    pack ${w}.n -expand yes -fill both
 }
 
 NoteBook .fright
 global env dbeditTop
 
-set dbeditTop [.fright.n subwidget editors:dbedit]
+set dbeditTop .fright.n.main
 
-##image create photo codaImage -palette 3/3/3 \
-##	-file $env(CODA)/common/images/gif/RCLogo.gif
-	
-##image create photo msqlImage \
-##	-file $env(CODA)/common/images/gif/mysql.gif
-		
-frame $dbeditTop.f1 -relief ridge -borderwidth 2 -background white
+ttk::frame $dbeditTop.f1 -relief ridge -borderwidth 2
+ttk::frame $dbeditTop.f2 -relief ridge -borderwidth 2 -padding 6
 
-##label $dbeditTop.f1.label1 \
-##    -image codaImage
+ttk::button $dbeditTop.f2.button \
+    -command {exit} \
+    -text "Quit"
 
-##label $dbeditTop.f1.label2 \
-##    -image msqlImage
-	
-##pack $dbeditTop.f1.label1 -pady 1
-##pack $dbeditTop.f1.label2 -pady 1
+ttk::label $dbeditTop.f2.label \
+    -relief ridge \
+    -borderwidth 2 \
+    -text "MySQL Browser" \
+    -style Header.TLabel \
+    -padding 6
 
-frame $dbeditTop.f2 -relief ridge -borderwidth 2
+ttk::frame $dbeditTop.f2.hostf
+ttk::label $dbeditTop.f2.hostf.lbl -text "HOST: "
+ttk::combobox $dbeditTop.f2.hostf.cb -width 18
 
-button $dbeditTop.f2.button \
-	-command {exit} \
-	-text "    Quit    "
+set defaultHost "localhost"
+if {[info exists env(MYSQL_HOST)] && $env(MYSQL_HOST) ne ""} {
+    set defaultHost $env(MYSQL_HOST)
+}
+$dbeditTop.f2.hostf.cb configure -values [lsort -unique [list localhost $defaultHost]]
+$dbeditTop.f2.hostf.cb set $defaultHost
 
-label $dbeditTop.f2.label \
-	-background white \
-	-foreground blue \
-	-anchor center \
-	-relief ridge \
-	-borderwidth 2 \
-	-text "MySQL Browser" \
-	-font "-*-helvetica-bold-r-normal--20-*-*-*-*-*-*-*"
+bind $dbeditTop.f2.hostf.cb <<ComboboxSelected>> {chooseHost [%W get]}
+bind $dbeditTop.f2.hostf.cb <Return>             {chooseHost [%W get]}
 
-tixComboBox $dbeditTop.f2.host \
-	-command chooseHost \
-	-editable true \
-	-value localhost \
-	-fancy true \
-	-label "HOST: " \
-	-history false \
-	-prunehistory true
+ttk::label $dbeditTop.f2.status -text "" -anchor w
 
+pack $dbeditTop.f2.hostf.lbl -side left
+pack $dbeditTop.f2.hostf.cb  -side left -fill x -expand 1
 
-# set default host
-set hostdata $env(MYSQL_HOST)
-$dbeditTop.f2.host insert end $hostdata
-
-
-
-pack $dbeditTop.f2.label  \
-     $dbeditTop.f2.host   \
-     -fill x -expand 1
-if { $embedded == 0 } {
-  pack $dbeditTop.f2.button \
-   -fill x -expand 1
-}	
+pack $dbeditTop.f2.label $dbeditTop.f2.hostf $dbeditTop.f2.status -fill x -expand 1 -pady 4
+if {$embedded == 0} {
+    pack $dbeditTop.f2.button -fill x -expand 1 -pady 4
+}
 pack $dbeditTop.f1 -side left -fill y -anchor nw
 pack $dbeditTop.f2 -side left -anchor nw
 
-####################################
+###############################################################################
+# Lazy Secondary Windows
+###############################################################################
+proc ensureTextWin {host dis} {
+    if {[winfo exists .text_$host$dis]} {return}
 
-# Non-blocking message window
-toplevel .warn
-wm withdraw .warn
-wm geometry .warn 200x80
-wm title .warn "MESSAGE"
-
-message .warn.message -cursor watch
-pack    .warn.message -fill both -expand 1
-
-####################################
-
-# DATABASE window-generating procedure
-proc dbWindow {host dis} {
-
-    #.fright.n subwidget hlist add editors:dbedit:$host$dis -itemtype text \
-    #-text "msql $host" -under 0
-    .fright.n add editors:dbedit:$host$dis -label "$host"
-
-    
-######
-
-    # Text input window for long, character database entries.
-    # Associated with a particular display
     toplevel .text_$host$dis
     wm withdraw .text_$host$dis
-    wm geometry .text_$host$dis 350x100
+    wm geometry .text_$host$dis 350x120
     wm title    .text_$host$dis "Text Input for $host #$dis"
-    wm protocol .text_$host$dis WM_DELETE_WINDOW "wm withdraw .text_$host$dis"
+    wm protocol .text_$host$dis WM_DELETE_WINDOW [list wm withdraw .text_$host$dis]
 
-    tixScrolledText .text_$host$dis.tixst -scrollbar y
-    .text_$host$dis.tixst subwidget text config -wrap word
+    ttk::frame .text_$host$dis.sf
+    text .text_$host$dis.text -wrap word -yscrollcommand [list .text_$host$dis.vsb set]
+    ttk::scrollbar .text_$host$dis.vsb -orient vertical -command [list .text_$host$dis.text yview]
+    pack .text_$host$dis.vsb -in .text_$host$dis.sf -side right -fill y
+    pack .text_$host$dis.text -in .text_$host$dis.sf -side left -fill both -expand 1
 
-    frame  .text_$host$dis.f -borderwidth 2 -relief groove
-    button .text_$host$dis.f.button1 \
-	-width 7 \
-	-text "APPLY"
-
-    button .text_$host$dis.f.button2 \
-	-width 7 \
-	-text "DISMISS" \
-	-command "wm withdraw .text_$host$dis"
+    ttk::frame  .text_$host$dis.f -borderwidth 2 -relief groove -padding 4
+    ttk::button .text_$host$dis.f.button1 -width 8 -text "APPLY"
+    ttk::button .text_$host$dis.f.button2 -width 8 -text "DISMISS" \
+        -command [list wm withdraw .text_$host$dis]
 
     pack .text_$host$dis.f.button1 .text_$host$dis.f.button2 \
-	-side left -padx 20 -fill x -expand 1
-    pack .text_$host$dis.f -fill x -side bottom
-    pack .text_$host$dis.tixst -fill both -expand 1
-	
-###### .f2
-
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2
-    
-###### .f2.f1
-
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f1
-    
-    # When focus not in table entry widgets, disable text input window
-    bind [.fright.n subwidget editors:dbedit:$host$dis].f2.f1 <FocusIn> "textWinDisable $host $dis"
-	   
-###### .f2.f1.f1
-
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1 -relief groove -borderwidth 2
-
-    label [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.label1 \
-	-text "Server $host" \
-	-anchor center \
-	-relief groove \
-	-borderwidth 2 \
-	-background gray95
-	
-    label [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.label2 \
-	-text "DATABASE" \
-	-anchor center 
-    
-    # Note: combo box selection is automatically
-    # given as the last argument to command
-    tixComboBox [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db \
-	-editable false \
-	-fancy true \
-	-label Database \
-	-listcmd "postDatabases  $host $dis" \
-	-command "chooseDatabase $host $dis" \
-	-options {entry.width 14}
-
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.f1 -height 10
-
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.label1 \
-	    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db -side left
-
-#    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.label2 \
-#	 [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db \
-#	 [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.f1 -fill x
-
-###### .f2.f1.f2
-
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2 -relief groove -borderwidth 2
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.f1 -height 15
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.f2 -height 15
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.f3 -height 10
-
-    label [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.label1 -text "TABLE" -height 2
-
-    tixComboBox [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table \
-	-editable false \
-	-label Table \
-	-fancy true \
-	-state disabled \
-	-listcmd "dbWindowFindTables  $host $dis [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table" \
-	-command "dbWindowChooseTable $host $dis" \
-	-options { entry.width 14 }
-
-    button [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.create \
-	-width 6 \
-	-text "Create" \
-	-command "wm deiconify   .table
-		  pack propagate .table.f1.f2.f1.f2.host 0
-		  pack propagate .table.f1.f2.f1.f2.db   0
-		  pack propagate .table.f1.f2.f2.f2.copy 0"
-
-    tixSelect [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.function \
-	-orientation horizontal \
-	-radio true \
-	-allowzero true
-
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.function add copy   -text "Copy" -width 6
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.function add delete -text Delete     -width 6
-
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.function subwidget delete config \
-	-command "deleteTable $host $dis"
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.function subwidget copy   config \
-	-command "copyTable $host $dis"
-
-    tixComboBox [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.tbl \
-	    -editable true \
-	    -fancy true \
-	    -state disabled \
-	    -options { entry.width 14 } \
-	    -listcmd "dbWindowFindTables  $host $dis [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.tbl"
-
-   [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.tbl subwidget entry config -width 17
-
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table  \
-	 [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.create \
-	 [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.function \
-	 [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.tbl -side left
-	 
-    pack propagate [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.f1 0
-
-###### .f2.f1.f3
-
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3 -relief groove -borderwidth 2
-    
-    label [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.label1 -text "EDITING" -height 2
-
-    tixSelect [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.editview \
-	-orientation horizontal \
-	-radio true \
-	-allowzero false \
-	-command "dbWindowEditView $host $dis"
-    
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.editview add edit -text Edit -width 4
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.editview add view -text View -width 4
-    
-    label [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.label2 -text "ROWS" -height 2
-
-    tixSelect [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.rowedit \
-	-orientation horizontal \
-	-radio true \
-	-allowzero true
-
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.rowedit add add      -text +      -width 1
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.rowedit add delete   -text "-"   -width 1
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.rowedit add undelete -text Undo -width 4
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.rowedit subwidget delete   config \
-	-command "deleteRow $host $dis"
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.rowedit subwidget add      config \
-	-command "addRow $host $dis"
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.rowedit subwidget undelete config \
-	-command "undeleteRow $host $dis"
-	
-    tixControl [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.row \
-	    -allowempty false \
-	    -integer true \
-	    -min 1 \
-	    -label "Row" \
-	    -options {
-	label.width 4
-	entry.width 3
-    }
-    
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.row config -value 1
-    
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.f1 -height 3
-
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.label1 \
-	 [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.editview \
-	 [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.label2 \
-	 [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.rowedit \
-	 [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.row \
-	 [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.f1 -side left
-	
-    puts " widget [.fright.n subwidget editors:dbedit:$host$dis].f2.f1"
-
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1 -anchor nw
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2 -anchor nw
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3 -anchor nw
-
-
-	     
-###### .f2.f2
-
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f2 -borderwidth 2
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f2.f1
-    
-    label [.fright.n subwidget editors:dbedit:$host$dis].f2.f2.f1.label1 \
-	-text "   FIELD VALUES   " \
-	-background gray95 \
-	-relief groove \
-	-borderwidth 2
-
-    label [.fright.n subwidget editors:dbedit:$host$dis].f2.f2.f1.label2 \
- 	-text "   Hit Enter To Save Changes   " \
- 	-foreground lightgray \
-	-relief groove \
-	-borderwidth 2  
-    
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f2.f1.label1 -anchor nw -side left
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f2.f1.label2 -anchor nw -side left -fill x
-
-    tixScrolledWindow [.fright.n subwidget editors:dbedit:$host$dis].f2.f2.data  -scrollbar auto
-    
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f2.f1   -anchor nw -fill x
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f2.data -anchor nw -fill both 
-#-expand 1
-
-###### .f2.f3
-
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f2.f3 -width 20
-
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f1 \
-	    -side top -anchor nw -fill x
-#    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f3 \
-#	    -side bottom -fill y \
-#	    -anchor nw
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2.f2 -side bottom -fill both -anchor nw 
-#-expand 1
-    
-###### .f3
-
-    frame [.fright.n subwidget editors:dbedit:$host$dis].f3 -height 20
-
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f3 -fill x
-    pack [.fright.n subwidget editors:dbedit:$host$dis].f2 -fill both 
-#-expand 1 -anchor nw
-
-    return [.fright.n subwidget editors:dbedit:$host$dis]
+        -side left -padx 10 -fill x -expand 1
+    pack .text_$host$dis.f  -fill x -side bottom
+    pack .text_$host$dis.sf -fill both -expand 1
 }
-####################################
 
-proc dbWindowDisplay {arg} {    
-    foreach i [Host::get_hostlist] {
-	if {("$arg" == "$i") || ("$arg" == "all")} {
-	    set displaylist [$i.obj get_dislist]
-	    foreach j $displaylist {
-		wm deiconify .$i$j
-	    }
-	}
+proc openTableDef {} {
+    if {[itcl::find objects -class TableDef tableDef.obj] eq ""} {
+        TableDef ::tableDef.obj
+        .table.f1.f2.f1.f2.host configure -values [Host::get_hostlist]
     }
+    wm deiconify .table
+    raise .table
 }
- 
+
+###############################################################################
+# Database Tab Window
+###############################################################################
+proc dbWindow {host dis} {
+    set tab .fright.n.tab$dis
+    ttk::frame $tab -padding 4
+    .fright.n add $tab -text "$host"
+    .fright.n select $tab
+
+    set ::editViewMode($host,$dis) "edit"
+    set ::searchTerm($host,$dis) ""
+
+    ttk::frame $tab.f2
+    ttk::frame $tab.f2.f1
+    bind $tab.f2.f1 <FocusIn> [list textWinDisable $host $dis]
+   
+    # Row 1: Host / Database selector / Search
+    ttk::frame $tab.f2.f1.f1 -relief groove -borderwidth 2 -padding 4
+    ttk::label $tab.f2.f1.f1.label1 \
+        -text "Server $host" \
+        -anchor center \
+        -relief groove \
+        -borderwidth 2 \
+        -padding {6 2}
+
+    ttk::label $tab.f2.f1.f1.dblbl -text "Database:"
+    ttk::combobox $tab.f2.f1.f1.db \
+        -state readonly \
+        -width 16 \
+        -postcommand [list postDatabases $host $dis]
+    bind $tab.f2.f1.f1.db <<ComboboxSelected>> [list apply {{h d w} {
+        chooseDatabase $h $d [$w get]
+    }} $host $dis %W]
+
+    ttk::label  $tab.f2.f1.f1.searchlbl -text "Search:"
+    ttk::entry  $tab.f2.f1.f1.search -width 18 -textvariable ::searchTerm($host,$dis)
+    ttk::button $tab.f2.f1.f1.searchbtn -text "Search" -width 7 \
+        -command [list doSearch $host $dis]
+    ttk::button $tab.f2.f1.f1.clearbtn  -text "Clear"  -width 6 \
+        -command [list clearSearch $host $dis]
+    bind $tab.f2.f1.f1.search <Return> [list doSearch $host $dis]
+
+    pack $tab.f2.f1.f1.label1    -side left -padx {0 10}
+    pack $tab.f2.f1.f1.dblbl     -side left -padx {0 4}
+    pack $tab.f2.f1.f1.db        -side left
+    pack $tab.f2.f1.f1.searchlbl -side left -padx {16 4}
+    pack $tab.f2.f1.f1.search    -side left
+    pack $tab.f2.f1.f1.searchbtn -side left -padx {4 2}
+    pack $tab.f2.f1.f1.clearbtn  -side left
+
+    # Row 2: Table selector & actions
+    ttk::frame $tab.f2.f1.f2 -relief groove -borderwidth 2 -padding 4
+    ttk::label $tab.f2.f1.f2.tbllbl -text "Table:"
+    ttk::combobox $tab.f2.f1.f2.table \
+        -state disabled \
+        -width 16 \
+        -postcommand [list dbWindowFindTables $host $dis $tab.f2.f1.f2.table]
+    bind $tab.f2.f1.f2.table <<ComboboxSelected>> [list apply {{h d w} {
+        dbWindowChooseTable $h $d [$w get]
+    }} $host $dis %W]
+
+    ttk::button $tab.f2.f1.f2.create \
+        -width 7 \
+        -text "Create" \
+        -command openTableDef
+
+    ttk::button $tab.f2.f1.f2.copy \
+        -width 6 \
+        -text "Copy" \
+        -command [list copyTable $host $dis]
+
+    ttk::button $tab.f2.f1.f2.delete \
+        -width 7 \
+        -text "Delete" \
+        -command [list deleteTable $host $dis]
+
+    ttk::combobox $tab.f2.f1.f2.tbl \
+        -state disabled \
+        -width 17 \
+        -postcommand [list dbWindowFindTables $host $dis $tab.f2.f1.f2.tbl]
+
+    pack $tab.f2.f1.f2.tbllbl \
+         $tab.f2.f1.f2.table \
+         $tab.f2.f1.f2.create \
+         $tab.f2.f1.f2.copy \
+         $tab.f2.f1.f2.delete \
+         $tab.f2.f1.f2.tbl -side left -padx 3
+
+    # Row 3: Edit/View & Row Manipulation
+    ttk::frame $tab.f2.f1.f3 -relief groove -borderwidth 2 -padding 4
+    ttk::label $tab.f2.f1.f3.label1 -text "EDITING"
+
+    ttk::radiobutton $tab.f2.f1.f3.edit \
+        -text "Edit" -width 5 -style Toolbutton \
+        -variable ::editViewMode($host,$dis) -value "edit" \
+        -command [list dbWindowEditView $host $dis]
+
+    ttk::radiobutton $tab.f2.f1.f3.view \
+        -text "View" -width 5 -style Toolbutton \
+        -variable ::editViewMode($host,$dis) -value "view" \
+        -command [list dbWindowEditView $host $dis]
+
+    ttk::label $tab.f2.f1.f3.label2 -text "ROWS"
+
+    ttk::button $tab.f2.f1.f3.add \
+        -text "+" -width 3 \
+        -command [list addRow $host $dis]
+
+    ttk::button $tab.f2.f1.f3.del \
+        -text "-" -width 3 \
+        -command [list deleteRow $host $dis]
+
+    ttk::button $tab.f2.f1.f3.undo \
+        -text "Undo" -width 5 \
+        -command [list undeleteRow $host $dis]
+
+    ttk::label $tab.f2.f1.f3.rowlbl -text "Row:"
+    ttk::spinbox $tab.f2.f1.f3.row \
+        -from 1 -to 999999 -increment 1 -width 5
+    $tab.f2.f1.f3.row set 1
+
+    pack $tab.f2.f1.f3.label1 \
+         $tab.f2.f1.f3.edit \
+         $tab.f2.f1.f3.view -side left -padx 2
+    pack $tab.f2.f1.f3.label2 -side left -padx {12 4}
+    pack $tab.f2.f1.f3.add \
+         $tab.f2.f1.f3.del \
+         $tab.f2.f1.f3.undo -side left -padx 2
+    pack $tab.f2.f1.f3.rowlbl -side left -padx {10 2}
+    pack $tab.f2.f1.f3.row    -side left
+
+    pack $tab.f2.f1.f1 -anchor nw -fill x -pady 2
+    pack $tab.f2.f1.f2 -anchor nw -fill x -pady 2
+    pack $tab.f2.f1.f3 -anchor nw -fill x -pady 2
+
+    # Data area header + refresh + pagination
+    ttk::frame $tab.f2.f2 -borderwidth 2
+    ttk::frame $tab.f2.f2.f1 -padding {0 4}
+    
+    ttk::label $tab.f2.f2.f1.label1 \
+        -text "   FIELD VALUES   " \
+        -relief groove \
+        -borderwidth 2
+
+    ttk::label $tab.f2.f2.f1.label2 \
+        -text "   Hit Enter To Save Changes   " \
+        -style Clean.TLabel \
+        -relief groove \
+        -borderwidth 2
+
+    ttk::button $tab.f2.f2.f1.all \
+        -text "All" -width 5 -state disabled \
+        -command [list toggleShowAll $host $dis]
+
+    ttk::button $tab.f2.f2.f1.next \
+        -text ">" -width 3 -state disabled \
+        -command [list changePage $host $dis 1]
+
+    ttk::label $tab.f2.f2.f1.pagelbl \
+        -text "" -width 24 -anchor center
+
+    ttk::button $tab.f2.f2.f1.prev \
+        -text "<" -width 3 -state disabled \
+        -command [list changePage $host $dis -1]
+
+    ttk::button $tab.f2.f2.f1.refresh \
+        -text "Refresh" -width 7 -state disabled \
+        -command [list refreshData $host $dis]
+    
+    pack $tab.f2.f2.f1.label1  -side left
+    pack $tab.f2.f2.f1.label2  -side left -padx 4
+    pack $tab.f2.f2.f1.all     -side right -padx 2
+    pack $tab.f2.f2.f1.next    -side right -padx 2
+    pack $tab.f2.f2.f1.pagelbl -side right
+    pack $tab.f2.f2.f1.prev    -side right -padx 2
+    pack $tab.f2.f2.f1.refresh -side right -padx {2 8}
+
+    # Single Treeview replaces hundreds of per-cell Entry subwindows
+    ttk::frame $tab.f2.f2.data
+    ttk::treeview $tab.f2.f2.data.tree \
+        -show headings \
+        -selectmode browse \
+        -xscrollcommand [list $tab.f2.f2.data.hsb set] \
+        -yscrollcommand [list $tab.f2.f2.data.vsb set]
+    ttk::scrollbar $tab.f2.f2.data.vsb -orient vertical \
+        -command [list treeScrollY $host $dis $tab.f2.f2.data.tree]
+    ttk::scrollbar $tab.f2.f2.data.hsb -orient horizontal \
+        -command [list treeScrollX $host $dis $tab.f2.f2.data.tree]
+
+    $tab.f2.f2.data.tree tag configure even -background #f5f5f5
+    $tab.f2.f2.data.tree tag configure odd  -background #e6e6e6
+
+    grid $tab.f2.f2.data.tree -row 0 -column 0 -sticky nsew
+    grid $tab.f2.f2.data.vsb  -row 0 -column 1 -sticky ns
+    grid $tab.f2.f2.data.hsb  -row 1 -column 0 -sticky ew
+    grid rowconfigure    $tab.f2.f2.data 0 -weight 1
+    grid columnconfigure $tab.f2.f2.data 0 -weight 1
+
+    bind $tab.f2.f2.data.tree <ButtonRelease-1> [list onTreeClick $host $dis %W %x %y]
+    bind $tab.f2.f2.data.tree <ButtonRelease-3> [list onTreeRightClick $host $dis %W %x %y]
+    bind $tab.f2.f2.data.tree <Configure>       [list cancelCellEdit $host $dis]
+    bind $tab.f2.f2.data.tree <Button-4>        [list cancelCellEdit $host $dis]
+    bind $tab.f2.f2.data.tree <Button-5>        [list cancelCellEdit $host $dis]
+    bind $tab.f2.f2.data.tree <MouseWheel>      [list cancelCellEdit $host $dis]
+    bind $tab.f2.f2.data.tree <F5>              [list refreshData $host $dis]
+    
+    pack $tab.f2.f2.f1   -anchor nw -fill x
+    pack $tab.f2.f2.data -anchor nw -fill both -expand 1
+
+    pack $tab.f2.f1 -side top -anchor nw -fill x
+    pack $tab.f2.f2 -side bottom -fill both -anchor nw -expand 1
+    pack $tab.f2    -fill both -expand 1
+
+    return $tab
+}
+
+proc treeScrollY {host dis tree args} {
+    cancelCellEdit $host $dis
+    $tree yview {*}$args
+}
+
+proc treeScrollX {host dis tree args} {
+    cancelCellEdit $host $dis
+    $tree xview {*}$args
+}
+
 proc dbWindowChooseTable {host dis table} {
     chooseTable $host $dis [${host}_$dis.obj get -db] $table
     return
@@ -1081,283 +908,219 @@ proc dbWindowFindTables {host dis widget} {
     return
 }
 
-proc dbWindowExpand {host dis} {
-}
-
-proc dbWindowShrink {host dis} {
-}
-
-proc dbWindowEditView {host dis button on} {
-    # only use 1 of 2 button changes
-    if {"$button" == "edit"} {return}
-	
-    if {$on == 0} {
-	viewToEdit $host $dis
+proc dbWindowEditView {host dis} {
+    if {$::editViewMode($host,$dis) eq "edit"} {
+        viewToEdit $host $dis
     } else {
-	wm withdraw .text_$host$dis
-	editToView $host $dis
+        if {[winfo exists .text_$host$dis]} {
+            wm withdraw .text_$host$dis
+        }
+        editToView $host $dis
     }
 }
 
-####################################
-
-proc chooseHost { {host} } {       
+proc chooseHost {host} {       
     global dbeditTop
-puts "chooseHost: host >$host<"
-
-    # Reject null
-    if {$host == ""} {return}
-
-    # See if windows w/ connection to host exists, deiconify, return
-    # (Check for display objects)
+    if {$host eq ""} {return}
 
     set display_objs [itcl::find objects -class Display ${host}_*.obj]
-
-puts "chooseHost: display_objs >$display_objs<"
-
-    if {"$display_objs" != ""} {
-	foreach i $display_objs {
-	    $i deiconify
-	}
-	return
+    if {$display_objs ne ""} {
+        .fright.n select [[lindex $display_objs 0] get -window]
+        return
     }
         
-    # Wait message    
-    .warn.message config -text "Please wait. Attempting to connect to $host"
-    wm deiconify .warn
-    
+    $dbeditTop.f2.status configure -text "Connecting to $host..."
     changeCursor watch
 
-    #   
-    # create a host object with a connection to $host
-    #
     if {[catch {Host $host.obj $host} msg] == 1} {
-	wm withdraw .warn
-	changeCursor arrow
-	tk_dialog .err ERROR "chooseHost: $msg" {error} 0 "DISMISS"
-	# clear host widget
-	$dbeditTop.f2.host config -disablecallback 1
-	$dbeditTop.f2.host config -value ""
-	$dbeditTop.f2.host config -disablecallback 0
-	return
+        $dbeditTop.f2.status configure -text ""
+        changeCursor arrow
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "chooseHost: $msg"
+        $dbeditTop.f2.hostf.cb set ""
+        return
     }
 
-    # If there's a connection to the mysql server ...
+    $dbeditTop.f2.status configure -text ""
     changeCursor arrow
-    wm withdraw .warn
 
-    # add host to HOST: widget's list (prunehistory option is on)
-    $dbeditTop.f2.host config -history true
-    $dbeditTop.f2.host addhistory $host
-    $dbeditTop.f2.host config -history false
+    set vals [$dbeditTop.f2.hostf.cb cget -values]
+    if {[lsearch -exact $vals $host] == -1} {
+        lappend vals $host
+        $dbeditTop.f2.hostf.cb configure -values $vals
+    }
    
-    # create display object
-    set dis [expr 1 + [Display::get_counter]]
+    set dis [expr {1 + [Display::get_counter]}]
     Display ${host}_$dis.obj $host
     
-    # add option to table definition window's host menu
-    .table.f1.f2.f1.f2.host config -disablecallback 1
-    .table.f1.f2.f1.f2.host add command $host
-    .table.f1.f2.f1.f2.host config -disablecallback 0
-    .table.f1.f2.f1.f2.host subwidget menubutton config -text ""
-
+    if {[winfo exists .table]} {
+        set tvals [.table.f1.f2.f1.f2.host cget -values]
+        if {[lsearch -exact $tvals $host] == -1} {
+            lappend tvals $host
+            .table.f1.f2.f1.f2.host configure -values $tvals
+        }
+    }
     return
 }
-
-####################################
 
 proc changeCursor {cursor} {
     global dbeditTop
-    set hostlist [Host::get_hostlist]
-    
-    $dbeditTop   config -cursor $cursor
-    .table config -cursor $cursor
-    
-    set display_objs [itcl::find objects -class Display]
-    foreach i $display_objs {
-	set win [$i get -window]
-	$win config -cursor $cursor
+    $dbeditTop configure -cursor $cursor
+    if {[winfo exists .table]} {
+        .table configure -cursor $cursor
     }
-    update
+    foreach i [itcl::find objects -class Display] {
+        [$i get -window] configure -cursor $cursor
+    }
+    update idletasks
     return
 }
 
-####################################
-
 proc postDatabases {host dis} {
-#puts "proc postDatabases"
+    set tab [${host}_$dis.obj get -window]
     if {[catch {$host.obj find_dbs} msg] == 1} {
-	[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db subwidget listbox delete 0 end
-	after 200 tk_dialog .err ERROR "postDatabases: $msg" {error} 0 "DISMISS"
-	return
+        $tab.f2.f1.f1.db configure -values {}
+        after 200 [list tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "postDatabases: $msg"]
+        return
     }
     
     set dblist [$host.obj get -dblist]
-    
     if {[llength $dblist] == 0} {
-	[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db subwidget listbox delete 0 end
-	after 200 tk_dialog .err ERROR "postDatabases: No databases found in \"$host\"" {error} 0 "DISMISS"
-	return
+        $tab.f2.f1.f1.db configure -values {}
+        after 200 [list tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "postDatabases: No databases found in \"$host\""]
+        return
     }
         
-    # Stick databases into widget's listbox
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db subwidget listbox delete 0 end
-    foreach i $dblist {
-	[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db insert end $i
-    }
+    $tab.f2.f1.f1.db configure -values $dblist
     return
 }
 
-####################################
-
 proc chooseDatabase {host dis db} {
-    # find tables associated with the database
+    if {$host eq "" || $dis eq "" || $db eq ""} {return}
     
-puts "chooseDatabase: inputs >$host< >$dis< >$db<"
-
-    set mysql [Host::get_mysqlhandler]
-puts "chooseDatabase: mysql handler >$mysql<"
-
-    if {($host == "") || ($dis == "") || ($db == "")} {return}
-    
+    set tab       [${host}_$dis.obj get -window]
     set old_db    [${host}_$dis.obj get -db]
     set old_table [${host}_$dis.obj get -table]
 
-
-
-    # create a db object if necessary
-    if {"[itcl::find objects -class Database ${host}_$db.obj]" != "${host}_$db.obj"} {
-	if {[catch {Database ${host}_$db.obj $db $host} msg] == 1} {
-puts "1: $msg"
-	    tk_dialog .err ERROR "chooseDatabase: $msg" {error} 0 "DISMISS"
-	    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db config -disablecallback 1
-	    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db config -value "$old_db"
-	    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db config -disablecallback 0
-	    return
-	}
+    if {[itcl::find objects -class Database ${host}_$db.obj] ne "${host}_$db.obj"} {
+        if {[catch {Database ${host}_$db.obj $db $host} msg] == 1} {
+            tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+                -message "chooseDatabase: $msg"
+            $tab.f2.f1.f1.db set $old_db
+            return
+        }
     }
 
-
-    
-    # set current database value in display object
     if {[catch {${host}_$dis.obj set_db $db} msg] == 1} {
-puts "2: $msg"
-	tk_dialog .err ERROR "chooseDatabase: $msg" {error} 0 "DISMISS"
-	[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db config -disablecallback 1
-	[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db config -value "$old_db"
-	[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f1.db config -disablecallback 0
-	return
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "chooseDatabase: $msg"
+        $tab.f2.f1.f1.db set $old_db
+        return
     }
     
-    # update object's list of tables
     if {[catch {${host}_$db.obj find_tables} msg] == 1} {
-puts "3: $msg"
-	tk_dialog .err ERROR "chooseDatabase: $msg" {error} 0 "DISMISS"
-	return
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "chooseDatabase: $msg"
+        return
     } 
     
-    # set current table name
     ${host}_$dis.obj set_it -table ""
+    ${host}_$dis.obj set_it -page 0
+    set ::searchTerm($host,$dis) ""
+    cancelCellEdit $host $dis
     
-    # get rid of text input window
-    wm withdraw .text_$host$dis
+    if {[winfo exists .text_$host$dis]} {
+        wm withdraw .text_$host$dis
+    }
    
-    # clear table-related data
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table subwidget listbox delete 0 end
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table config -disablecallback 1
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table config -value ""
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table config -disablecallback 0
-    catch {destroy [[.fright.n subwidget editors:dbedit:$host$dis].f2.f2.data subwidget window].f}
+    $tab.f2.f1.f2.table configure -values {} -state readonly
+    $tab.f2.f1.f2.table set ""
+    $tab.f2.f1.f2.tbl   configure -values {} -state normal
+    clearTreeview $tab.f2.f2.data.tree
+    $tab.f2.f2.f1.pagelbl configure -text ""
+    $tab.f2.f2.f1.refresh configure -state disabled
+    $tab.f2.f2.f1.prev    configure -state disabled
+    $tab.f2.f2.f1.next    configure -state disabled
+    $tab.f2.f2.f1.all     configure -state disabled
     
-    # delete old table object if existing
-#puts "chooseDatabase: delete ${host}_${old_db}_${old_table}.obj"
     catch {delete object ${host}_${old_db}_${old_table}.obj}
-
-    # enable widgets to select table
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table config -state normal
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.tbl   config -state normal
-
     return
 }
 
-####################################
+proc clearTreeview {tree} {
+    $tree delete [$tree children {}]
+    $tree configure -columns {}
+}
 
 proc deleteTable {host dis} {      
-
     set mysql [Host::get_mysqlhandler]
+    set tab [${host}_$dis.obj get -window]
+    set db  [${host}_$dis.obj get -db]
 
-    # Get table listed in widget
-    set table [[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.tbl cget -selection]
-    if {"$table" == "" } {return}
+    set table [$tab.f2.f1.f2.tbl get]
+    if {$table eq ""} {return}
     
-    set button [tk_dialog .err WARNING "The table \"$table\" will be gone forever" \
-		{warning} 1 "OK" "CANCEL"]
-    if {$button == 1} {return}
-    
-    set querycmd "DROP TABLE $table"
-    
-    if {[catch {mysqlexec $mysql $querycmd} msg] == 1} {
-	tk_dialog .err ERROR "deleteTable: $msg" {error} 0 "DISMISS"
-	return
+    set button [tk_messageBox -parent .fright -icon warning -type okcancel -default cancel \
+        -title "WARNING" -message "The table \"$table\" will be gone forever"]
+    if {$button ne "ok"} {return}
+
+    if {[catch {Host::use_db $db} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" -message "deleteTable: $msg"
+        return
     }
     
-    # clear delete table widget stuff
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.tbl config -value ""
-    
-    # Clear other table widget stuff if necessary.
-    # See if there's a window showing this table -- if so, clear.    
-    set tableobjs [itcl::find objects -class Table]
-    foreach i $tableobjs {
-	set display [$i get -display]
-	if {("$i" == "${host}_[${host}_$dis.obj get -db]_${table}.obj")} {
-	    [.fright.n subwidget editors:dbedit:$host$dis]play.f2.f1.f2.table config -disablecallback 1
-	    [.fright.n subwidget editors:dbedit:$host$dis]play.f2.f1.f2.table config -value ""
-	    [.fright.n subwidget editors:dbedit:$host$dis]play.f2.f1.f2.table config -disablecallback 0
-	    catch {destroy [[.fright.n subwidget editors:dbedit:$host$dis]play.f2.f2.data subwidget window].f}
-	    return
-	}
+    if {[catch {mysqlexec $mysql "DROP TABLE `$table`"} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "deleteTable: $msg"
+        return
     }
     
-   return
-}
-
-####################################
-
-proc postTables {host db widget} {
-    # Get tables for current db in host
-    # Can't put up error message windows here or things will crash ?!
-    # (bug in the TIX widgets)
-    #if {[catch {${host}_$db.obj find_tables} msg] == 1} {
-	#$widget subwidget listbox delete 0 end
-	#after 200 tk_dialog .err ERROR "postTables: $msg" {error} 0 "DISMISS"
-	#return
-    #}
-    catch {${host}_$db.obj find_tables}
-    # Stick tables into widget's listbox
-    $widget subwidget listbox delete 0 end
-    foreach i [${host}_$db.obj get -tables] {
-	$widget insert end $i
-    }
+    $tab.f2.f1.f2.tbl set ""
     
+    foreach i [itcl::find objects -class Table] {
+        if {$i eq "${host}_${db}_${table}.obj"} {
+            cancelCellEdit $host $dis
+            ${host}_$dis.obj set_it -table ""
+            set ::searchTerm($host,$dis) ""
+            $tab.f2.f1.f2.table set ""
+            clearTreeview $tab.f2.f2.data.tree
+            $tab.f2.f2.f1.pagelbl configure -text ""
+            $tab.f2.f2.f1.refresh configure -state disabled
+            $tab.f2.f2.f1.prev    configure -state disabled
+            $tab.f2.f2.f1.next    configure -state disabled
+            $tab.f2.f2.f1.all     configure -state disabled
+            catch {delete object $i}
+            return
+        }
+    }
     return
 }
 
-####################################
+proc postTables {host db widget} {
+    catch {Host::use_db $db}
+    catch {${host}_$db.obj find_tables}
+    $widget configure -values [${host}_$db.obj get -tables]
+    return
+}
 
 proc copyTable {host dis} {
-    if {($host == "") || ($dis == "")} {return}
+    if {$host eq "" || $dis eq ""} {return}
     
     set mysql [Host::get_mysqlhandler]
+    set tab   [${host}_$dis.obj get -window]
 
-    # get widget data
-    set db       [${host}_$dis.obj get -db]; # current db
-    set table    [[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table cget -value]
-    set newtable [[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.tbl   cget -selection]
-    # Note that "selection" represents what's in the combo box's
-    # entry widget, while "value" is the last value selected by
-    # the user from the listbox.
+    set db       [${host}_$dis.obj get -db]
+    set table    [$tab.f2.f1.f2.table get]
+    set newtable [$tab.f2.f1.f2.tbl   get]
         
-    if {("$table" == "") || ("$newtable" == "") } {return}
+    if {$table eq "" || $newtable eq ""} {return}
+
+    if {[catch {Host::use_db $db} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" -message "copyTable: $msg"
+        return
+    }
     
     set obj   ${host}_${db}_$table.obj
     set names [$obj get -names]
@@ -1366,797 +1129,835 @@ proc copyTable {host dis} {
     set nulls [$obj get -nulls]
     set keys  [$obj get -keys]
     
-    $obj find_data
-    set data  [$obj get -data]
-    set nrows [$obj get -datarows]; # number of entries for each field
-    set ncols [$obj get -datacols]; # number of fields
-   
-    # Construct command to create "newtable" with same fields as "table"
-    set cmd "CREATE TABLE $newtable ("
-    for {set i 0} {$i < $ncols} {incr i} {
- 	set name [lindex $names $i]
- 	set type [lindex $types $i]
- 	set size [lindex $sizes $i]
- 	set null [lindex $nulls $i]
- 	set key  [lindex $keys  $i]
-   
-puts "21"
-	if {"[string toupper $type]" == "CHAR"} {
-	    set cmd "$cmd$name CHAR($size)"
-	} else {
-	    set cmd "$cmd$name $type"
-	}	
-	
-	if {$key == 2} {
-	    set cmd "$cmd primary key"
-	} elseif {$null == 1} {
-	    set cmd "$cmd not null"
-	}
-
-	# if last entry skip final comma
-	if {[expr $ncols - 1] != $i} {
-	    set cmd "$cmd,"
-	}
-    }
-    set cmd "$cmd)"
-    
-    # create table
-    if {[catch {mysqlexec $mysql $cmd} msg] == 1} {
-	tk_dialog .err ERROR "copyTable: $msg" {error} 0 "DISMISS"
-	return
-    }
-    
-    # write data into new table
-    set Fields [join $names ,]
-    
-    for {set i 0}  {$i < $nrows} {incr i} {
-	set rowdata [lindex $data $i]
-	set values  {}
-	
-puts "22"
-	for {set j 0} {$j < $ncols}  {incr j} {
-	    if {"[string toupper [lindex $types  $j]]" == "CHAR"} {
-		lappend values "'[lindex $rowdata $j]'"
-	    } else {
-		lappend values "[lindex $rowdata $j]"
-	    }
-	}
-	set Values [join $values ,]
-    
-	set querycmd "INSERT INTO $newtable ($Fields) VALUES ($Values)"
-	if {[catch {mysqlexec $mysql $querycmd} msg] == 1} {
-	    tk_dialog .err ERROR "$copyTable: msg" {error} 0 "DISMISS"
-	    return
-	}
-    }
-    return
-}
-
-####################################
-
-proc chooseTable {host dis db table} {
-    if {($host == "") || ($dis == "") || ($db == "") || ($table == "")} {return}
-    
-    # get rid of text input window
-    wm withdraw .text_$host$dis
-    
-    # table before new selection
-    set old_table [${host}_$dis.obj get -table]
-
-    # See if there's already a window for this table -- if so, deiconify.
-    # Scan through all display objects.
-    set display_objs [itcl::find objects -class Display ${host}_*.obj]
-    foreach obj $display_objs {
-	if {"[$obj get -table]" == "$table" && "[$obj get -db]" == "$db"} {
-	    # update table w/ new data
-	    packData $host $dis $db $table
-	   
-	    set win [$obj get -window]
-	    $obj withdraw
-	    $obj deiconify
-	
-	    # restore table widget on original display
-	    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table config -disablecallback 1
-	    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table config -value "$old_table"
-	    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table config -disablecallback 0
-	
-	    return
-	}
-    }
-
-
-    set obj ${host}_${db}_$table.obj
-#puts "chooseTable: create object $obj"
-    
-    # if object doesn't exist, create
-    if {"[itcl::find objects -class Table $obj]" != "$obj"} {
-      if {[catch {Table ${host}_${db}_$table.obj $host $db $table} msg] == 1} {
-	tk_dialog .err ERROR "chooseTable: $msg" {error} 0 "DISMISS"
-	[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table config -disablecallback 1
-	[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table config -value "$old_table"
-	[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f2.table config -disablecallback 0
-	return
-      }
-    }	    
-    
-    # delete old object if necessary
-#puts "chooseTable: delete ${host}_${db}_${old_table}.obj"
-    catch {delete object ${host}_${db}_${old_table}.obj}
-    
-    # take care of table object display numbers
-    $obj set_it -display $dis
-    
-    # take care of display object's current table
-    ${host}_$dis.obj set_it -table $table
- 
-    # object now exists so update its list of fields
-    set numfields [$obj find_fields]
-    if {$numfields == 0} {
-	tk_dialog .err ERROR "chooseTable: No fields defined for $table" {error} 0 "DISMISS"
-	return
-    }
-    			
-    packData $host $dis $db $table
-    return
-}
-
-####################################
-
-proc grabValue {widget host dis index i1 j1 db table field type widgetRow size} {
-
-
-puts "grabValue: >$widget< >$host< >$dis< >$index< >$i1< >$j1< >$db< >$table< >$field< >$type< >$widgetRow< >$size<"
-
-    # Return if Edit/View select button value = "view"
-    set editView [[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.editview cget -value]
-    if {"$editView" == "view"} {return}
-    
-    set obj ${host}_$dis.obj
-    
-    # save a widget's value only once at focus change
-    if {"[$obj get -fwidget]" == "$widget"} {
-	return
-    }
-    
-    # get entry widget data before it changes (upon mouse entry)
-    $obj set_it -fvalue [$widget get]
-
-    # index = position that field "name" or "index" is in the raw row.    
-    # data. Now add 1 cause the label widget comes first in row
-    set index [expr $index + 1]
-    
-    # get unique identifier of same row if any
-    if {$index <= 0} {
-	$obj set_it -fname {}
-    } else {
-	$obj set_it -fname [$widgetRow.entry$index get]
-    }
-
-    # stick data in global list
-    $obj set_it -fwidget $widget
-  
-    # withdraw text input window if ...
-    # change   text input window if ...
-puts "23"
-    if {("$type" != "CHAR") || ($size < 10)} {
-puts "23-1"
-	wm withdraw .text_$host$dis
-	return
-    } elseif {[winfo ismapped .text_$host$dis] == 1} {
-	# update text in window
-puts "23-2"
-	textUpLoad $widget $host $dis
-	
-	wm withdraw  .text_$host$dis
-	wm deiconify .text_$host$dis
-	
-	.text_$host$dis.f.button1 config \
-	    -command "textDownLoad $widget $host $dis;
-		      insertData   $widget $host $dis $index $i1 $j1 $db $table $field $type"
-    }
-    
-    return
-}
-
-###################################
-
-proc packData {host dis db table} {    
-    # find data for this table
-    set obj ${host}_${db}_$table.obj
     $obj find_data
     set data  [$obj get -data]
     set nrows [$obj get -datarows]
     set ncols [$obj get -datacols]
-    set index [$obj get -index]
-puts "packData: index=$index"
-
-    $obj set_it -indexvals {}
-
-    set names [$obj get -names]
-    set types [$obj get -types]
-    set sizes [$obj get -sizes]
-    set nulls [$obj get -nulls]
-    set keys  [$obj get -keys]
-
-    set win [[.fright.n subwidget editors:dbedit:$host$dis].f2.f2.data subwidget window].f
-    catch {destroy $win}
-    frame $win
-
-    frame $win.field
-    label $win.field.label -width 3 -text "Row"
-    pack  $win.field.label -side left
-    
-    for {set i 0} {$i < [llength $names]} {incr i} {
-	set i1 [expr $i+1]
-	label $win.field.label$i1 \
-		-width 10 \
-		-text "[lindex $names $i]" \
-		-padx 5
-	pack $win.field.label$i1 -side left
-    }    
-    pack  $win.field -anchor nw
-
-    # set edit/view state of entry widgets created
-    set editstate [${host}_$dis.obj get -edit]
-
-    for {set i 0}  {$i < $nrows} {incr i} {
-	set i1 [expr $i+1]
-	
-	frame $win.row$i1 -background gray[expr 10 + $i*80/$nrows]
-	label $win.row$i1.label -width 6 -text "  $i1" -pady 3
-	pack  $win.row$i1.label -side left
-
-	set rowdata [lindex $data $i]
-
-	# store list of values of field "name" or "index" if existing
-	if {$index > -1} {
-	        $obj set_it -indexvals [linsert [$obj get -indexvals] end [lindex $rowdata $index]]
-	}
-
-	# place data into entry widgets & pack
-	for {set j 0} {$j < $ncols} {incr j} {
-	    set field [lindex $names $j]
-	    set type  [lindex $types $j]
-	    set size  [lindex $sizes $j]
-	    set j1 [expr $j+1]
-	    set widget "$win.row$i1.entry$j1"
-	    entry $widget \
-	    	-width 10 \
-	    	-highlightbackground gray[expr 10 + $i*80/$nrows] \
-	    	-highlightcolor red
-	    $widget insert end "[lindex $rowdata $j]"
-	    # turn off AFTER data placed in widget
-	    $widget config -state $editstate
-	    bind $widget <ButtonRelease-1> "+  grabValue $widget $host $dis $index $i1 $j1 $db $table $field $type $win.row$i1 $size"
-	    bind $widget <ButtonRelease-3> "+    textWin $widget $host $dis $index $i1 $j1 $db $table $field $type $size"
-	    bind $widget <Return>          "+ insertData $widget $host $dis $index $i1 $j1 $db $table $field $type"
-	    bind $widget <FocusOut> "+ resetData  $widget $host $dis"
-	    bind $widget <FocusIn>  "+ updateDelRow $host $dis $i1"
-	    bind $widget <KeyPress> "+ ${host}_$dis.obj flash_on"
-	    pack $widget -side left -anchor nw
-	}
-	pack $win.row$i1 -anchor nw
-    }
-    pack $win -anchor nw
-    return
-}
-
-####################################
-
-proc textWin {widget host dis index i1 j1 db table field type size} {
-    # Put up an additional window for text entry
-    # This routine is called by ButtonPress-3.
-    
-    set obj ${host}_${db}_$table.obj
-
-    # If the focus is not in widget, set params for focus widget
-    set focuswidget [focus -lastfor $widget]
-    if {"$focuswidget" != "$widget"} {
-    
-	# Find name, type & size of column entry under ButtonPress-3
-	# to see if we should deiconify text input window.
-	if {[regexp {row([0-9]+)\.entry([0-9]+)$} $focuswidget all i j] == 0} {
-		return
-	}
-	set _i1    [expr $i - 1]
-	set _j1    [expr $j - 1]
-	set fname  [lindex [$obj get -names] $_j1]
-	set ftype  [lindex [$obj get -types] $_j1]
-	set fsize  [lindex [$obj get -sizes] $_j1]
-	if {"$fsize" == ""} {set fsize 0}
-		
-puts "24"
-	if {("$ftype" != "CHAR") || ($fsize < 10)} {return}
-
-	if {[winfo ismapped .text_$host$dis] != 1} {
-	    wm geometry  .text_$host$dis +[winfo rootx $widget]+[expr 30+ [winfo rooty $widget]]
-	    wm deiconify .text_$host$dis
-	} else {
-	    # pop window to forefront
-	    wm withdraw  .text_$host$dis
-	    wm deiconify .text_$host$dis
-	}
-	
-	# when window comes up, make sure its data is up-to-date
-	.text_$host$dis.f.button1 config \
-	    -command "	textDownLoad $focuswidget $host $dis;
-			insertData   $focuswidget $host $dis $index $_i1 $_j1 $db $table $fname $ftype"
-		  
-	textUpLoad $focuswidget $host $dis
-
-	return
-    }
-    
-puts "25"
-    if {("$type" != "CHAR") || ($size < 10)} {return}
-
-    if {[winfo ismapped .text_$host$dis] != 1} {
-	wm geometry  .text_$host$dis +[winfo rootx $widget]+[expr 30+ [winfo rooty $widget]]
-	wm deiconify .text_$host$dis
-    } else {
-	# pop window to forefront
-	wm withdraw  .text_$host$dis
-	wm deiconify .text_$host$dis
-    }
-    
-    # when window comes up, make sure its data is up-to-date
-    .text_$host$dis.f.button1 config \
-	-command "textDownLoad $widget $host $dis;
-		  insertData   $widget $host $dis $index $i1 $j1 $db $table $field $type"
-		  
-    textUpLoad $widget $host $dis
-    
-    return
-}
-
-####################################
-
-proc textWinDisable {host dis} {
-    # disable the text input window    
-    .text_$host$dis.tixst subwidget text delete 1.0 end
-    .text_$host$dis.f.button1 config -command {}
-}
-
-####################################
-
-proc resetData {widget host dis} {    
-    if {[string match "[focus -displayof $widget]" ".text_$host$dis*"] == 1} {
-	# focus has shifted to text input window
-	return
-    }
-
-    $widget delete 0 end
-    $widget insert end [${host}_$dis.obj get -fvalue]
-    ${host}_$dis.obj flash_off
-    
-    return
-}
-
-####################################
-
-proc textDownLoad {widget host dis} {
-    # send text data from special text window to entry widget
-    
-    $widget delete 0 end
-    $widget insert end [.text_$host$dis.tixst subwidget text get 1.0 "end -1 chars"]
-
-    return
-}
-
-####################################
-
-proc textUpLoad {widget host dis} {
-    # send text data from entry widget to special text window 
-
-    .text_$host$dis.tixst subwidget text delete 1.0 end
-    .text_$host$dis.tixst subwidget text insert end [$widget get]
-        
-    return
-}
-
-####################################
-
-proc updateDelRow {host dis row} {
-    # Update widget showing which row will be deleted.
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.row config -value $row
-    return
-    
-}
-
-####################################
-
-proc flashOn {widget {color1 red} {color2 lightgray}} {
-    global flash
-    
-    if {[info exists flash($widget)] == 1} {
-	if {$flash($widget) > 0} {
-	    return
-	}
-    }
-    set flash($widget) 1
-
-    # find fore/background colors & start flashing
-    set flash($widget,fcolor) [$widget cget -foreground]
-    set flash($widget,bcolor) [$widget cget -background]
-    
-    flashing $widget "$color1" "$color2"
-    return
-}
-    
-proc flashOff {widget} {
-    global flash
-    
-    if {[info exists flash($widget)] == 0} {return}
-    
-    set flash($widget) 0
-    after cancel $flash($widget,id)
-    set flash($widget) 0
-    $widget config -foreground "$flash($widget,fcolor)"
-    $widget config -background "$flash($widget,bcolor)"
-    
-    return
-}
-
-proc flashing {widget color1 color2} {
-    global flash
-    
-    if {[expr $flash($widget)%2] != 0} {
-	$widget config -foreground "$color1"
-    } else {
-	$widget config -foreground "$color2"
-    }
-    
-    if {$flash($widget) < 65000} {
-	incr flash($widget)
-    } else {
-	set flash($widget) 1
-    }
-    
-    set flash($widget,id) [after 800 "flashing $widget \"$color1\" \"$color2\""]
-    return
-}
-
-####################################
-
-proc tk_focusExplicit {} {
-# procedure to undo the tk_focusFollowsMouse bindings
-    bind all <Enter> {}
-    set old [bind all <Button-1>]
-    set script {
-	if {("%d" == "NotifyAncestor") || ("%d" == "NotifyNonlinear")
-		|| ("%d" == "NotifyInferior")} {
-	    if [tkFocusOK %W] {
-		focus %W
-	    }
-	}
-    }
-    if {$old != ""} {
-	bind all <Button-1> "$old; $script"
-    } else {
-	bind all <Button-1> $script
-    }
-}
-
-####################################
-
-proc insertData {widget host dis uniqueindex rowindex colindex db table field type} {
-    set oldvalue [${host}_$dis.obj get -fvalue]
-    set name     [${host}_$dis.obj get -fname]
-    set value    [$widget get]
-    set obj      ${host}_${db}_$table.obj
-    
-    set mysql [Host::get_mysqlhandler]
-
-puts "26"
-   if {"$oldvalue" == "$value"} {
-	${host}_$dis.obj flash_off
-	return
-    }
-
-puts "26-1 uniqueindex=$uniqueindex"
-    # if no unique field, can't do anything
-    if {$uniqueindex < 0} {
-	$widget delete 0 end
-	$widget insert end $oldvalue
-	return
-    }
-    
-puts "26-2"
-    # if changing the "name" or "index" field, make sure it's unique
-    if {$colindex == [expr 1 + $uniqueindex]} {
-	set index [lsearch -exact [$obj get -indexvals] $value]
-	if {$index != -1} {
-	    tk_dialog .err ERROR "insertData: Entry needs to be unique" {error} 0 "DISMISS"
-	    $widget delete 0 end
-	    $widget insert end $oldvalue
-	    return
-	}
-    }
-
-puts "26-3"
-    # check if input in proper formats
-    if {"$type" == "INT"} {
-puts "26-4"
-	if {[regexp {^[+-]*[0-9]+$} $value] == 0} {
-puts "26-5"
-	    tk_dialog .err ERROR "insertData: Expecting an integer but got \"$value\"" {error} 0 "DISMISS"
-	    $widget delete 0 end
-	    $widget insert end $oldvalue
-	    return
-	}
-    } elseif {"$type" == "REAL"} {
-puts "26-6"
-	if {[regexp {^[+-]*([0-9]+\.*[0-9]*)|(\.[0-9]+)([eE][+-]*[0-9]+)*$} $value] == 0} {
-puts "26-7"
-	    tk_dialog .err ERROR "insertData: Expecting a number but got \"$value\"" {error} 0 "DISMISS"
-	    $widget delete 0 end
-	    $widget insert end $oldvalue
-	    return
-	}
-    } else {
-puts "26-8"
-	# put a slash in front of single quotes
-	regsub -all ' $value \\' Value
-    }
-
-    set uniquefield [$obj get -indexname]
-    set uniquetype  [$obj get -indextype]
-puts "27"
-    if {("$type" == "CHAR") && ("$uniquetype" == "CHAR")} {
-	set querycmd "UPDATE $table SET $field='${Value}' WHERE $uniquefield = '$name'"
-    } elseif {("$type" == "CHAR") && ("$uniquetype" != "CHAR")} {
-	set querycmd "UPDATE $table SET $field='${Value}' WHERE $uniquefield = $name"
-    } elseif {("$type" != "CHAR") && ("$uniquetype" == "CHAR")} {
-	set querycmd "UPDATE $table SET $field=$value WHERE $uniquefield = '$name'"
-   } else {
-	set querycmd "UPDATE $table SET $field=$value WHERE $uniquefield = $name"
-    }
-    
-    if {[catch {mysqlexec $mysql $querycmd} msg] == 1} {
-	tk_dialog .err ERROR "insertData: $msg" {error} 0 "DISMISS"
-	$widget delete 0 end
-	$widget insert end $oldvalue
-    }
-    
-    # if changing the "name" or "index" field,
-    # update the indexvals list
-
-    if {$colindex == [expr 1 + $uniqueindex]} {
-	set rowindex [expr $rowindex - 1]
-	$obj set_it -indexvals [lreplace [$obj get -indexvals] $rowindex $rowindex $value]
-    }
-
-    # change the stored old value of widget so it doesn't get reset
-    ${host}_$dis.obj set_it -fvalue $value
-    ${host}_$dis.obj set_it -fname  $name
-
-    # reflect changes in text window
-    textUpLoad $widget $host $dis
-
-    ${host}_$dis.obj flash_off
    
+    set cmd "CREATE TABLE `$newtable` ("
+    for {set i 0} {$i < $ncols} {incr i} {
+        set name [lindex $names $i]
+        set type [lindex $types $i]
+        set size [lindex $sizes $i]
+        set null [lindex $nulls $i]
+        set key  [lindex $keys  $i]
+
+        if {[string toupper $type] eq "CHAR"} {
+            append cmd "`$name` CHAR($size)"
+        } else {
+            append cmd "`$name` $type"
+        }
+
+        if {$key == 2} {
+            append cmd " primary key"
+        } elseif {$null == 1} {
+            append cmd " not null"
+        }
+
+        if {$i != $ncols - 1} {
+            append cmd ","
+        }
+    }
+    append cmd ")"
+    
+    if {[catch {mysqlexec $mysql $cmd} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "copyTable: $msg"
+        return
+    }
+    
+    set Fields "`[join $names "`,`"]`"
+    for {set i 0} {$i < $nrows} {incr i} {
+        set rowdata [lindex $data $i]
+        set values  {}
+        for {set j 0} {$j < $ncols} {incr j} {
+            if {[string toupper [lindex $types $j]] eq "CHAR"} {
+                lappend values "'[lindex $rowdata $j]'"
+            } else {
+                lappend values "[lindex $rowdata $j]"
+            }
+        }
+        set Values [join $values ,]
+        set querycmd "INSERT INTO `$newtable` ($Fields) VALUES ($Values)"
+        if {[catch {mysqlexec $mysql $querycmd} msg] == 1} {
+            tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+                -message "copyTable: $msg"
+            return
+        }
+    }
     return
 }
 
-####################################
-
-proc editToView {host dis} {    
-    set win [[.fright.n subwidget editors:dbedit:$host$dis].f2.f2.data subwidget window].f
-    ${host}_$dis.obj set_edit off
+proc chooseTable {host dis db table} {
+    if {$host eq "" || $dis eq "" || $db eq "" || $table eq ""} {return}
     
-    if {[info commands $win] == ""} {return}
-    
-    # skip first row of labels
-    set slaves($win) [lrange [pack slaves $win] 1 end]
-    
-    foreach i $slaves($win) {
-	# skip first, label widget
-	set slaves($i) [lrange [pack slaves $i] 1 end]
-	foreach j $slaves($i) {
-	    $j config -state disabled
-	}
+    cancelCellEdit $host $dis
+    if {[winfo exists .text_$host$dis]} {
+        wm withdraw .text_$host$dis
     }
     
-    # turn off flashing
-    ${host}_$dis.obj flash_off
+    set tab       [${host}_$dis.obj get -window]
+    set old_table [${host}_$dis.obj get -table]
 
+    if {[catch {Host::use_db $db} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" -message "chooseTable: $msg"
+        $tab.f2.f1.f2.table set $old_table
+        return
+    }
+
+    foreach obj [itcl::find objects -class Display ${host}_*.obj] {
+        if {[$obj get -table] eq $table && [$obj get -db] eq $db} {
+            ${host}_$dis.obj set_it -page 0
+            set ::searchTerm($host,$dis) ""
+            packData $host $dis $db $table
+            .fright.n select [$obj get -window]
+            $tab.f2.f1.f2.table set $old_table
+            return
+        }
+    }
+
+    set obj ${host}_${db}_$table.obj
+    if {[itcl::find objects -class Table $obj] ne $obj} {
+        if {[catch {Table $obj $host $db $table} msg] == 1} {
+            tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+                -message "chooseTable: $msg"
+            $tab.f2.f1.f2.table set $old_table
+            return
+        }
+    }
+    
+    catch {delete object ${host}_${db}_${old_table}.obj}
+    
+    $obj set_it -display $dis
+    ${host}_$dis.obj set_it -table $table
+    ${host}_$dis.obj set_it -page 0
+    set ::searchTerm($host,$dis) ""
+ 
+    set numfields [$obj find_fields]
+    if {$numfields == 0} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "chooseTable: No fields defined for $table"
+        return
+    }
+                
+    packData $host $dis $db $table
     return
 }
 
-####################################
+###############################################################################
+# Search, Refresh, Pagination & Treeview Rendering
+###############################################################################
+proc doSearch {host dis} {
+    set db    [${host}_$dis.obj get -db]
+    set table [${host}_$dis.obj get -table]
+    if {$db eq "" || $table eq ""} {return}
 
-proc viewToEdit {host dis} {    
-    set win [[.fright.n subwidget editors:dbedit:$host$dis].f2.f2.data subwidget window].f
-    ${host}_$dis.obj set_edit on
-
-    if {[info commands $win] == ""} {return}
-    
-    # skip first row of labels
-    set slaves($win) [lrange [pack slaves $win] 1 end]
-    
-    foreach i $slaves($win) {
-	# skip first, label widget
-	set slaves($i) [lrange [pack slaves $i] 1 end]
-	foreach j $slaves($i) {
-	    $j config -state normal
-	}
-    }
-    return
+    set ::searchTerm($host,$dis) [string trim $::searchTerm($host,$dis)]
+    ${host}_$dis.obj set_it -page 0
+    renderPage $host $dis $db $table
 }
 
-####################################
+proc clearSearch {host dis} {
+    set ::searchTerm($host,$dis) ""
+    set db    [${host}_$dis.obj get -db]
+    set table [${host}_$dis.obj get -table]
+    if {$db eq "" || $table eq ""} {return}
 
-proc deleteRow {host dis} {    
-    set win [[.fright.n subwidget editors:dbedit:$host$dis].f2.f2.data subwidget window].f
-    if {[info commands $win] == ""} {return}
+    ${host}_$dis.obj set_it -page 0
+    renderPage $host $dis $db $table
+}
 
-    set mysql [Host::get_mysqlhandler]
+proc refreshData {host dis} {
+    set db    [${host}_$dis.obj get -db]
+    set table [${host}_$dis.obj get -table]
+    if {$db eq "" || $table eq ""} {return}
 
-    set db      [${host}_$dis.obj get -db]
-    set table   [${host}_$dis.obj get -table]
-    set obj     ${host}_${db}_$table.obj
-    set names   [$obj get -names]
-    set nfields [llength $names]
-
-    [.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.row update
-    set row [[.fright.n subwidget editors:dbedit:$host$dis].f2.f1.f3.row cget -value]
-    set win [[.fright.n subwidget editors:dbedit:$host$dis].f2.f2.data subwidget window].f
-    set slaves($win) [pack slaves $win]
-    
-    if {$row > [expr [llength $slaves($win)]-1]} {return}
-    
-    # uniqueindex = position that field "name" or "index" is in the raw row data
-    # (add 1 cause the label widget comes first)
-    set uniqueindex [$obj get -index]
-    set index       [expr 1 + $uniqueindex]
-    
-    if {$index < 1} {return}
-    set widgetrow   [lindex $slaves($win) $row]
-    set field       [$widgetrow.entry$index get]
-    
-    set uniquefield [$obj get -indexname]
-    set uniquetype  [$obj get -indextype]
-puts "28"
-    if {"$uniquetype" == "CHAR"} {
-	set querycmd "DELETE FROM $table WHERE $uniquefield = '${field}'"
-    } else {
-	set querycmd "DELETE FROM $table WHERE $uniquefield = ${field}"
-    }
-    
-    if {[catch {mysqlexec $mysql $querycmd} msg] == 1} {
-	tk_dialog .err ERROR "deleteRow: $msg" {error} 0 "DISMISS"
-	return
-    }
-        
-    # Save all the values being deleted for future undelete.
-    # It's saved in a list of lists
-    for {set i 1} {$i <= $nfields} {incr i} {
-	lappend valuelist [$widgetrow.entry$i get]
-    }
-    $obj set_it -deletions [linsert [$obj get -deletions] end $valuelist]
-    
-    # reset data in global list since widget names are changed
+    cancelCellEdit $host $dis
     ${host}_$dis.obj set_it -fvalue  {}
     ${host}_$dis.obj set_it -fname   {}
     ${host}_$dis.obj set_it -fwidget {}
-    wm withdraw .text_$host$dis
+    if {[winfo exists .text_$host$dis]} {
+        wm withdraw .text_$host$dis
+    }
 
-    packData $host $dis $db $table    
+    if {[catch {Host::use_db $db} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "refreshData: $msg"
+        return
+    }
+
+    set tab [${host}_$dis.obj get -window]
+    $tab configure -cursor watch
+    update idletasks
+
+    packData $host $dis $db $table 1
+
+    $tab configure -cursor ""
     return
 }
 
-####################################
+proc changePage {host dis delta} {
+    set db    [${host}_$dis.obj get -db]
+    set table [${host}_$dis.obj get -table]
+    if {$db eq "" || $table eq ""} {return}
 
-proc undeleteRow {host dis} {    
-    set win [[.fright.n subwidget editors:dbedit:$host$dis].f2.f2.data subwidget window].f
-    if {[info commands $win] == ""} {return}
+    set page [${host}_$dis.obj get -page]
+    set newpage [expr {$page + $delta}]
+    if {$newpage < 0} {set newpage 0}
+    ${host}_$dis.obj set_it -page $newpage
+    renderPage $host $dis $db $table
+}
 
-    set mysql [Host::get_mysqlhandler]
+proc toggleShowAll {host dis} {
+    set db    [${host}_$dis.obj get -db]
+    set table [${host}_$dis.obj get -table]
+    if {$db eq "" || $table eq ""} {return}
+
+    set tab [${host}_$dis.obj get -window]
+    if {[${host}_$dis.obj get -pagesize] > 0} {
+        ${host}_$dis.obj set_it -pagesize 0
+        ${host}_$dis.obj set_it -page 0
+        $tab.f2.f2.f1.all configure -text "200/pg"
+    } else {
+        ${host}_$dis.obj set_it -pagesize 200
+        ${host}_$dis.obj set_it -page 0
+        $tab.f2.f2.f1.all configure -text "All"
+    }
+    renderPage $host $dis $db $table
+}
+
+proc packData {host dis db table {keepView 0}} {
+    set obj ${host}_${db}_$table.obj
+    $obj find_data
+    set data  [$obj get -data]
+    set index [$obj get -index]
+
+    set idxvals {}
+    if {$index > -1} {
+        foreach rowdata $data {
+            lappend idxvals [lindex $rowdata $index]
+        }
+    }
+    $obj set_it -indexvals $idxvals
+
+    renderPage $host $dis $db $table $keepView
+    return
+}
+
+proc renderPage {host dis db table {keepView 0}} {
+    set obj   ${host}_${db}_$table.obj
+    set data  [$obj get -data]
+    set nrows [$obj get -datarows]
+    set ncols [$obj get -datacols]
+    set names [$obj get -names]
+
+    set tab  [${host}_$dis.obj get -window]
+    set tree $tab.f2.f2.data.tree
+
+    cancelCellEdit $host $dis
+    $tab.f2.f2.f1.refresh configure -state normal
+
+    if {$nrows == 0} {
+        $tree delete [$tree children {}]
+        $tree configure -columns {}
+        $tab.f2.f2.f1.pagelbl configure -text "0 rows"
+        $tab.f2.f2.f1.prev configure -state disabled
+        $tab.f2.f2.f1.next configure -state disabled
+        $tab.f2.f2.f1.all  configure -state disabled
+        return
+    }
+
+    set term ""
+    if {[info exists ::searchTerm($host,$dis)]} {
+        set term [string trim $::searchTerm($host,$dis)]
+    }
+    set matchIndices {}
+    if {$term eq ""} {
+        for {set i 0} {$i < $nrows} {incr i} {
+            lappend matchIndices $i
+        }
+    } else {
+        set lterm [string tolower $term]
+        for {set i 0} {$i < $nrows} {incr i} {
+            foreach cell [lindex $data $i] {
+                if {[string first $lterm [string tolower $cell]] >= 0} {
+                    lappend matchIndices $i
+                    break
+                }
+            }
+        }
+    }
+
+    set mrows [llength $matchIndices]
+
+    # Configure columns only if layout changed
+    set cols [list row]
+    for {set j 0} {$j < $ncols} {incr j} {
+        lappend cols "c$j"
+    }
+    set colsChanged [expr {[$tree cget -columns] ne $cols}]
+    if {$colsChanged} {
+        $tree delete [$tree children {}]
+        $tree configure -columns $cols
+        $tree heading row -text "Row" -anchor e
+        $tree column  row -width 55 -minwidth 45 -stretch 0 -anchor e
+        for {set j 0} {$j < $ncols} {incr j} {
+            $tree heading "c$j" -text [lindex $names $j] -anchor w
+            $tree column  "c$j" -width 100 -minwidth 60 -stretch 0 -anchor w
+        }
+    }
+
+    if {$mrows == 0} {
+        $tree delete [$tree children {}]
+        $tab.f2.f2.f1.pagelbl configure -text "0 / $nrows matches"
+        $tab.f2.f2.f1.prev configure -state disabled
+        $tab.f2.f2.f1.next configure -state disabled
+        $tab.f2.f2.f1.all  configure -state normal
+        return
+    }
+
+    set pagesize [${host}_$dis.obj get -pagesize]
+    set page     [${host}_$dis.obj get -page]
+
+    if {$pagesize <= 0} {
+        set startIdx 0
+        set endIdx   [expr {$mrows - 1}]
+        set totalPages 1
+        set page 0
+    } else {
+        set totalPages [expr {($mrows + $pagesize - 1) / $pagesize}]
+        if {$page >= $totalPages} {
+            set page [expr {$totalPages - 1}]
+            ${host}_$dis.obj set_it -page $page
+        }
+        if {$page < 0} {
+            set page 0
+            ${host}_$dis.obj set_it -page 0
+        }
+        set startIdx [expr {$page * $pagesize}]
+        set endIdx   [expr {min($startIdx + $pagesize - 1, $mrows - 1)}]
+    }
+
+    set dispStart [expr {$startIdx + 1}]
+    set dispEnd   [expr {$endIdx + 1}]
+    if {$term eq ""} {
+        $tab.f2.f2.f1.pagelbl configure -text "$dispStart-$dispEnd / $nrows"
+    } else {
+        $tab.f2.f2.f1.pagelbl configure -text "$dispStart-$dispEnd / $mrows (of $nrows)"
+    }
+    $tab.f2.f2.f1.all  configure -state normal
+    $tab.f2.f2.f1.prev configure -state [expr {$page > 0 ? "normal" : "disabled"}]
+    $tab.f2.f2.f1.next configure -state [expr {$page < $totalPages - 1 ? "normal" : "disabled"}]
+
+    set newIds  {}
+    set newVals {}
+    set newTags {}
+    for {set k $startIdx} {$k <= $endIdx} {incr k} {
+        set i  [lindex $matchIndices $k]
+        set i1 [expr {$i + 1}]
+        lappend newIds  "r$i1"
+        lappend newVals [linsert [lindex $data $i] 0 $i1]
+        lappend newTags [expr {($k % 2) ? "odd" : "even"}]
+    }
+
+    # Fast path: same row IDs on page -> update changed rows in-place (zero scroll jump)
+    if {$keepView && !$colsChanged && [$tree children {}] eq $newIds} {
+        foreach id $newIds vals $newVals tag $newTags {
+            if {[$tree item $id -values] ne $vals || [$tree item $id -tags] ne $tag} {
+                $tree item $id -values $vals -tags $tag
+            }
+        }
+        return
+    }
+
+    # Save scroll position and selection before rebuilding rows
+    if {$keepView} {
+        set yFirst [lindex [$tree yview] 0]
+        set xFirst [lindex [$tree xview] 0]
+        set sel    [$tree selection]
+    }
+
+    $tree delete [$tree children {}]
+    foreach id $newIds vals $newVals tag $newTags {
+        $tree insert {} end -id $id -values $vals -tags $tag
+    }
+
+    if {$keepView} {
+        update idletasks
+        $tree yview moveto $yFirst
+        $tree xview moveto $xFirst
+        foreach s $sel {
+            if {[$tree exists $s]} {
+                $tree selection set $s
+                $tree focus $s
+                break
+            }
+        }
+    } else {
+        $tree yview moveto 0
+    }
+    return
+}
+
+
+###############################################################################
+# Single Overlay Cell Editor + Long-Text Popup
+###############################################################################
+proc cancelCellEdit {host dis} {
+    set tab [${host}_$dis.obj get -window]
+    set tree $tab.f2.f2.data.tree
+    if {[winfo exists $tree.cellEdit]} {
+        destroy $tree.cellEdit
+    }
+    ${host}_$dis.obj flash_off
+}
+
+proc onTreeClick {host dis tree x y} {
+    set region [$tree identify region $x $y]
+    if {$region ne "cell"} {
+        cancelCellEdit $host $dis
+        return
+    }
+
+    set item [$tree identify item $x $y]
+    set col  [$tree identify column $x $y]
+    if {$item eq "" || $col eq ""} {return}
+
+    set i1 [string range $item 1 end]
+    updateDelRow $host $dis $i1
+
+    if {$col eq "#1"} {
+        cancelCellEdit $host $dis
+        return
+    }
+
+    if {$::editViewMode($host,$dis) eq "view"} {
+        return
+    }
+
+    startCellEdit $host $dis $tree $item $col
+}
+
+proc startCellEdit {host dis tree item col} {
+    cancelCellEdit $host $dis
 
     set db    [${host}_$dis.obj get -db]
     set table [${host}_$dis.obj get -table]
+    if {$db eq "" || $table eq ""} {return}
+
+    set obj   ${host}_${db}_$table.obj
+    set colN  [scan $col "#%d"]
+    set j     [expr {$colN - 2}]
+    set i1    [string range $item 1 end]
+    set index [$obj get -index]
+    set field [lindex [$obj get -names] $j]
+    set type  [lindex [$obj get -types] $j]
+    set size  [lindex [$obj get -sizes] $j]
+    if {$size eq ""} {set size 0}
+
+    set curVal [$tree set $item $col]
+    set dispObj ${host}_$dis.obj
+    $dispObj set_it -fvalue $curVal
+    if {$index < 0} {
+        $dispObj set_it -fname {}
+    } else {
+        $dispObj set_it -fname [$tree set $item "c$index"]
+    }
+
+    lassign [$tree bbox $item $col] bx by bw bh
+    if {$bw eq ""} {return}
+
+    ttk::entry $tree.cellEdit
+    $tree.cellEdit insert 0 $curVal
+    $tree.cellEdit selection range 0 end
+    $dispObj set_it -fwidget $tree.cellEdit
+
+    place $tree.cellEdit -x $bx -y $by -width $bw -height $bh
+    focus $tree.cellEdit
+
+    bind $tree.cellEdit <KeyPress> [list ${host}_$dis.obj flash_on]
+    bind $tree.cellEdit <Return>   [list commitCellEdit $host $dis $tree $item $col $i1 $j $db $table $field $type]
+    bind $tree.cellEdit <Escape>   [list cancelCellEdit $host $dis]
+    bind $tree.cellEdit <FocusOut> [list onCellEditFocusOut $host $dis %W]
+    bind $tree.cellEdit <ButtonRelease-3> [list openTextWinForCell $host $dis $tree $item $col $i1 $j $db $table $field $type $size]
+
+    if {$type ne "CHAR" || $size < 10} {
+        if {[winfo exists .text_$host$dis]} {
+            wm withdraw .text_$host$dis
+        }
+    } elseif {[winfo exists .text_$host$dis] && [winfo ismapped .text_$host$dis]} {
+        textUpLoadFromVal $curVal $host $dis
+        raise .text_$host$dis
+        .text_$host$dis.f.button1 configure \
+            -command [list applyTextWin $host $dis $tree $item $col $i1 $j $db $table $field $type]
+    }
+}
+
+proc onCellEditFocusOut {host dis w} {
+    if {[winfo exists .text_$host$dis] && [string match ".text_$host$dis*" [focus -displayof $w]]} {
+        return
+    }
+    cancelCellEdit $host $dis
+}
+
+proc onTreeRightClick {host dis tree x y} {
+    set region [$tree identify region $x $y]
+    if {$region ne "cell"} {return}
+
+    set item [$tree identify item $x $y]
+    set col  [$tree identify column $x $y]
+    if {$item eq "" || $col eq "" || $col eq "#1"} {return}
+
+    set db    [${host}_$dis.obj get -db]
+    set table [${host}_$dis.obj get -table]
+    if {$db eq "" || $table eq ""} {return}
+
+    set obj   ${host}_${db}_$table.obj
+    set colN  [scan $col "#%d"]
+    set j     [expr {$colN - 2}]
+    set i1    [string range $item 1 end]
+    set field [lindex [$obj get -names] $j]
+    set type  [lindex [$obj get -types] $j]
+    set size  [lindex [$obj get -sizes] $j]
+    if {$size eq ""} {set size 0}
+
+    set index [$obj get -index]
+    set dispObj ${host}_$dis.obj
+    $dispObj set_it -fvalue [$tree set $item $col]
+    if {$index < 0} {
+        $dispObj set_it -fname {}
+    } else {
+        $dispObj set_it -fname [$tree set $item "c$index"]
+    }
+
+    openTextWinForCell $host $dis $tree $item $col $i1 $j $db $table $field $type $size
+}
+
+proc openTextWinForCell {host dis tree item col i1 j db table field type size} {
+    if {$type ne "CHAR" || $size < 10} {return}
+
+    ensureTextWin $host $dis
+    if {![winfo ismapped .text_$host$dis]} {
+        set rx [expr {[winfo rootx $tree] + 40}]
+        set ry [expr {[winfo rooty $tree] + 40}]
+        wm geometry  .text_$host$dis +$rx+$ry
+        wm deiconify .text_$host$dis
+    } else {
+        raise .text_$host$dis
+    }
+
+    if {[winfo exists $tree.cellEdit]} {
+        set curVal [$tree.cellEdit get]
+    } else {
+        set curVal [$tree set $item $col]
+    }
+    textUpLoadFromVal $curVal $host $dis
+
+    .text_$host$dis.f.button1 configure \
+        -command [list applyTextWin $host $dis $tree $item $col $i1 $j $db $table $field $type]
+}
+
+proc applyTextWin {host dis tree item col i1 j db table field type} {
+    if {![winfo exists .text_$host$dis]} {return}
+    set newVal [.text_$host$dis.text get 1.0 "end -1 chars"]
+    if {[saveCellValue $host $dis $tree $item $col $i1 $j $db $table $field $type $newVal]} {
+        if {[winfo exists $tree.cellEdit]} {
+            $tree.cellEdit delete 0 end
+            $tree.cellEdit insert 0 $newVal
+        }
+    }
+}
+
+proc commitCellEdit {host dis tree item col i1 j db table field type} {
+    if {![winfo exists $tree.cellEdit]} {return}
+    set newVal [$tree.cellEdit get]
+    if {[saveCellValue $host $dis $tree $item $col $i1 $j $db $table $field $type $newVal]} {
+        destroy $tree.cellEdit
+    }
+}
+
+proc saveCellValue {host dis tree item col i1 j db table field type value} {
+    set obj      ${host}_${db}_$table.obj
+    set dispObj  ${host}_$dis.obj
+    set oldvalue [$dispObj get -fvalue]
+    set name     [$dispObj get -fname]
+    set mysql    [Host::get_mysqlhandler]
+    set uniqueindex [$obj get -index]
+
+    if {$oldvalue eq $value} {
+        $dispObj flash_off
+        return 1
+    }
+
+    if {[catch {Host::use_db $db} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" -message "insertData: $msg"
+        return 0
+    }
+
+    if {$uniqueindex < 0} {
+        if {[winfo exists $tree.cellEdit]} {
+            $tree.cellEdit delete 0 end
+            $tree.cellEdit insert end $oldvalue
+        }
+        return 0
+    }
+    
+    if {$j == $uniqueindex} {
+        if {[lsearch -exact [$obj get -indexvals] $value] != -1} {
+            tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+                -message "insertData: Entry needs to be unique"
+            if {[winfo exists $tree.cellEdit]} {
+                $tree.cellEdit delete 0 end
+                $tree.cellEdit insert end $oldvalue
+            }
+            return 0
+        }
+    }
+
+    if {$type eq "INT"} {
+        if {[regexp {^[+-]*[0-9]+$} $value] == 0} {
+            tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+                -message "insertData: Expecting an integer but got \"$value\""
+            if {[winfo exists $tree.cellEdit]} {
+                $tree.cellEdit delete 0 end
+                $tree.cellEdit insert end $oldvalue
+            }
+            return 0
+        }
+    } elseif {$type eq "REAL"} {
+        if {[regexp {^[+-]*([0-9]+\.*[0-9]*)|(\.[0-9]+)([eE][+-]*[0-9]+)*$} $value] == 0} {
+            tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+                -message "insertData: Expecting a number but got \"$value\""
+            if {[winfo exists $tree.cellEdit]} {
+                $tree.cellEdit delete 0 end
+                $tree.cellEdit insert end $oldvalue
+            }
+            return 0
+        }
+    } else {
+        regsub -all ' $value \\' Value
+    }
+
+    set uniquefield [$obj get -indexname]
+    set uniquetype  [$obj get -indextype]
+   
+    if {$type eq "CHAR" && $uniquetype eq "CHAR"} {
+        set querycmd "UPDATE `$table` SET `$field`='${Value}' WHERE `$uniquefield` = '$name'"
+    } elseif {$type eq "CHAR" && $uniquetype ne "CHAR"} {
+        set querycmd "UPDATE `$table` SET `$field`='${Value}' WHERE `$uniquefield` = $name"
+    } elseif {$type ne "CHAR" && $uniquetype eq "CHAR"} {
+        set querycmd "UPDATE `$table` SET `$field`=$value WHERE `$uniquefield` = '$name'"
+    } else {
+        set querycmd "UPDATE `$table` SET `$field`=$value WHERE `$uniquefield` = $name"
+    }
+
+    if {[catch {mysqlexec $mysql $querycmd} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "insertData: $msg"
+        if {[winfo exists $tree.cellEdit]} {
+            $tree.cellEdit delete 0 end
+            $tree.cellEdit insert end $oldvalue
+        }
+        return 0
+    }
+    
+    set row0 [expr {$i1 - 1}]
+    $obj update_cell $row0 $j $value
+    $tree set $item $col $value
+
+    if {$j == $uniqueindex} {
+        $obj set_it -indexvals [lreplace [$obj get -indexvals] $row0 $row0 $value]
+        $dispObj set_it -fname $value
+    }
+
+    $dispObj set_it -fvalue $value
+
+    if {[winfo exists .text_$host$dis]} {
+        textUpLoadFromVal $value $host $dis
+    }
+
+    $dispObj flash_off
+    return 1
+}
+
+proc textWinDisable {host dis} {
+    if {![winfo exists .text_$host$dis]} {return}
+    .text_$host$dis.text delete 1.0 end
+    .text_$host$dis.f.button1 configure -command {}
+}
+
+proc textUpLoadFromVal {val host dis} {
+    if {![winfo exists .text_$host$dis]} {return}
+    .text_$host$dis.text delete 1.0 end
+    .text_$host$dis.text insert end $val
+}
+
+proc updateDelRow {host dis row} {
+    set tab [${host}_$dis.obj get -window]
+    $tab.f2.f1.f3.row set $row
+    return
+}
+
+proc editToView {host dis} {    
+    ${host}_$dis.obj set_edit off
+    cancelCellEdit $host $dis
+    return
+}
+
+proc viewToEdit {host dis} {    
+    ${host}_$dis.obj set_edit on
+    return
+}
+
+proc deleteRow {host dis} {    
+    set tab [${host}_$dis.obj get -window]
+    set mysql [Host::get_mysqlhandler]
+    set db    [${host}_$dis.obj get -db]
+    set table [${host}_$dis.obj get -table]
+    if {$db eq "" || $table eq ""} {return}
+
+    if {[catch {Host::use_db $db} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" -message "deleteRow: $msg"
+        return
+    }
+
+    set obj   ${host}_${db}_$table.obj
+    set nrows [$obj get -datarows]
+    if {$nrows == 0} {return}
+
+    set row [$tab.f2.f1.f3.row get]
+    if {![string is integer -strict $row] || $row < 1 || $row > $nrows} {return}
+    
+    set uniqueindex [$obj get -index]
+    if {$uniqueindex < 0} {return}
+
+    set rowdata [lindex [$obj get -data] [expr {$row - 1}]]
+    set field   [lindex $rowdata $uniqueindex]
+    
+    set uniquefield [$obj get -indexname]
+    set uniquetype  [$obj get -indextype]
+
+    if {$uniquetype eq "CHAR"} {
+        set querycmd "DELETE FROM `$table` WHERE `$uniquefield` = '${field}'"
+    } else {
+        set querycmd "DELETE FROM `$table` WHERE `$uniquefield` = ${field}"
+    }
+    
+    if {[catch {mysqlexec $mysql $querycmd} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "deleteRow: $msg"
+        return
+    }
+        
+    $obj set_it -deletions [linsert [$obj get -deletions] end $rowdata]
+    
+    ${host}_$dis.obj set_it -fvalue  {}
+    ${host}_$dis.obj set_it -fname   {}
+    ${host}_$dis.obj set_it -fwidget {}
+    if {[winfo exists .text_$host$dis]} {
+        wm withdraw .text_$host$dis
+    }
+
+    packData $host $dis $db $table 1
+    return
+}
+
+proc undeleteRow {host dis} {    
+    set mysql [Host::get_mysqlhandler]
+    set db    [${host}_$dis.obj get -db]
+    set table [${host}_$dis.obj get -table]
+    if {$db eq "" || $table eq ""} {return}
     set obj   ${host}_${db}_$table.obj
 
-    # return if nothing there
-    if {"[$obj get -deletions]" == ""} {return}
+    if {[$obj get -deletions] eq ""} {return}
+
+    if {[catch {Host::use_db $db} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" -message "undeleteRow: $msg"
+        return
+    }
     
     set names   [$obj get -names]
     set types   [$obj get -types]
     set nfields [llength $types]
     
-    # construct msql query command; need quotes around strings;
-    # find last entry in delete list of lists
     set deleteitem [lindex [$obj get -deletions] end]
     set values {}
-    for {set i 0} {$i < $nfields}  {incr i} {
-puts "29"
-	if {"[lindex $types $i]" == "CHAR"} {
-	    lappend values "'[lindex $deleteitem $i]'"
-	} else {
-	    set v [lindex $deleteitem $i]
-	    if {$v == ""} {
-	        lappend values 0
-	    } else {
-	        lappend values $v
-	    }
-	}
+    for {set i 0} {$i < $nfields} {incr i} {
+        if {[lindex $types $i] eq "CHAR"} {
+            lappend values "'[lindex $deleteitem $i]'"
+        } else {
+            set v [lindex $deleteitem $i]
+            lappend values [expr {$v eq "" ? 0 : $v}]
+        }
     }
     
     set Values [join $values ,]
-    set Fields [join $names ,]    
-    set querycmd "INSERT INTO $table ($Fields) VALUES ($Values)"
-    
+    set Fields "`[join $names "`,`"]`"
+    set querycmd "INSERT INTO `$table` ($Fields) VALUES ($Values)"
+
     if {[catch {mysqlexec $mysql $querycmd} msg] == 1} {
-	tk_dialog .err ERROR "undeleteRow: $msg" {error} 0 "DISMISS"
-	return
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "undeleteRow: $msg"
+        return
     } else {
-	# remove item off delete list since it's restored
-	$obj set_it -deletions [lreplace [$obj get -deletions] end end]
+        $obj set_it -deletions [lreplace [$obj get -deletions] end end]
     }
 
-    # reset data in global list since widget names are changed
     ${host}_$dis.obj set_it -fvalue  {}
     ${host}_$dis.obj set_it -fname   {}
     ${host}_$dis.obj set_it -fwidget {}
-    wm withdraw .text_$host$dis
+    if {[winfo exists .text_$host$dis]} {
+        wm withdraw .text_$host$dis
+    }
 
-    packData $host $dis $db $table
+    packData $host $dis $db $table 1
     return
 }
-
-####################################
 
 proc addRow {host dis} {
     set mysql [Host::get_mysqlhandler]
-
     set db    [${host}_$dis.obj get -db]
     set table [${host}_$dis.obj get -table]
+    if {$db eq "" || $table eq ""} {return}
     set obj   ${host}_${db}_$table.obj
+
+    if {[catch {Host::use_db $db} msg] == 1} {
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" -message "addRow: $msg"
+        return
+    }
         
-    # Construct msql query command. Only need values for not-null fields
     set types   [$obj get -types]
     set names   [$obj get -names]
-    set nfields [llength $names]
     set values  {}
     
-    # construct msql query command
-    set values {}
-    for {set i 0} {$i < $nfields}  {incr i} {
-puts "30"
-	if {"[lindex $types $i]" == "CHAR"} {
-	    lappend values "''"
-	} else {
-	    lappend values "-999"
-	}
+    foreach t $types {
+        lappend values [expr {$t eq "CHAR" ? "''" : "-999"}]
     }
+
     set Values [join $values ,]
-    set Fields [join $names  ,]
-    
-    set querycmd "INSERT INTO $table ($Fields) VALUES ($Values)"
+    set Fields "`[join $names "`,`"]`"
+    set querycmd "INSERT INTO `$table` ($Fields) VALUES ($Values)"
+
     if {[catch {mysqlexec $mysql $querycmd} msg] == 1} {
-	tk_dialog .err ERROR "addRow: $msg" {error} 0 "DISMISS"
-	return
+        tk_messageBox -parent .fright -icon error -type ok -title "ERROR" \
+            -message "addRow: $msg"
+        return
     }
     
-    # reset data in global list since widget names are changed
     ${host}_$dis.obj set_it -fvalue  {}
     ${host}_$dis.obj set_it -fname   {}
     ${host}_$dis.obj set_it -fwidget {}
-    wm withdraw .text_$host$dis
+    if {[winfo exists .text_$host$dis]} {
+        wm withdraw .text_$host$dis
+    }
 
-    packData $host $dis $db $table
+    packData $host $dis $db $table 1
     return
 }
 
-#####################################
-#
-# Row Class
-#	This class is used to define all fields in a table.
-#	Each Row object also creates a frame with all the data
-#	of a single field and the widgets to modify it.
-#
-#####################################
-
+###############################################################################
+# Row Class (TableDef field rows)
+###############################################################################
 itcl::class Row {
     constructor {} {}
     destructor  {}
@@ -2164,240 +1965,144 @@ itcl::class Row {
     private variable number
     private variable widget
     
-    public method readRow    {}
-    public method writeRow   {datalist}
+    public method readRow  {}
+    public method writeRow {datalist}
     
-    private common total     0   ;# total number of displayed rows
-    private common counter   0   ;# keep counter to number new rows
-    private common rowlist   {}  ;# list of displayed-rows' numbers
-    private common deletions {}  ;# list of deletions
+    private common total     0
+    private common counter   0
+    private common rowlist   {}
+    private common deletions {}
     
-    public proc get         {options}    
+    public proc get         {option}    
     public proc deleteRow   {}
     public proc undeleteRow {}
     public proc storeRowNo  {window}
     public proc moveRows    {rownumber window}
 }
 
-###############
 itcl::body Row::destructor {} {
     set index   [lsearch -exact $rowlist $number]
     set rowlist [lreplace $rowlist $index $index]
-    incr total  -1
+    incr total -1
     pack forget $widget
-    destroy  $widget
+    destroy $widget
     return
 }
 
-###############
 itcl::body Row::constructor {} {
-    set win [.table.f1.f4.fields subwidget window]
+    set win .table.f1.f4.fields.c.inner
     
-    # keep track of rows created
-    incr counter		; # number in name of the row's widgets
-    incr total			; # total no. of displayed rows
-    lappend rowlist $counter	; # list of displayed-rows' numbers
+    incr counter
+    incr total
+    lappend rowlist $counter
     
     set number $counter
     set widget $win.row$number
 
-    # create a row's widgets
-    frame $widget
+    ttk::frame $widget
     
-    entry $widget.entry0 \
-	-width 4 \
-     	-highlightcolor red
-     	
+    ttk::entry $widget.entry0 -width 4
     bind $widget.entry0 <Enter>  "+ Row::storeRowNo $widget.entry0"
     bind $widget.entry0 <Leave>  "+ Row::moveRows $number $widget.entry0"
     bind $widget.entry0 <Return> "+ Row::moveRows $number $widget.entry0"
     
-    entry $widget.entry1 \
-	-width 14 \
-	-highlightcolor red
+    ttk::entry $widget.entry1 -width 14
 
-    tixOptionMenu $widget.entry2
-puts "31"
-    $widget.entry2 add command CHAR
-    $widget.entry2 add command REAL
-    $widget.entry2 add command INT
-    $widget.entry2 config \
-	-command "TableDef::setType $widget.entry3"
-    $widget.entry2 subwidget menubutton config \
-	-highlightcolor red
+    ttk::combobox $widget.entry2 -state readonly -values {CHAR REAL INT} -width 6
+    $widget.entry2 set CHAR
+    bind $widget.entry2 <<ComboboxSelected>> [list TableDef::setType $widget.entry3 $widget.entry2]
    
-    tixControl $widget.entry3 \
-	-integer 1 -max 999 -min 1
-    $widget.entry3 subwidget entry config \
-	-width 3 -highlightcolor red
-    $widget.entry3 config -value 1
+    ttk::spinbox $widget.entry3 -from 1 -to 999 -increment 1 -width 4
+    $widget.entry3 set 1
    
-    tixOptionMenu $widget.entry4
-    $widget.entry4 add command 0
-    $widget.entry4 add command 1
-    $widget.entry4 subwidget menubutton config \
-	-highlightcolor red
-    $widget.entry4 config \
-	-command "TableDef::setNotNull $widget.entry5"
+    ttk::combobox $widget.entry4 -state readonly -values {0 1} -width 3
+    $widget.entry4 set 0
+    bind $widget.entry4 <<ComboboxSelected>> [list TableDef::setNotNull $widget.entry5 $widget.entry4]
 
-    tixOptionMenu $widget.entry5
-    $widget.entry5 add command 0
-    $widget.entry5 add command 1
-    $widget.entry5 subwidget menubutton config \
-	-highlightcolor red
-    $widget.entry5 config \
-	-command "TableDef::setPrimaryKey $widget.entry5 $widget.entry4"
+    ttk::combobox $widget.entry5 -state readonly -values {0 1} -width 3
+    $widget.entry5 set 0
+    bind $widget.entry5 <<ComboboxSelected>> [list TableDef::setPrimaryKey $widget.entry5 $widget.entry4]
     
-    pack $widget.entry0 \
-	 $widget.entry1 \
-	 $widget.entry2 \
-	 $widget.entry3 \
-	 -side left -anchor nw -fill y -expand 1
-
-    pack $widget.entry4 \
-	 -side left -anchor nw -fill y -expand 1 -padx 7
-
-    pack $widget.entry5 \
-	 -side left -anchor nw -fill y -expand 1
+    pack $widget.entry0 $widget.entry1 $widget.entry2 $widget.entry3 \
+        -side left -anchor nw -padx 2
+    pack $widget.entry4 -side left -anchor nw -padx 6
+    pack $widget.entry5 -side left -anchor nw -padx 2
 
     $widget.entry0 insert end "$total"
     pack $widget -anchor nw -pady 1
     return
-
 }
 
-###############
 itcl::body Row::get {option} {
     switch -- $option {
-	-total     {return $total}
-	-counter   {return $counter}
-	-rowlist   {return $rowlist}
-	-deletions {return $deletions}
-   }
+        -total     {return $total}
+        -counter   {return $counter}
+        -rowlist   {return $rowlist}
+        -deletions {return $deletions}
+    }
     error "Row::get bad option \"$option\""
 }
 
-###############
 itcl::body Row::readRow {} {
-    # Read table definition parameters for 1 row and return in a list.
-    # returnlist = { name type size null key }
-        
-    # name
     lappend returnlist [$widget.entry1 get]
-    # type
-    set widgetVal [$widget.entry2 cget -value]
+    set widgetVal [$widget.entry2 get]
     lappend returnlist $widgetVal
-    # size
-    $widget.entry3 update
-puts "32"
-    if {"$widgetVal" == "CHAR"} {
-	lappend returnlist [$widget.entry3 cget -value]
+    if {$widgetVal eq "CHAR"} {
+        lappend returnlist [$widget.entry3 get]
     } else {
-	lappend returnlist ""
+        lappend returnlist ""
     }
-    # not null
-    set widgetVal [$widget.entry4 cget -value]
-    if {"$widgetVal" == "1"} {
-	lappend returnlist 1
-    } else {
-	lappend returnlist 0
-    }
-    # primary key
-    set widgetVal [$widget.entry5 cget -value]
-    if {"$widgetVal" == "1"} {
-	lappend returnlist 2
-    } else {
-	lappend returnlist 0
-    }
-
+    lappend returnlist [expr {[$widget.entry4 get] eq "1" ? 1 : 0}]
+    lappend returnlist [expr {[$widget.entry5 get] eq "1" ? 2 : 0}]
     return $returnlist
 }
 
-###############
-
 itcl::body Row::writeRow {datalist} {
-    # datalist is in the form: { name type size null key }
-    
-    # name
     $widget.entry1 delete 0 end
     $widget.entry1 insert end [lindex $datalist 0]
-    # type
-    $widget.entry2 config -value [lindex $datalist 1]
-    # size
-puts "33"
-    if {"[string toupper [lindex $datalist 1]]" == "CHAR"} {
-	$widget.entry3 config -value [lindex $datalist 2]
+    $widget.entry2 set [lindex $datalist 1]
+    if {[string toupper [lindex $datalist 1]] eq "CHAR"} {
+        $widget.entry3 configure -state normal
+        $widget.entry3 set [lindex $datalist 2]
     } else {
-	$widget.entry3 config -state disabled
+        $widget.entry3 configure -state disabled
     }
-    # not null
-    $widget.entry4 config -value [lindex $datalist 3]
-    # primary key
-    if {[lindex $datalist 4] == 2} {
-	$widget.entry5 config -value 1
-    } else {
-	$widget.entry5 config -value 0
-    }
+    $widget.entry4 set [lindex $datalist 3]
+    $widget.entry5 set [expr {[lindex $datalist 4] == 2 ? 1 : 0}]
     return
 }
-
-###############
 
 itcl::body Row::deleteRow {} {
     if {$total <= 0} {return}
     
-    set win [.table.f1.f4.fields subwidget window]
+    set win .table.f1.f4.fields.c.inner
+    set rowindex [.table.f1.f2.f2.f3.row get]
+    if {![string is integer -strict $rowindex] || $rowindex < 1 || $rowindex > $total} {return}
+    incr rowindex -1
     
-    # row # to be deleted, from widget next to Delete button
-    # (actually index to displayed rows' namelist)
-    .table.f1.f2.f2.f3.row update
-    set rowindex [.table.f1.f2.f2.f3.row cget -value]
-    if {$rowindex > $total} {return}
-    set rowindex [expr $rowindex - 1]
-    
-    # row number in name of to-be-deleted-row's frame
     set rownumber [lindex $rowlist $rowindex]
+    lappend deletions [r$rownumber.obj readRow]
     
-    # Save values being deleted in a list for possible undelete.
-    set valuelist [r$rownumber.obj readRow]
-    lappend deletions $valuelist
-    
-    # delete object
     delete object r$rownumber.obj
     
-    # update all Field# widgets
     set j 0
     foreach i $rowlist {
-	incr j
-	$win.row$i.entry0 delete 0 end
-	$win.row$i.entry0 insert end $j
+        incr j
+        $win.row$i.entry0 delete 0 end
+        $win.row$i.entry0 insert end $j
     }
-
     return
 }
-
-###############
 
 itcl::body Row::undeleteRow {} {
     if {[llength $deletions] < 1} {return}
     
-    # anticipate its row number and use to name a new row
-    set rownum [expr $counter + 1]
+    set rownum [expr {$counter + 1}]
     Row ::r$rownum.obj
-
-    # get last row of deleted data
-    set data [lindex $deletions end]
-    
-    # write data to new widgets
-    r$rownum.obj writeRow $data
-    
-    # get rid of last entry to deletions list
+    r$rownum.obj writeRow [lindex $deletions end]
     set deletions [lreplace $deletions end end]
-
     return
 }
-
-###############
 
 itcl::body Row::storeRowNo {window} {
     global place
@@ -2405,79 +2110,55 @@ itcl::body Row::storeRowNo {window} {
     return
 }
 
-###############
-
 itcl::body Row::moveRows {rownumber window} {
-    # rownumber = number in name of a row's widgets
-    # row_cur   = current placement of row (#rownumber) in display
-    # row_new   = desired placement of row (#rownumber) in display
     global place
-    
     set row_cur $place
     set row_new [$window get]
     
-    # check if input is acceptable integer
     if {[regexp {^[+]*[1-9][0-9]*$} $row_new] == 0} {
-	$window delete 0 end
-	$window insert end $row_cur
-	return
+        $window delete 0 end
+        $window insert end $row_cur
+        return
     }
     
-    if {$row_new >  $total} {
-	set row_new $total
- 	$window delete 0 end
-	$window insert end $row_new
+    if {$row_new > $total} {
+        set row_new $total
+        $window delete 0 end
+        $window insert end $row_new
     }
     
     if {$row_cur == $row_new} {return}
     
-    set win [.table.f1.f4.fields subwidget window]
-    
-    # find row# of row occupying place this row wants to go
-    set index   [expr $row_new - 1]
+    set win .table.f1.f4.fields.c.inner
+    set index   [expr {$row_new - 1}]
     set rowToGo [lindex $rowlist $index]
-    
-    # move rownumber in master list
-    set indx    [expr $row_cur - 1]
+    set indx    [expr {$row_cur - 1}]
     set rowlist [lreplace $rowlist $indx $indx]
     set rowlist [linsert $rowlist $index $rownumber]
        
     pack forget $win.row$rownumber
     if {$row_new > $row_cur} {
-	pack $win.row$rownumber -after  $win.row$rowToGo -anchor nw -pady 1
+        pack $win.row$rownumber -after  $win.row$rowToGo -anchor nw -pady 1
     } else {
-	pack $win.row$rownumber -before $win.row$rowToGo -anchor nw -pady 1
-    }	
-	
-    # update all Field# widgets
+        pack $win.row$rownumber -before $win.row$rowToGo -anchor nw -pady 1
+    }
+    
     set j 0
     foreach i $rowlist {
-	incr j
-	$win.row$i.entry0 delete 0 end
-	$win.row$i.entry0 insert end $j
+        incr j
+        $win.row$i.entry0 delete 0 end
+        $win.row$i.entry0 insert end $j
     }
     
     set place [$window get]
     return
 }
 
-#########################################
-#
-#  TableDef Class
-#	This class handles all the toplevel window details of the
-#	"CODA 2.0 Table Definition" window. There is one such
-#	window and it creates a table by having the user define
-#	all its parameters. These parameters include host, db, its
-#	name, and possibly names of other tables from which to use
-#	field definitions.
-#
-#########################################
-
-#####  Some Globals #####
+###############################################################################
+# TableDef Class
+###############################################################################
 global tableDef
-set    tableDef(host) ""
-set    tableDef(db)   ""
-#########################
+array set tableDef {host "" db ""}
 
 itcl::class TableDef {
     constructor {} {}
@@ -2489,604 +2170,376 @@ itcl::class TableDef {
     private common old_db      {}
     private common deletions   {}
 
-    public proc setPrimaryKey  {keyWidget nullWidget key}
-    public proc setNotNull     {keyWidget null}
-    public proc setType        {sizeWidget type}
+    public proc setPrimaryKey  {keyWidget nullWidget}
+    public proc setNotNull     {keyWidget nullWidget}
+    public proc setType        {sizeWidget typeWidget}
     public proc createTable    {}
     public proc addTables      {table}
     public proc postAddTables  {}
-    public proc chooseHost     {dummy}
-    public proc chooseDatabase {dummy}
+    public proc chooseHost     {}
+    public proc chooseDatabase {}
     public proc postDatabases  {}
     public proc bindDb         {window}
     public proc get            {option}
 }
 
-#########################################
 itcl::body TableDef::get {option} {
     switch -- $option {
-	-db        {return $db}
-	-host      {return $host}
-	-oldDb     {return $old_db}
-	-oldHost   {return $old_host}
-	-deletions {return $deletions}
-   }
-    error "Row::get bad option \"$option\""
+        -db        {return $db}
+        -host      {return $host}
+        -oldDb     {return $old_db}
+        -oldHost   {return $old_host}
+        -deletions {return $deletions}
+    }
+    error "TableDef::get bad option \"$option\""
 }
 
-#########################################
-itcl::body TableDef::setPrimaryKey {keyWidget nullWidget key} {
-    set win [.table.f1.f4.fields subwidget window]
+itcl::body TableDef::setPrimaryKey {keyWidget nullWidget} {
+    set win .table.f1.f4.fields.c.inner
     set rowlist [Row::get -rowlist]
 
-    if {"$key" == "1"} {
-	# turn off all other primary key buttons
-	foreach i $rowlist {
-	    if {"$keyWidget" != "$win.row$i.entry5"} {
-		if {"[$win.row$i.entry5 cget -value]" == "1"} {
-		    $win.row$i.entry5 config -disablecallback 1
-		    $win.row$i.entry5 config -value 0
-		    $win.row$i.entry5 config -disablecallback 0
-		    break
-		}
-	    }
-	}
-
-	# If primary key selected, select not-null also.
-	$nullWidget config -disablecallback 1
-	$nullWidget config -value 1
-	$nullWidget config -disablecallback 0
+    if {[$keyWidget get] eq "1"} {
+        foreach i $rowlist {
+            if {$keyWidget ne "$win.row$i.entry5"} {
+                if {[$win.row$i.entry5 get] eq "1"} {
+                    $win.row$i.entry5 set 0
+                    break
+                }
+            }
+        }
+        $nullWidget set 1
     }
     return
 }
 
-#########################################
-itcl::body TableDef::setNotNull {keyWidget null} {
-    # If null unselected, set primary key zero also.
-    if {"$null" == "0"} {
-	$keyWidget config -value 0
+itcl::body TableDef::setNotNull {keyWidget nullWidget} {
+    if {[$nullWidget get] eq "0"} {
+        $keyWidget set 0
     }
 }
 
-#########################################
-itcl::body TableDef::setType {sizeWidget type} {
-puts "34"
-    if {"$type" == "CHAR"} {
-	$sizeWidget config -state normal
+itcl::body TableDef::setType {sizeWidget typeWidget} {
+    if {[$typeWidget get] eq "CHAR"} {
+        $sizeWidget configure -state normal
     } else {
-	$sizeWidget config -state disabled
+        $sizeWidget configure -state disabled
     }
 }
 
-#########################################
 itcl::body TableDef::createTable {} {
     set mysql [Host::get_mysqlhandler]
     set table [.table.f1.f2.f1.f2.entry get]
-    if {"$table" == ""} {
-	tk_dialog .err ERROR "Give the table a name please" {error} 0 "DISMISS"
-	return
+    if {$table eq ""} {
+        tk_messageBox -parent .table -icon error -type ok -title "ERROR" \
+            -message "Give the table a name please"
+        return
     }
     
-    # construct msql query command
     set rowlist [Row::get -rowlist]
     set length  [llength $rowlist]
     set j 1
-    set cmd "CREATE TABLE $table ("
+
+    set cmd "CREATE TABLE `$table` ("
     
     foreach i $rowlist {
-	set datalist [r$i.obj readRow]
-	set name [lindex $datalist 0]
-	set type [lindex $datalist 1]
-	set size [lindex $datalist 2]
-	set null [lindex $datalist 3]
-	set key  [lindex $datalist 4]
-	
-	# check for valid name
-	if {"$name" == ""} {
-	    tk_dialog .err ERROR "Missing a name entry" {error} 0 "DISMISS"
-	    return
-	}
 
-puts "35"
-	if {"$type" == "CHAR"} {
-	    set cmd "$cmd$name CHAR($size)"
-	} else {
-	    set cmd "$cmd$name $type"
-	}
-	
-	if {$key == 2} {
-	    set cmd "$cmd primary key"
-	} elseif {$null == 1} {
-	    set cmd "$cmd not null"
-	}
+        lassign [r$i.obj readRow] name type size null key
+        if {$name eq ""} {
+            tk_messageBox -parent .table -icon error -type ok -title "ERROR" \
+                -message "Missing a name entry"
+            return
+        }
 
-	# if last entry skip final comma
-	if {$j != $length} {
-	    set cmd "$cmd,"
-	}
-	incr j
+        if {$type eq "CHAR"} {
+            append cmd "`$name` CHAR($size)"
+        } else {
+            append cmd "`$name` $type"
+        }
+        
+        if {$key == 2} {
+            append cmd " primary key"
+        } elseif {$null == 1} {
+            append cmd " not null"
+        }
+
+        if {$j != $length} {
+            append cmd ","
+        }
+        incr j
     }
-    set cmd "$cmd)"
+    append cmd ")"
 
-    # create table
     if {[catch {mysqlexec $mysql $cmd} msg] == 1} {
-	tk_dialog .err ERROR "$msg: Check name syntax" {error} 0 "DISMISS"
-	return
+        tk_messageBox -parent .table -icon error -type ok -title "ERROR" \
+            -message "$msg: Check name syntax"
+        return
     }
     return
 }
 
-##########################################
 itcl::body TableDef::addTables {table} {        
-    if {("$host" == "") || ("$db" == "") || ("$table" == "")} {return}
+    if {$host eq "" || $db eq "" || $table eq ""} {return}
    
-    set obj  ${host}_${db}_$table.obj
-    if {"[itcl::find objects -class Table $obj]" != "$obj"} {
-	# object doesn't exist, so create it
-	if {[catch {Table $obj $host $db $table} msg] == 1} {
-	    tk_dialog .err ERROR "$msg" {error} 0 "DISMISS"
-	    return
-	}
+    set obj ${host}_${db}_$table.obj
+    if {[itcl::find objects -class Table $obj] ne $obj} {
+        if {[catch {Table $obj $host $db $table} msg] == 1} {
+            tk_messageBox -parent .table -icon error -type ok -title "ERROR" -message "$msg"
+            return
+        }
     }
     
-    # find/update fields
     if {[catch {$obj find_fields} msg] == 1} {
-	tk_dialog .err ERROR "$msg" {error} 0 "DISMISS"
-	return
+        tk_messageBox -parent .table -icon error -type ok -title "ERROR" -message "$msg"
+        return
     } elseif {$msg == 0} {
-	tk_dialog .err ERROR "No Fields in \"$table\"" {error} 0 "DISMISS"
-	return
+        tk_messageBox -parent .table -icon error -type ok -title "ERROR" \
+            -message "No Fields in \"$table\""
+        return
     }
     
-    set names [$obj get -names]
+    set names   [$obj get -names]
     set nfields [llength $names]
-    set win     [.table.f1.f4.fields subwidget window]
+    set win     .table.f1.f4.fields.c.inner
     
-    # keep list of names so as not to duplicate row definitions
     set Names {}
     foreach i [Row::get -rowlist] {
-	lappend Names [$win.row$i.entry1 get]
+        lappend Names [$win.row$i.entry1 get]
     }
 
     for {set i 0} {$i < $nfields} {incr i} {
-	if {[lsearch -exact $Names [lindex $names $i]] != -1} {
-	    continue
-	}
-	set rownum [expr 1 + [Row::get -counter]]
-	Row ::r$rownum.obj
-	set data {}
-	lappend data [lindex $names $i]
-	lappend data [lindex [$obj get -types] $i]
-	lappend data [lindex [$obj get -sizes] $i]
-	lappend data [lindex [$obj get -nulls] $i]
-	lappend data [lindex [$obj get -keys]  $i]
-	r$rownum.obj writeRow $data
+        if {[lsearch -exact $Names [lindex $names $i]] != -1} {
+            continue
+        }
+        set rownum [expr {1 + [Row::get -counter]}]
+        Row ::r$rownum.obj
+        set data [list \
+            [lindex $names $i] \
+            [lindex [$obj get -types] $i] \
+            [lindex [$obj get -sizes] $i] \
+            [lindex [$obj get -nulls] $i] \
+            [lindex [$obj get -keys]  $i]]
+        r$rownum.obj writeRow $data
     }   
-
     return
 }
 
-##########################################
 itcl::body TableDef::postAddTables {} {
     global tableDef
     set db   $tableDef(db)
     set host $tableDef(host)
    
-    set obj  ${host}_$db.obj
-    if {"[namespace inscope :: itcl::find objects -class Database $obj]" != "$obj"} {
-	# object doesn't exist, so create it
-	if {[catch {namespace inscope :: Database $obj $db $host} msg] == 1} {
-	    tk_dialog .err ERROR "$msg" {error} 0 "DISMISS"
-	    return 1
-	}
+    set obj ${host}_$db.obj
+    if {[itcl::find objects -class Database $obj] ne $obj} {
+        if {[catch {Database ::$obj $db $host} msg] == 1} {
+            tk_messageBox -parent .table -icon error -type ok -title "ERROR" -message "$msg"
+            return 1
+        }
     }
-#puts "postAddTables: created object"
-    # find/update tables
     if {[catch {$obj find_tables} msg] == 1} {
-	tk_dialog .err ERROR "$msg" {error} 0 "DISMISS"
-	return 1
+        tk_messageBox -parent .table -icon error -type ok -title "ERROR" -message "$msg"
+        return 1
     } elseif {$msg == 0} {
-	    tk_dialog .err ERROR "No tables in \"$db\"" {error} 0 "DISMISS"
-	return 1
+        tk_messageBox -parent .table -icon error -type ok -title "ERROR" \
+            -message "No tables in \"$db\""
+        return 1
     }
     
-    set Tables [$obj get -tables]
-#puts "postAddTables: found tables"
-    
-    # erase widget's menu
-    foreach i [.table.f1.f2.f2.f2.copy entries] {
-	.table.f1.f2.f2.f2.copy delete $i
-    }
-    
-    # Stick tables into widget's menu
-    .table.f1.f2.f2.f2.copy config -disablecallback 1
-    foreach i $Tables {
-	.table.f1.f2.f2.f2.copy add command $i
-    }
-    if {[llength $Tables] == 0} {
-	.table.f1.f2.f2.f2.copy add command ""
-    }
-    .table.f1.f2.f2.f2.copy config -disablecallback 0
-    
+    .table.f1.f2.f2.f2.copy configure -values [$obj get -tables]
     return 0
 }
 
-##########################################
-itcl::body TableDef::chooseHost {_host} {
-    # if host changes, be sure to update database choices
-#puts "chooseHost: new"
-    
-    # turn on database choice widget
-    .table.f1.f2.f1.f2.db config -state normal
+itcl::body TableDef::chooseHost {} {
+    global tableDef
+    set host $tableDef(host)
+    .table.f1.f2.f1.f2.db configure -state readonly
     
     if {[postDatabases] == 1} {
-	# there's been an error of some sort so reset host
-#puts "chooseHost: error in postDatabases, host = $host, oldhost = $old_host"
-	set host $old_host
-	postDatabases
-	return
+        set host $old_host
+        set tableDef(host) $old_host
+        postDatabases
+        return
     }
-    
     set old_host $host
-#puts "chooseHost: ok, host = $host, oldhost = $old_host"
     return
 }
 
-#########################################
-itcl::body TableDef::chooseDatabase {_db} {
+itcl::body TableDef::chooseDatabase {} {
     global tableDef
-    
     set host $tableDef(host)
-    set db   $_db
+    set db   $tableDef(db)
     
-    if {("$host" == "") || ("$db" == "")} {return}
+    if {$host eq "" || $db eq ""} {return}
     
-    # set current db for the .table window
-    if {[catch {mysqluse $mysql $db} msg] == 1} {
-	tk_dialog .err ERROR "$msg" {error} 0 "DISMISS"
-	set db $old_db
-	return
+    if {[catch {Host::use_db $db} msg] == 1} {
+        tk_messageBox -parent .table -icon error -type ok -title "ERROR" -message "$msg"
+        set db $old_db
+        set tableDef(db) $old_db
+        return
     }
     
-    # bind .table entry to set current db
     bind .table <Enter> {TableDef::bindDb %W}
     
-    # list associated fields
     if {[postAddTables] == 1} {
-	# there's been an error of some sort so reset db
-	set db $old_db
-	bind .table <Enter> {TableDef::bindDb %W}
-	postAddTables
+        set db $old_db
+        set tableDef(db) $old_db
+        postAddTables
     }    
 
-    set old_db $db	
+    set old_db $db
     return
 }
 
-#########################################
 itcl::body TableDef::bindDb {window} {
     global tableDef
-        
-    if {("$window" == ".table") && ("$tableDef(db)" != "")} {
-	mysqluse $mysql $tableDef(db)
+    if {$window eq ".table" && $tableDef(db) ne ""} {
+        catch {Host::use_db $tableDef(db)}
     }
 }
 
-#########################################
 itcl::body TableDef::postDatabases {} {
-    # We can't return error because this routine is called on
-    # selection of a tixOptionMenu widget which can't catch an
-    # error. So return 1 as a simulated error for routines
-    # like chooseHost which call this rountine.
-    
     global tableDef
     set db   $tableDef(db)
     set host $tableDef(host)
-#puts "postDatabases: db = $db, host = $host"
    
-    # grab current entry value
-    set val $db
-    foreach i [.table.f1.f2.f1.f2.db entries] {
-	.table.f1.f2.f1.f2.db delete $i
-    }
-	
-    if {"[namespace inscope :: itcl::find objects -class Host $host.obj]" != "$host.obj"} {
-	tk_dialog .err ERROR "No connection to \"$host\" exists" {error} 0 "DISMISS"
-	return 1
-	
+    if {[itcl::find objects -class Host $host.obj] ne "$host.obj"} {
+        tk_messageBox -parent .table -icon error -type ok -title "ERROR" \
+            -message "No connection to \"$host\" exists"
+        return 1
     }
     
     if {[catch {$host.obj find_dbs} msg] == 1} {
-	    tk_dialog .err ERROR "$msg" {error} 0 "DISMISS"
- 	    return 1
+        tk_messageBox -parent .table -icon error -type ok -title "ERROR" -message "$msg"
+        return 1
     } elseif {$msg == 0} {
-	    #tk_dialog .err ERROR "No databases found in \"$host\"" {error} 0 "DISMISS"
- 	    return 1
+        return 1
     }
     
     set dblist [$host.obj get -dblist]
-	
-    .table.f1.f2.f1.f2.db config -disablecallback 1
-    foreach i $dblist {
-	.table.f1.f2.f1.f2.db add command $i
-    }
-    .table.f1.f2.f1.f2.db config -disablecallback 0
+    .table.f1.f2.f1.f2.db configure -values $dblist
     
-    # As a default, pick first database as the current database.
-    # This is necessary before the next step of getting tables.
-    if {"$db" == ""} {
-	set firstdb [lindex [.table.f1.f2.f1.f2.db entries] 0]
-	catch {mysqluse $mysql $firstdb}
+    if {$db eq "" && [llength $dblist] > 0} {
+        set firstdb [lindex $dblist 0]
+        set tableDef(db) $firstdb
+        set db $firstdb
+        catch {Host::use_db $firstdb}
     }
     
-    # turn on "add tables from" menu
-    .table.f1.f2.f2.f2.copy config -state normal
+    .table.f1.f2.f2.f2.copy configure -state readonly
 
-    # update the "add tables from" menu as well
     if {[postAddTables] == 1} {
-	return 1
-    }    
-
-    # try reseting the db to what it was
-    catch {set db $val}
-    
+        return 1
+    }
     return 0
 }
     
-########################################################################
 itcl::body TableDef::constructor {} {
-    # Table editing window
-    # If it already exists, don't create another
-    if {[winfo exists .table] == 1} {error}
-    
-    # Table editing window
+    if {[winfo exists .table]} {error "Table window already exists"}
 
     toplevel .table
     wm withdraw .table
-    #wm geometry .table 480x550
     wm title .table {CODA 2.0 Table Definition}
     wm protocol .table WM_DELETE_WINDOW {wm withdraw .table}
    
-    ###### .f1
-
-    frame .table.f1
-
-    ###### .f1.f1
-
-    frame .table.f1.f1 -relief groove -borderwidth 3
+    ttk::frame .table.f1 -padding 4
+    ttk::frame .table.f1.f1 -relief groove -borderwidth 3
     
-    label .table.f1.f1.label \
-	-background white \
-	-foreground blue \
-	-text "CODA 2.0 Table Definition" \
-	-anchor center \
-	-height 2 \
-	-font "-*-helvetica-bold-r-normal--20-*-*-*-*-*-*-*"
-	
+    ttk::label .table.f1.f1.label \
+        -text "CODA 2.0 Table Definition" \
+        -style Header.TLabel \
+        -padding 6
     pack .table.f1.f1.label -fill x
 
-    ###### .f1.f2
-
-    frame .table.f1.f2 -relief groove -borderwidth 2
+    ttk::frame .table.f1.f2 -relief groove -borderwidth 2 -padding 4
+    ttk::frame .table.f1.f2.f1 -borderwidth 2 -relief groove -padding 8
+    ttk::frame .table.f1.f2.f1.f2
     
-    ###### .f1.f2.f1
-
-    frame .table.f1.f2.f1 -borderwidth 2 -relief groove
-
-    frame .table.f1.f2.f1.f1 -width 10
-    frame .table.f1.f2.f1.f2
-    frame .table.f1.f2.f1.f3 -width 10
+    ttk::label .table.f1.f2.f1.f2.label1 -borderwidth 2 -relief groove -text "HOST" -anchor center
+    ttk::label .table.f1.f2.f1.f2.label2 -borderwidth 2 -relief groove -text "DATABASE" -anchor center
+    ttk::label .table.f1.f2.f1.f2.label3 -borderwidth 2 -relief groove -text "TABLE NAME" -anchor center
     
-    frame .table.f1.f2.f1.f2.f1 -height 10
-    frame .table.f1.f2.f1.f2.f2 -height 10
-    frame .table.f1.f2.f1.f2.f3 -height 10
-    frame .table.f1.f2.f1.f2.f4 -height 10
+    ttk::combobox .table.f1.f2.f1.f2.host -state readonly -textvariable tableDef(host)
+    bind .table.f1.f2.f1.f2.host <<ComboboxSelected>> {TableDef::chooseHost}
+
+    ttk::combobox .table.f1.f2.f1.f2.db -state disabled -textvariable tableDef(db) \
+        -postcommand {TableDef::postDatabases}
+    bind .table.f1.f2.f1.f2.db <<ComboboxSelected>> {TableDef::chooseDatabase}
+
+    ttk::entry .table.f1.f2.f1.f2.entry -width 15
     
-    label .table.f1.f2.f1.f2.label1 \
-	-background gray95 \
-	-borderwidth 2 \
-	-relief groove \
-	-text "HOST" \
-	-anchor center
-	
-    label .table.f1.f2.f1.f2.label2 \
-	-background gray95 \
-	-borderwidth 2 \
-	-relief groove \
-	-text "DATABASE" \
-	-anchor center
-	
-    tixOptionMenu .table.f1.f2.f1.f2.host \
-	-variable tableDef(host) \
-	-command  {TableDef::chooseHost}
-
-    tixOptionMenu .table.f1.f2.f1.f2.db \
-	-variable tableDef(db) \
-	-state    disabled \
-	-command  {TableDef::chooseDatabase}
-
-    .table.f1.f2.f1.f2.db subwidget menu config \
-	-postcommand {TableDef::postDatabases}
-
-    label .table.f1.f2.f1.f2.label3 \
-	-background gray95 \
-	-borderwidth 2 \
-	-relief groove \
-	-text "TABLE NAME" \
-	-anchor center
-	
-    entry .table.f1.f2.f1.f2.entry -width 15
+    pack .table.f1.f2.f1.f2.label1 .table.f1.f2.f1.f2.host \
+         .table.f1.f2.f1.f2.label2 .table.f1.f2.f1.f2.db \
+         .table.f1.f2.f1.f2.label3 .table.f1.f2.f1.f2.entry \
+         -fill x -pady 2
+    pack .table.f1.f2.f1.f2 -fill both -expand 1
+         
+    ttk::frame .table.f1.f2.f2 -borderwidth 2 -relief groove -padding 8
+    ttk::frame .table.f1.f2.f2.f2
+    ttk::frame .table.f1.f2.f2.f3
     
-    pack .table.f1.f2.f1.f2.f1 \
-	 .table.f1.f2.f1.f2.label1 \
-	 .table.f1.f2.f1.f2.host \
-	 .table.f1.f2.f1.f2.f2 \
-	 .table.f1.f2.f1.f2.label2 \
-	 .table.f1.f2.f1.f2.db \
-	 .table.f1.f2.f1.f2.f3 \
-	 .table.f1.f2.f1.f2.label3 \
-	 .table.f1.f2.f1.f2.entry \
-	 .table.f1.f2.f1.f2.f4 \
-	 -fill x
-	 
-    pack .table.f1.f2.f1.f1  .table.f1.f2.f1.f3 -side left
-    pack .table.f1.f2.f1.f2 \
-	-after .table.f1.f2.f1.f1 \
-	-side left -fill both -expand 1
-	 	 
-    ###### .f1.f2.f2
+    ttk::label .table.f1.f2.f2.f2.label1 -borderwidth 2 -relief groove -text "FIELDS" -anchor center
 
-    frame .table.f1.f2.f2 -borderwidth 2 -relief groove
-
-    frame .table.f1.f2.f2.f1 -width 10
-    frame .table.f1.f2.f2.f2
-    frame .table.f1.f2.f2.f3
-    frame .table.f1.f2.f2.f4 -width 10
+    ttk::button .table.f1.f2.f2.f2.add      -text "Add"      -width 10 \
+        -command {Row ::r[expr {1 + [Row::get -counter]}].obj}
+    ttk::button .table.f1.f2.f2.f2.undelete -text "Undelete" -width 10 -command {Row::undeleteRow}
+    ttk::button .table.f1.f2.f2.f2.delete   -text "Delete"   -width 10 -command {Row::deleteRow}
     
-    frame .table.f1.f2.f2.f2.f1 -height 10
-    frame .table.f1.f2.f2.f2.f2 -height 10
-    frame .table.f1.f2.f2.f2.f3 -height 10
+    ttk::label .table.f1.f2.f2.f2.label2 -text "add fields from:" -anchor center
+    ttk::combobox .table.f1.f2.f2.f2.copy -state disabled -postcommand {TableDef::postAddTables}
+    bind .table.f1.f2.f2.f2.copy <<ComboboxSelected>> {TableDef::addTables [%W get]}
 
-    frame .table.f1.f2.f2.f3.f1 -height 90
+    pack .table.f1.f2.f2.f2.label1 \
+         .table.f1.f2.f2.f2.add \
+         .table.f1.f2.f2.f2.undelete \
+         .table.f1.f2.f2.f2.delete \
+         .table.f1.f2.f2.f2.label2 \
+         .table.f1.f2.f2.f2.copy \
+         -fill x -pady 2
+
+    ttk::spinbox .table.f1.f2.f2.f3.row -from 1 -to 999999 -increment 1 -width 4
+    .table.f1.f2.f2.f3.row set 1
+    pack .table.f1.f2.f2.f3.row -pady {60 0}
+
+    pack .table.f1.f2.f2.f2 -side left -fill both -expand 1 -padx 4
+    pack .table.f1.f2.f2.f3 -side left -fill y -padx 4
+    pack .table.f1.f2.f1 .table.f1.f2.f2 -side left -fill both -expand 1 -padx 2
+
+    ttk::frame .table.f1.f4 -relief groove -borderwidth 2 -padding 4
     
-    label .table.f1.f2.f2.f2.label1 \
-	-background gray95 \
-	-borderwidth 2 \
-	-relief groove \
-	-text "FIELDS" \
-	-anchor center
-
-    tixSelect .table.f1.f2.f2.f2.rowedit \
-	-orientation vertical \
-	-radio true \
-	-allowzero true
-
-    .table.f1.f2.f2.f2.rowedit add add      -text Add      -width 10
-    .table.f1.f2.f2.f2.rowedit add undelete -text Undelete -width 10
-    .table.f1.f2.f2.f2.rowedit add delete   -text Delete   -width 10
+    ttk::frame .table.f1.f4.f1
+    ttk::label .table.f1.f4.f1.label1 -text ""    -width 34
+    ttk::label .table.f1.f4.f1.label2 -text "Not" -width 5
+    ttk::label .table.f1.f4.f1.label3 -text "Pri" -width 5
     
-    .table.f1.f2.f2.f2.rowedit subwidget delete   config \
-	-command {Row::deleteRow}
-    .table.f1.f2.f2.f2.rowedit subwidget add      config \
-	-command {Row ::r[expr 1 + [Row::get -counter]].obj}
-    .table.f1.f2.f2.f2.rowedit subwidget undelete config \
-	-command {Row::undeleteRow}
-    
-    label .table.f1.f2.f2.f2.label2 \
-	-text "add fields from:" \
-	-anchor center
-	
-    tixOptionMenu .table.f1.f2.f2.f2.copy \
-	-state   disabled \
-	-command {TableDef::addTables}
-	
-    .table.f1.f2.f2.f2.copy subwidget menu config \
-	-postcommand {TableDef::postAddTables}
+    ttk::frame .table.f1.f4.f2 
+    ttk::label .table.f1.f4.f2.label1 -text " No."  -width 5
+    ttk::label .table.f1.f4.f2.label2 -text "Name"  -width 15
+    ttk::label .table.f1.f4.f2.label3 -text "Type"  -width 8
+    ttk::label .table.f1.f4.f2.label4 -text "Size"  -width 6
+    ttk::label .table.f1.f4.f2.label5 -text "Null"  -width 5
+    ttk::label .table.f1.f4.f2.label6 -text "Key"   -width 5
 
-    pack .table.f1.f2.f2.f2.f1 \
-	 .table.f1.f2.f2.f2.label1 \
-	 .table.f1.f2.f2.f2.rowedit \
-	 -fill x
-    pack .table.f1.f2.f2.f2.f2 -fill both -expand 1
-    pack .table.f1.f2.f2.f2.label2 \
-	 .table.f1.f2.f2.f2.copy \
-	 .table.f1.f2.f2.f2.f3 \
-	 -fill x
-
-   tixControl .table.f1.f2.f2.f3.row \
-	-allowempty false \
-	-integer true \
-	-min 1
-	
-    .table.f1.f2.f2.f3.row config -value 1
-    .table.f1.f2.f2.f3.row subwidget entry config -width 3
-
-    pack .table.f1.f2.f2.f3.f1 \
-	 .table.f1.f2.f2.f3.row
-
-    pack .table.f1.f2.f2.f1 -side left
-    pack .table.f1.f2.f2.f3 -side left -fill y
-    pack .table.f1.f2.f2.f4 -side left
-    pack .table.f1.f2.f2.f2 \
-	 -after .table.f1.f2.f2.f1 \
-	 -side left -fill both -expand 1
-   
-    pack .table.f1.f2.f1 .table.f1.f2.f2 -side left -fill both -expand 1
-    
-
-    ###### .f1.f4
-
-    frame .table.f1.f4 -relief groove -borderwidth 2
-    
-    frame .table.f1.f4.f1
-    label .table.f1.f4.f1.label1 -text ""    -width 39
-    label .table.f1.f4.f1.label2 -text "Not" -width 7
-    label .table.f1.f4.f1.label3 -text "Pri" -width 6
-    
-    
-    frame .table.f1.f4.f2 
-    label .table.f1.f4.f2.label1 -text "   No." -width 6
-    label .table.f1.f4.f2.label2 -text "  Name" -width 16
-    label .table.f1.f4.f2.label3 -text "Type"   -width 10
-    label .table.f1.f4.f2.label4 -text "Size"   -width 8
-    label .table.f1.f4.f2.label5 -text "Null"   -width 7
-    label .table.f1.f4.f2.label6 -text "Key"    -width 6
-
-    tixScrolledWindow .table.f1.f4.fields \
-	-scrollbar "auto +x +y" \
-	-height 10
-
-    set win   [.table.f1.f4.fields subwidget window]
-    bind $win <Enter> "tk_focusFollowsMouse"
-    bind $win <Leave> "tk_focusExplicit"
+    set fieldsInner [createScrolledFrame .table.f1.f4.fields 200]
+    bind $fieldsInner <Enter> "tk_focusFollowsMouse"
+    bind $fieldsInner <Leave> "tk_focusExplicit"
       
-    # create the first row object
     Row ::r1.obj
        
-    pack .table.f1.f4.f1.label1 \
-	 .table.f1.f4.f1.label2 \
-	 .table.f1.f4.f1.label3 \
-	  -side left
-    pack .table.f1.f4.f2.label1 \
-	 .table.f1.f4.f2.label2 \
-	 .table.f1.f4.f2.label3 \
-	 .table.f1.f4.f2.label4 \
-	 .table.f1.f4.f2.label5 \
-	 .table.f1.f4.f2.label6 \
-	  -side left
+    pack .table.f1.f4.f1.label1 .table.f1.f4.f1.label2 .table.f1.f4.f1.label3 -side left
+    pack .table.f1.f4.f2.label1 .table.f1.f4.f2.label2 .table.f1.f4.f2.label3 \
+         .table.f1.f4.f2.label4 .table.f1.f4.f2.label5 .table.f1.f4.f2.label6 -side left
     pack .table.f1.f4.f1 -anchor nw
     pack .table.f1.f4.f2 -anchor nw
     pack .table.f1.f4.fields -fill both -expand 1 -anchor nw
     
-    ###### .f1.f5
-    
-    frame  .table.f1.f5
-
-    tixButtonBox .table.f1.f5.buttons
-
-    .table.f1.f5.buttons add apply -text "APPLY"
-    .table.f1.f5.buttons add quit  -text "QUIT"
-    
-    .table.f1.f5.buttons subwidget apply config \
-	-command {TableDef::createTable} \
-	-width 10
-    .table.f1.f5.buttons subwidget quit  config \
-	-command {wm withdraw .table} \
-	-width 10
-    
-    pack .table.f1.f5.buttons -fill x
+    ttk::frame .table.f1.f5 -padding 6
+    ttk::button .table.f1.f5.apply -text "APPLY" -width 10 -command {TableDef::createTable}
+    ttk::button .table.f1.f5.quit  -text "QUIT"  -width 10 -command {wm withdraw .table}
+    pack .table.f1.f5.apply .table.f1.f5.quit -side left -expand 1 -padx 10
         
-    ######
-
-    pack .table.f1.f1 \
-	 .table.f1.f2 \
-	 -fill x
-    pack .table.f1.f4 -fill both -expand 1
+    pack .table.f1.f1 .table.f1.f2 -fill x -pady 2
+    pack .table.f1.f4 -fill both -expand 1 -pady 2
     pack .table.f1.f5 -fill x
-    
     pack .table.f1 -fill both -expand 1
 
     return
 }
-
-TableDef tableDef.obj
