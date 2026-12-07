@@ -177,6 +177,41 @@ portHandler::handle_input (int)
 #ifdef _CODA_DEBUG
   //printf("!!! portHandler::handle_input reached\n");
 #endif
+  
+  //sergey: using recvfrom instead of recv allows to see who sent it ??
+  // if so, can give an priority 'sta:' messages from EB over ones from corresponding ROCs
+  /*
+#include <stdio.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+
+// Assuming 'sockfd' is an already bound SOCK_DGRAM socket
+char buffer[1024];
+struct sockaddr_storage src_addr;
+socklen_t addr_len = sizeof(src_addr);
+
+ssize_t bytes = recvfrom(sockfd, buffer, sizeof(buffer) - 1, 0, 
+                         (struct sockaddr *)&src_addr, &addr_len);
+
+if (bytes > 0) {
+    buffer[bytes] = '\0';
+    char ip_str[INET6_ADDRSTRLEN];
+    uint16_t port = 0;
+
+    if (src_addr.ss_family == AF_INET) {
+        struct sockaddr_in *s = (struct sockaddr_in *)&src_addr;
+        inet_ntop(AF_INET, &s->sin_addr, ip_str, sizeof(ip_str));
+        port = ntohs(s->sin_port);
+    } else if (src_addr.ss_family == AF_INET6) {
+        struct sockaddr_in6 *s = (struct sockaddr_in6 *)&src_addr;
+        inet_ntop(AF_INET6, &s->sin6_addr, ip_str, sizeof(ip_str));
+        port = ntohs(s->sin6_port);
+    }
+
+    printf("Received from %s:%d -> %s\n", ip_str, port, buffer);
+}
+*/
+
   if ((n = brdcastListener_.recv (brdrecvbuf, sizeof (brdrecvbuf), sa)) == -1)
   {
 	//printf("portHandler: empty ...\n");
@@ -293,7 +328,7 @@ portHandler::handle_input (int)
             *serverData = theState; /* '=' is overloaded for daqData class, calls 'notifyChannels()', and 'write' if needed ? */
           }
 
-          /* sergey: do it even we are not ACTIVE, so for example in prestart used see zero event count,
+          /* sergey: do it even we are not ACTIVE, so for example in prestart user see zero event count,
              rather then the number of events from previous run */
           serverData = 0;
           if(dataManager.findData (compName, (char *)"nevents", serverData) == CODA_SUCCESS)

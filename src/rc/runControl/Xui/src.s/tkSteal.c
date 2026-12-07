@@ -454,7 +454,7 @@ int tkSteal_Init (Tcl_Interp *interp)
   */
   char *trace;
     if (Tcl_Eval(interp,initCmd) != 0) {
-       trace = Tcl_GetStringResult(interp);
+       trace = (char *)Tcl_GetStringResult(interp);
        printf("tcl error : line: %d, error: %s\n",Tcl_GetErrorLine(interp), trace);
        return TCL_ERROR;
     }

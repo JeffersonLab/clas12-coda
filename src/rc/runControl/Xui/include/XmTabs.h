@@ -9,113 +9,113 @@ typedef enum {
 } TabsOrientation;
 
 #ifndef XtNorientation
-#define XtNorientation "orientation"
+#define XtNorientation (char *)"orientation"
 #endif
 #ifndef XtCOrientation
-#define XtCOrientation "Orientation"
+#define XtCOrientation (char *)"Orientation"
 #endif
 #ifndef XtRTabsOrientation
-#define XtRTabsOrientation "TabsOrientation"
+#define XtRTabsOrientation (char *)"TabsOrientation"
 #endif
 
 #ifndef XtNlefttabs
-#define XtNlefttabs "lefttabs"
+#define XtNlefttabs (char *)"lefttabs"
 #endif
 #ifndef XtCLefttabs
-#define XtCLefttabs "Lefttabs"
+#define XtCLefttabs (char *)"Lefttabs"
 #endif
 #ifndef XtRInt
-#define XtRInt "Int"
+#define XtRInt (char *)"Int"
 #endif
 
 #ifndef XtNrighttabs
-#define XtNrighttabs "righttabs"
+#define XtNrighttabs (char *)"righttabs"
 #endif
 #ifndef XtCRighttabs
-#define XtCRighttabs "Righttabs"
+#define XtCRighttabs (char *)"Righttabs"
 #endif
 #ifndef XtRInt
-#define XtRInt "Int"
+#define XtRInt (char *)"Int"
 #endif
 
 #ifndef XtNlabels
-#define XtNlabels "labels"
+#define XtNlabels (char *)"labels"
 #endif
 #ifndef XtCLabels
-#define XtCLabels "Labels"
+#define XtCLabels (char *)"Labels"
 #endif
 #ifndef XtRStringArray
-#define XtRStringArray "StringArray"
+#define XtRStringArray (char *)"StringArray"
 #endif
 
 #ifndef XtNtabWidthPercentage
-#define XtNtabWidthPercentage "tabWidthPercentage"
+#define XtNtabWidthPercentage (char *)"tabWidthPercentage"
 #endif
 #ifndef XtCTabWidthPercentage
-#define XtCTabWidthPercentage "TabWidthPercentage"
+#define XtCTabWidthPercentage (char *)"TabWidthPercentage"
 #endif
 #ifndef XtRInt
 #define XtRInt "Int"
 #endif
 
 #ifndef XtNcornerwidth
-#define XtNcornerwidth "cornerwidth"
+#define XtNcornerwidth (char *)"cornerwidth"
 #endif
 #ifndef XtCCornerwidth
-#define XtCCornerwidth "Cornerwidth"
+#define XtCCornerwidth (char *)"Cornerwidth"
 #endif
 #ifndef XtRCardinal
-#define XtRCardinal "Cardinal"
+#define XtRCardinal (char *)"Cardinal"
 #endif
 
 #ifndef XtNcornerheight
-#define XtNcornerheight "cornerheight"
+#define XtNcornerheight (char *)"cornerheight"
 #endif
 #ifndef XtCCornerheight
-#define XtCCornerheight "Cornerheight"
+#define XtCCornerheight (char *)"Cornerheight"
 #endif
 #ifndef XtRCardinal
-#define XtRCardinal "Cardinal"
+#define XtRCardinal (char *)"Cardinal"
 #endif
 
 #ifndef XtNtextmargin
-#define XtNtextmargin "textmargin"
+#define XtNtextmargin (char *)"textmargin"
 #endif
 #ifndef XtCTextmargin
-#define XtCTextmargin "Textmargin"
+#define XtCTextmargin (char *)"Textmargin"
 #endif
 #ifndef XtRInt
-#define XtRInt "Int"
+#define XtRInt (char *)"Int"
 #endif
 
 #ifndef XtNtabcolor
-#define XtNtabcolor "tabcolor"
+#define XtNtabcolor (char *)"tabcolor"
 #endif
 #ifndef XtCTabcolor
-#define XtCTabcolor "Tabcolor"
+#define XtCTabcolor (char *)"Tabcolor"
 #endif
 #ifndef XtRPixel
-#define XtRPixel "Pixel"
+#define XtRPixel (char *)"Pixel"
 #endif
 
 #ifndef XtNfont
-#define XtNfont "font"
+#define XtNfont (char *)"font"
 #endif
 #ifndef XtCFont
-#define XtCFont "Font"
+#define XtCFont (char *)"Font"
 #endif
 #ifndef XtRFontStruct
-#define XtRFontStruct "FontStruct"
+#define XtRFontStruct (char *)"FontStruct"
 #endif
 
 #ifndef XtNactivateCallback
-#define XtNactivateCallback "activateCallback"
+#define XtNactivateCallback (char *)"activateCallback"
 #endif
 #ifndef XtCActivateCallback
-#define XtCActivateCallback "ActivateCallback"
+#define XtCActivateCallback (char *)"ActivateCallback"
 #endif
 #ifndef XtRCallback
-#define XtRCallback "Callback"
+#define XtRCallback (char *)"Callback"
 #endif
 
 typedef struct _XmTabsClassRec *XmTabsWidgetClass;

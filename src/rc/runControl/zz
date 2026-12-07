@@ -1,0 +1,1856 @@
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common: Linux_armv7l_RHEL7
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common: Linux_i686
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common: Linux_i686_RHEL5_vme
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common: Linux_i686_vme
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common: Linux_x86_64
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common: Linux_x86_64_RHEL7_vme
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/lib/libCommon.a and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/lib/libCommon.a differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/lib/libCommon.so and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/lib/libCommon.so differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/codaIntHash.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/codaIntHash.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj: codaIntHash.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/codaSlist.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/codaSlist.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj: codaSlist.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/codaStrHash.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/codaStrHash.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj: codaStrHash.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/rcMsg.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/rcMsg.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj: rcMsg.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/rcServerLocater.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/rcServerLocater.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj: rcServerLocater.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/rcSvcInfoFinder.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/rcSvcInfoFinder.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj: rcSvcInfoFinder.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/rcSvcLocaterRep.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj/rcSvcLocaterRep.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Common/Linux_x86_64_RHEL9/obj: rcSvcLocaterRep.su
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Common: Linux_x86_64_vme
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient: Linux_armv7l_RHEL7
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient: Linux_i686
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient: Linux_i686_RHEL5_vme
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient: Linux_i686_vme
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient: Linux_x86_64
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient: Linux_x86_64_RHEL7_vme
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/bin/rcline and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/bin/rcline differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/bin/rcline.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/bin/rcline.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/bin: rcline.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/lib/librcClient.a and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/lib/librcClient.a differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/lib/librcClient.so and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/lib/librcClient.so differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/obj/codaRcCallback.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/obj/codaRcCallback.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/obj: codaRcCallback.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/obj/rccDaqData.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/obj/rccDaqData.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/obj: rccDaqData.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/obj/rcClient.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/obj/rcClient.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Linux_x86_64_RHEL9/obj: rcClient.su
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient: Linux_x86_64_vme
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient/Makefile /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcClient/Makefile
+42c42,44
+< ifeq ("$(OSTYPE_MACHINE)","Linux_x86_64")
+---
+> ifeq ("$(OSTYPE_PLATFORM)","Linux_armv7l")
+>   LIBNAMES += /usr/lib/libmysqlclient.so
+> else ifeq ("$(OSTYPE_PLATFORM)","Linux_x86_64")
+44,55c46
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_x86_64_RHEL9")
+<   LIBNAMES += /usr/lib64/mysql/libmysqlclient.so
+< #  LIBNAMES += /usr/lib64/libmariadb.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_x86_64_vme")
+<   LIBNAMES += /usr/lib64/mysql/libmysqlclient.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_i686_vme")
+<   LIBNAMES += /usr/lib/mysql/libmysqlclient.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_i686")
+---
+> else ifeq ("$(OSTYPE_PLATFORM)","Linux_i686")
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcClient: Makefile~
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Components.s/daqRun.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Components.s/daqRun.cc
+104a105,106
+> #define _CODA_DEBUG
+> 
+1798c1800
+<   printf("daqRun::cmdFinalResult: locked_=%d\n",locked_);
+---
+>   printf("daqRun::cmdFinalResult: locked_=%d\n",locked_);fflush(stdout);
+1799a1802
+>   
+1803a1807,1810
+>   
+> #ifdef _CODA_DEBUG
+>   printf("daqRun::cmdFinalResult: about to get first command from queue\n");fflush(stdout);
+> #endif
+1809,1813c1816,1823
+< 	daqNetData res (exptname_,(char *)"command",success);
+< 	// send result back to client
+< 	chan->sendResult (item->cmsg->type(), res, item->cmsg->reqId ());
+< 	// free memory of item and message
+< 	delete item->cmsg;
+---
+>     daqNetData res (exptname_,(char *)"command",success);
+>     // send result back to client
+> #ifdef _CODA_DEBUG
+>     printf("daqRun::cmdFinalResult: 1\n");fflush(stdout);
+> #endif
+>     chan->sendResult (item->cmsg->type(), res, item->cmsg->reqId ());
+>     // free memory of item and message
+>     delete item->cmsg;
+1817a1828,1830
+> #ifdef _CODA_DEBUG
+>   printf("daqRun::cmdFinalResult: 2\n");fflush(stdout);
+> #endif
+1822,1827c1835,1843
+< 	item = cmdBuffer.removeCmd ();
+< 	int type = item->cmsg->type ();
+< 	rcMsg *msg = item->cmsg;
+< 	rccIO* chan = item->channel;
+< 	delete item;
+< 	processCommand (chan, type, msg);
+---
+> #ifdef _CODA_DEBUG
+>     printf("daqRun::cmdFinalResult: 3\n");fflush(stdout);
+> #endif
+>     item = cmdBuffer.removeCmd ();
+>     int type = item->cmsg->type ();
+>     rcMsg *msg = item->cmsg;
+>     rccIO* chan = item->channel;
+>     delete item;
+>     processCommand (chan, type, msg);
+1828a1845,1848
+>     
+> #ifdef _CODA_DEBUG
+>   printf("daqRun::cmdFinalResult: 4\n");fflush(stdout);
+> #endif
+1842d1861
+< 
+1845a1865
+> 
+1848,1849c1868,1869
+< 	cmdBuffer.insertCmd (chan, cmsg);
+< 	return 0;
+---
+>     cmdBuffer.insertCmd (chan, cmsg);
+>     return 0;
+1860c1880
+< 	daqNetData ndata = (daqNetData)(*cmsg);
+---
+>     daqNetData ndata = (daqNetData)(*cmsg);
+1879c1899
+< 		status = loadDatabase (sdata[0], sdata[1]);
+---
+> 	    status = loadDatabase (sdata[0], sdata[1]);
+1890a1911,1913
+> #ifdef _CODA_DEBUG
+>       printf("daqRun::processCommand DASESSION\n");fflush(stdout);
+> #endif
+2076a2100
+> 	printf("processCommand 1\n");fflush(stdout);
+2077a2102
+> 	printf("processCommand 2\n");fflush(stdout);
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Components.s/daqSubSystem.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Components.s/daqSubSystem.cc
+49a50,82
+> 
+> //#define _TRACE_OBJECTS
+> 
+> 
+> 
+> /* in the beginning of Configure:
+> .....
+> XcodaBasic::unmanage, name >Connect<
+> !!!!!!!!!!!!!!! rcsConfFileNameWriter::write >unknown<
+> daqRun::updateConfFile: fname >unknown<
+> dbaseReader::putConfFileName reached, name >unknown<
+> dbaseReader::putConfFileName: ignore 'unknown'
+> XcodaBasic::unmanage, name > Download <
+> XcodaBasic::unmanage, name > Prestart <
+> XcodaBasic::unmanage, name >    Go    <
+> XcodaBasic::unmanage, name >End Run<
+> XcodaBasic::unmanage, name >   Pause  <
+> XcodaBasic::unmanage, name >   Resume  <
+> XcodaBasic::unmanage, name >   Abort  <
+> XcodaBasic::unmanage, name >Start Run<
+> +++++ rcRepCompOption::compCallback: obj->numComp_=1
+>               Create daqSubSystem Class Object: className >EB<
+>               Create daqSubSystem Class Object: className >ER<
+>               Create daqSubSystem Class Object: className >ET<
+>               Create daqSubSystem Class Object: className >ETT<
+>               Create daqSubSystem Class Object: className >L3<
+>               Create daqSubSystem Class Object: className >ROC<
+>               Create daqSubSystem Class Object: className >TS<
+> XcodaBasic::unmanage, name >runTypeDialog<
+> .....
+> */
+> 
+> 
+54c87
+<   printf ("              Create daqSubSystem Class Object\n");
+---
+>   printf ("daqSubSystem::daqSubSystem: create daqSubSystem Class Object: className >%s<\n",className);
+253a287,289
+> #ifdef _TRACE_OBJECTS
+>     printf("daqSubSystem::priorityByAction: priority_ = %d (action=%d)\n",priority_,action);
+> #endif
+260a297,299
+> #ifdef _TRACE_OBJECTS
+>   printf ("daqSubSystem::attach: calls system_.addSubSystem(), this->title()=%s\n",this->title());
+> #endif
+482,483c521
+<           reporter->cmsglog(CMSGLOG_WARN,"lost contact with %s, can't read status.\n",
+<                             comp->title ());
+---
+>           reporter->cmsglog(CMSGLOG_WARN,"lost contact with %s, can't read status.\n",comp->title());
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Components.s/daqSystem.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Components.s/daqSystem.cc
+93,94c93,94
+< 	codaSlistIterator ite (subsystems_);
+< 	daqSubSystem* subsys = 0;
+---
+>     codaSlistIterator ite (subsystems_);
+>     daqSubSystem* subsys = 0;
+96c96
+< 	for (ite.init (); !ite; ++ite)
+---
+>     for (ite.init (); !ite; ++ite)
+98,100c98,100
+< 	  subsys = (daqSubSystem *)ite ();
+< 	  delete subsys;
+< 	}
+---
+>       subsys = (daqSubSystem *)ite ();
+>       delete subsys;
+>     }
+129,130c129,130
+< 	subsys = (daqSubSystem *)ite ();
+< 	subsys->abort (wanted);
+---
+>     subsys = (daqSubSystem *)ite ();
+>     subsys->abort (wanted);
+189,191c189,191
+< 	comp = (daqComponent *)ite ();
+< 	daqScriptComp *scomp = (daqScriptComp *)comp;
+< 	daqSubSystem& subsys = scomp->subSystem ();
+---
+>     comp = (daqComponent *)ite ();
+>     daqScriptComp *scomp = (daqScriptComp *)comp;
+>     daqSubSystem& subsys = scomp->subSystem ();
+193c193,197
+< 	if ((strstr (comp->title (), CODA_USER_SCRIPT) == 0) && (strcmp (subsys.title (), "ER") == 0))
+---
+>     if ((strstr (comp->title (), CODA_USER_SCRIPT) == 0) && (strcmp (subsys.title (), "ER") == 0))
+>     {
+>       cs[count++] = comp;
+>     }
+>     if (count >= bufsize)
+195,198d198
+< 	  cs[count++] = comp;
+< 	}
+< 	if (count >= bufsize)
+< 	{
+201,202c201,202
+< 	  return(-1);
+< 	}
+---
+>       return(-1);
+>     }
+208,211c208,215
+< 	comp = (daqComponent *)ite ();
+< 	daqScriptComp *scomp = (daqScriptComp *)comp;
+< 	daqSubSystem& subsys = scomp->subSystem ();
+< 	if ((strstr (comp->title (), CODA_USER_SCRIPT) == 0) && (strcmp (subsys.title (), "EB") == 0))
+---
+>     comp = (daqComponent *)ite ();
+>     daqScriptComp *scomp = (daqScriptComp *)comp;
+>     daqSubSystem& subsys = scomp->subSystem ();
+>     if ((strstr (comp->title (), CODA_USER_SCRIPT) == 0) && (strcmp (subsys.title (), "EB") == 0))
+>     {
+>       cs[count++] = comp;
+>     }
+>     if (count >= bufsize)
+213,216d216
+< 	  cs[count++] = comp;
+< 	}
+< 	if (count >= bufsize)
+< 	{
+219,220c219,220
+< 	  return -1;
+< 	}
+---
+>       return -1;
+>     }
+226,234c226,234
+< 	comp = (daqComponent *)ite ();
+< 	daqScriptComp *scomp = (daqScriptComp *)comp;
+< 	daqSubSystem& subsys = scomp->subSystem ();
+< 	if ((strstr (comp->title (), CODA_USER_SCRIPT) == 0) && (strcmp (subsys.title (), "ER") != 0) && (strcmp (subsys.title (), "EB") != 0))
+< 	{
+< 	  cs[count++] = comp;
+< 	}
+< 	if (count >= bufsize)
+< 	{
+---
+>     comp = (daqComponent *)ite ();
+>     daqScriptComp *scomp = (daqScriptComp *)comp;
+>     daqSubSystem& subsys = scomp->subSystem ();
+>     if ((strstr (comp->title (), CODA_USER_SCRIPT) == 0) && (strcmp (subsys.title (), "ER") != 0) && (strcmp (subsys.title (), "EB") != 0))
+>     {
+>       cs[count++] = comp;
+>     }
+>     if (count >= bufsize)
+>     {
+237,238c237,238
+< 	  return -1;
+< 	}
+---
+>       return -1;
+>     }
+262,264c262,264
+< 	comp = cstemp[ix];
+< 	cs[count] = new char[::strlen (comp->title()) + 1];
+< 	::strcpy (cs[count++], comp->title());
+---
+>     comp = cstemp[ix];
+>     cs[count] = new char[::strlen (comp->title()) + 1];
+>     ::strcpy (cs[count++], comp->title());
+266c266
+< 	if (count >= bufsize) return(-1);
+---
+>     if (count >= bufsize) return(-1);
+294,295c294,295
+< 	comp = cstemp[ix];
+< 	if (comp->enabled ()) cs[count++] = comp;
+---
+>     comp = cstemp[ix];
+>     if (comp->enabled ()) cs[count++] = comp;
+297c297
+< 	if (count >= bufsize) return -1;
+---
+>     if (count >= bufsize) return -1;
+324,325c324,325
+< 	comp = cstemp[ix];
+< 	if (comp->enabled ())
+---
+>     comp = cstemp[ix];
+>     if (comp->enabled ())
+327,330c327,330
+< 	  cs[count] = new char[::strlen (comp->title()) + 1];
+< 	  ::strcpy (cs[count++], comp->title());
+< 	}
+< 	if(count >= bufsize) return(-1);
+---
+>       cs[count] = new char[::strlen (comp->title()) + 1];
+>       ::strcpy (cs[count++], comp->title());
+>     }
+>     if(count >= bufsize) return(-1);
+351,352c351,352
+< 	comp = (daqComponent *)ite();
+<   	comp->disable ();
+---
+>     comp = (daqComponent *)ite();
+>     comp->disable ();
+395,396c395,400
+<   if (subsystems_.includes (subsys->title ()))
+< 		return CODA_WARNING;
+---
+>   printf("daqSystem::addSubSystem reached: subsys->title() = %s\n",subsys->title());
+>   if (subsystems_.includes (subsys->title()))
+>   {
+>     //printf("daqSystem::addSubSystem WARN\n");
+>     return CODA_WARNING;
+>   }
+413,414c417,418
+<   if (components_.find (comp->title (), (void *)comp))
+< 		return CODA_SUCCESS;
+---
+>   //printf("daqSystem::has(1) reached: comp->title() = %s\n",comp->title());
+>   if (components_.find (comp->title (), (void *)comp)) return CODA_SUCCESS;
+420a425
+>   //printf("daqSystem::has(2) reached\n");
+427,428c432,434
+< 	tcomp = (daqComponent *)ite ();
+< 	if (::strcmp (title, tcomp->title ()) == 0)
+---
+>     tcomp = (daqComponent *)ite ();
+>     //printf("daqSystem::has(2): tcomp->title() = %s\n",tcomp->title());
+>     if (::strcmp (title, tcomp->title ()) == 0)
+430,432c436,438
+< 	  comp = tcomp;
+< 	  return CODA_SUCCESS;
+< 	}
+---
+>       comp = tcomp;
+>       return CODA_SUCCESS;
+>     }
+440a447
+>   //printf("daqSystem::locateSystem reached: className >%s<\n",className);
+447,448c454,455
+< 	subsys = (daqSubSystem *)ite ();
+< 	if (::strcmp (className, subsys->title()) == 0)
+---
+>     subsys = (daqSubSystem *)ite ();
+>     if (::strcmp (className, subsys->title()) == 0)
+450,452c457,459
+< 	  sys = subsys;
+< 	  return CODA_SUCCESS;
+< 	}
+---
+>       sys = subsys;
+>       return CODA_SUCCESS;
+>     }
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Components.s/dbaseReader.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Components.s/dbaseReader.cc
+839a840,841
+>   printf("dbaseReader::createSession: name=%s\n",name);
+>   
+901a904,905
+>   printf("dbaseReader::selectSession: name=%s\n",name);
+>   
+1024c1028,1029
+<     if (::mysql_query (dbaseSock_, qstring) != 0) {
+---
+>     if (::mysql_query (dbaseSock_, qstring) != 0)
+>     {
+1038a1044
+>   
+1039a1046
+>   printf("dbaseReader::getComponents: get every row of the 'process' table\n");
+1045,1046c1052
+<       compFactory_->createComponent (row[0], atoi (row[1]), row[3], row[4],
+< 				     row[2]);
+---
+>       compFactory_->createComponent (row[0], atoi (row[1]), row[3], row[4], row[2]);
+1131,1132d1136
+<   compFactory_->subSystemPriority ((char *)"TS",  -27);
+<   reporter->cmsglog (CMSGLOG_INFO1,"Subsystem TS has default priority of %d\n", -27);
+1134a1139,1142
+>   compFactory_->subSystemPriority ((char *)"TS",  -27);
+>   reporter->cmsglog (CMSGLOG_INFO1,"Subsystem TS has default priority of %d\n", -27);
+>   compFactory_->subSystemPriority ((char *)"TSROC",  -25);
+>   reporter->cmsglog (CMSGLOG_INFO1,"Subsystem TSROC has default priority of %d\n", -25);
+1647a1656,1663
+> 
+> 
+>   /*sergey: potential place to update 'process' table using info from 'runtype' config table*/
+>   printf("\nRUNTYPE='%s' run_.exptname()='%s'\n\n",runtype,run_.exptname());
+>   
+> 
+> 
+>   
+1674c1690,1691
+<   if (!res) {
+---
+>   if (!res)
+>   {
+1699c1716
+< 	{ 
+---
+>     { 
+1701c1718
+< 	}
+---
+>     }
+1911,1912c1928,1929
+< 	    run_.eventLimit (eventl);
+< 	    if (eventl != 0)
+---
+> 	run_.eventLimit (eventl);
+> 	if (eventl != 0)
+1914,1915c1931,1932
+< 	      reporter->cmsglog (CMSGLOG_INFO1,"Event limit to %d\n", eventl);
+< 	    }
+---
+> 	  reporter->cmsglog (CMSGLOG_INFO1,"Event limit to %d\n", eventl);
+> 	}
+1918,1919c1935,1936
+< 	      reporter->cmsglog (CMSGLOG_WARN,"No event count limit\n", eventl);
+< 	    }
+---
+> 	  reporter->cmsglog (CMSGLOG_WARN,"No event count limit\n", eventl);
+> 	}
+1928,1929c1945,1946
+< 	    run_.dataLimit (dl);
+< 	    if (dl != 0)
+---
+> 	run_.dataLimit (dl);
+> 	if (dl != 0)
+1931,1932c1948,1949
+< 	      reporter->cmsglog (CMSGLOG_INFO1,"Data limit %d Kbytes\n", dl);
+< 	    }
+---
+> 	  reporter->cmsglog (CMSGLOG_INFO1,"Data limit %d Kbytes\n", dl);
+> 	}
+1935,1936c1952,1953
+< 	      reporter->cmsglog (CMSGLOG_WARN,"No data count limit\n", dl);
+< 	    }
+---
+> 	  reporter->cmsglog (CMSGLOG_WARN,"No data count limit\n", dl);
+> 	}
+1945,1946c1962,1963
+< 	    run_.setDataFileName (filename);
+< 	    reporter->cmsglog (CMSGLOG_INFO1,"Data file name %s \n", filename);
+---
+> 	run_.setDataFileName (filename);
+> 	reporter->cmsglog (CMSGLOG_INFO1,"Data file name %s \n", filename);
+1963,1964c1980,1981
+< 	    run_.tokenInterval (titval, 0);
+< 	    reporter->cmsglog (CMSGLOG_INFO1,"Token interval %d \n", titval);
+---
+> 	run_.tokenInterval (titval, 0);
+> 	reporter->cmsglog (CMSGLOG_INFO1,"Token interval %d \n", titval);
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Components.s/dbaseReader.h /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Components.s/dbaseReader.h
+67,68c67,73
+< #define DBASE_MAX_SESSIONS    100
+< #define DBASE_MAX_CONFIGS     200
+---
+> 
+> #include "Editor_database.h" /*to get EDITOR_MAX_CONFIGS*/
+> 
+> /*sergey: DBASE_MAX_SESSIONS must be equal to EDITOR_MAX_CONFIGS in codaaedit !!! */
+> #define DBASE_MAX_SESSIONS     EDITOR_MAX_CONFIGS
+> //#define DBASE_MAX_SESSIONS    200
+> 
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Components.s/factory.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Components.s/factory.cc
+55a56,57
+>   {
+>     printf("factory::createSubSystem: className=%s already exist\n",className);
+57c59,62
+<   else {
+---
+>   }
+>   else
+>   {
+>     printf("factory::createSubSystem: className=%s created\n",className);
+61a67,70
+> 
+> 
+> 
+> /*sergey: it seems, following called on 'Connect' click for every component from 'process' table ?*/
+64,68c73
+< factory::createComponent (char* title, 
+< 			  int number,
+< 			  char* type,
+< 			  char* node,
+< 			  char* bootString)
+---
+> factory::createComponent (char* title, int number, char* type, char* node, char* bootString)
+70a76,78
+>   
+>   printf("factory::createComponent: title=%s, number=%d, type=%s, node=%s, bootString=%s\n",title,number,type,node,bootString);
+> 
+71a80
+>   {
+73c82,84
+<   else {
+---
+>   }
+>   else
+>   {
+75,85c86,87
+< #if defined (_CODA_2_0_T) || defined (_CODA_2_0)
+<     comp = new netComponent (title, number, exptid_, type,
+< 			     node, bootString, *subsys);
+< #else
+<     if (::strcasecmp (type, "LOG") == 0)
+<       comp = new daqLogComp (title, number, exptid_, type,
+< 			     node, bootString, *subsys);
+<     else
+<       comp = new netComponent (title, number, exptid_, type,
+< 			       node, bootString, *subsys);
+< #endif
+---
+> 
+>     comp = new netComponent (title, number, exptid_, type, node, bootString, *subsys);
+89a92
+> 
+91,93c94
+< factory::createComponent (daqComponent* comp,
+< 			  char* action,
+< 			  char* script)
+---
+> factory::createComponent (daqComponent* comp, char* action, char* script)
+99,100c100
+<   if (act == CODA_ERROR)
+<     return 0;
+---
+>   if (act == CODA_ERROR) return 0;
+102,103c102
+<   sprintf (fullname, "%s_%s_%s_%d",comp->title (), action, 
+< 	   CODA_USER_SCRIPT, id++);
+---
+>   sprintf (fullname, "%s_%s_%s_%d",comp->title (), action, CODA_USER_SCRIPT, id++);
+124a124,125
+>   //printf("OOOOO factory::subSystemPriority: className=%s, priority=%d\n",className,priority);
+>   
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Components.s/netComponent.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Components.s/netComponent.cc
+116c116
+< #define DEBUG_MSGS
+---
+> //#define DEBUG_MSGS
+486,489c486,489
+< 		// create bootString
+< 	    char msg[256];
+< 	    char *rshCmd = (char *)"rsh";
+< 	    char *bootCmd = (char *)"echo";
+---
+> 	// create bootString
+> 	char msg[256];
+> 	char *rshCmd = (char *)"rsh";
+> 	char *bootCmd = (char *)"echo";
+491c491
+< 	    if (::strcmp(type_,"RCS") == 0)
+---
+> 	if (::strcmp(type_,"RCS") == 0)
+493,495c493,499
+< 	      bootCmd = (char *)"rcServer";
+< 	    }
+< 	    else if  (::strcmp(type_,"EB") == 0)
+---
+> 	  bootCmd = (char *)"rcServer";
+> 	}
+> 	else if  (::strcmp(type_,"EB") == 0)
+>         {
+> 	  bootCmd = (char *)"coda_ebc";
+> 	}
+> 	else if (::strcmp(type_,"ROC") == 0)
+497,499c501,503
+< 	      bootCmd = (char *)"coda_ebc";
+< 	    }
+< 	    else if (::strcmp(type_,"ROC") == 0)
+---
+> 	  bootCmd = (char *)"coda_roc";
+> 	}
+> 	else if (::strcmp(type_,"ER") == 0)
+501,503c505,507
+< 	      bootCmd = (char *)"coda_roc";
+< 	    }
+< 	    else if (::strcmp(type_,"ER") == 0)
+---
+> 	  bootCmd = (char *)"coda_erc";
+> 	}
+> 	else if (::strcmp(type_,"TS") == 0)
+505,507c509,512
+< 	      bootCmd = (char *)"coda_erc";
+< 	    }
+< 	    else if (::strcmp(type_,"TS") == 0)
+---
+> 	  //bootCmd = (char *)"coda_ts";
+> 	  bootCmd = (char *)"coda_roc";
+> 	} 
+> 	else if (::strcmp(type_,"TSROC") == 0)
+509,510c514,515
+< 	      bootCmd = (char *)"coda_ts";
+< 	    } 
+---
+> 	  bootCmd = (char *)"coda_roc";
+> 	} 
+512,513c517,518
+< 	    char *realType = type_;
+< 	    if (::strcmp(type_,"EB") == 0)
+---
+> 	char *realType = type_;
+> 	if (::strcmp(type_,"EB") == 0)
+515,516c520,521
+< 	      realType = (char *)"CDEB";
+< 	    }
+---
+> 	  realType = (char *)"CDEB";
+> 	}
+651c656
+<   printf("netComponent::configure 01 for %s\n",title_);fflush(stdout);
+---
+>   //printf("netComponent::configure 01 for %s\n",title_);fflush(stdout);
+654c659
+<   printf("netComponent::configure 02 for %s\n",title_);fflush(stdout);
+---
+>   //printf("netComponent::configure 02 for %s\n",title_);fflush(stdout);
+659c664
+<   printf("netComponent::configure 03 for %s\n",title_);fflush(stdout);
+---
+>   //printf("netComponent::configure 03 for %s\n",title_);fflush(stdout);
+667,668c672,673
+<   printf("netComponent::configure 11 for %s\n",title_);fflush(stdout);
+<   printf("netComponent::configure 12 for %s\n",title_);fflush(stdout);
+---
+>   //printf("netComponent::configure 11 for %s\n",title_);fflush(stdout);
+>   //printf("netComponent::configure 12 for %s\n",title_);fflush(stdout);
+681,682c686,687
+<   printf("netComponent::configure 13 for %s\n",title_);fflush(stdout);
+<   printf("netComponent::configure 14 for %s\n",title_);fflush(stdout);
+---
+>   //printf("netComponent::configure 13 for %s\n",title_);fflush(stdout);
+>   //printf("netComponent::configure 14 for %s\n",title_);fflush(stdout);
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Components.s/subSysSortedList.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Components.s/subSysSortedList.cc
+57a58
+>       //printf("subSysSortedList::add: inserting >%s< bfore >%s<\n",...
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Components.s/transitionGraph.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Components.s/transitionGraph.cc
+248c248
+<   //printf("transitionGraph::listRef: NEVER HERE !!!\n");fflush(stdout); /*sergey*/
+---
+>   printf("transitionGraph::listRef: NEVER HERE !!!\n");fflush(stdout); /*sergey*/
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Constants.s/daqConst.h /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Constants.s/daqConst.h
+88,89c88,89
+< #define CODA_LOG                 "console_log"
+< #define CODA_LOG_CLASS           "LOG"
+---
+> #define CODA_LOGS                 "console_log"
+> #define CODA_LOGS_CLASS           "LOG"
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer: Linux_armv7l_RHEL7
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer: Linux_i686
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer: Linux_i686_RHEL5_vme
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer: Linux_i686_vme
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer: Linux_x86_64
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer: Linux_x86_64_RHEL7_vme
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/bin/rcServer and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/bin/rcServer differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/bin/rcServer.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/bin/rcServer.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/bin: rcServer.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/lib/librcServer.a and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/lib/librcServer.a differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/lib/librcServer.so and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/lib/librcServer.so differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/activater.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/activater.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: activater.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/booter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/booter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: booter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/codaCompClnt.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/codaCompClnt.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: codaCompClnt.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/compTransitioner.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/compTransitioner.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: compTransitioner.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/configurer.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/configurer.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: configurer.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqActions.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqActions.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqActions.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqCompMonitor.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqCompMonitor.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqCompMonitor.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqCompMonitorTimer.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqCompMonitorTimer.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqCompMonitorTimer.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqComponent.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqComponent.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqComponent.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqCompSortedList.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqCompSortedList.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqCompSortedList.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqDataUpdateFunc.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqDataUpdateFunc.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqDataUpdateFunc.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqDataUpdater.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqDataUpdater.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqDataUpdater.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqLogComp.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqLogComp.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqLogComp.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqRun.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqRun.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqRun.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqScriptComp.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqScriptComp.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqScriptComp.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqScriptSystem.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqScriptSystem.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqScriptSystem.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqState.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqState.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqState.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqSubSystem.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqSubSystem.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqSubSystem.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqSystem.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqSystem.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqSystem.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqTarget.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/daqTarget.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: daqTarget.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/dbaseReader.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/dbaseReader.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: dbaseReader.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/downloader.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/downloader.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: downloader.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/ender.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/ender.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: ender.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/factory.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/factory.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: factory.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/netCompBootTimer.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/netCompBootTimer.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: netCompBootTimer.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/netComponent.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/netComponent.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: netComponent.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/pauser.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/pauser.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: pauser.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/portHandler.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/portHandler.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: portHandler.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/prestarter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/prestarter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: prestarter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rccAcceptor.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rccAcceptor.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rccAcceptor.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rccCmdBuffer.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rccCmdBuffer.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rccCmdBuffer.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rccIO.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rccIO.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rccIO.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rccStdinPipe.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rccStdinPipe.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rccStdinPipe.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rccThrPipe.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rccThrPipe.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rccThrPipe.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcMsgReporter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcMsgReporter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcMsgReporter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsAnaLogVarWriter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsAnaLogVarWriter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsAnaLogVarWriter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsConfFileNameWriter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsConfFileNameWriter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsConfFileNameWriter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsDaqData.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsDaqData.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsDaqData.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsDataLimitWriter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsDataLimitWriter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsDataLimitWriter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsEvLimitWriter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsEvLimitWriter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsEvLimitWriter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcSignalHandler.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcSignalHandler.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcSignalHandler.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsLogFileDesWriter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsLogFileDesWriter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsLogFileDesWriter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsNumEvTrigger.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsNumEvTrigger.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsNumEvTrigger.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsNumLongTrigger.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsNumLongTrigger.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsNumLongTrigger.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsRunNumberWriter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsRunNumberWriter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsRunNumberWriter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsTokenIntervalWriter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsTokenIntervalWriter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsTokenIntervalWriter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsUpdateIWriter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcsUpdateIWriter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcsUpdateIWriter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcTclInterface.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/rcTclInterface.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: rcTclInterface.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/resetter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/resetter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: resetter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysAborter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysAborter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysAborter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysActivater.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysActivater.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysActivater.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysBooter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysBooter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysBooter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysConfigurer.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysConfigurer.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysConfigurer.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysDownloader.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysDownloader.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysDownloader.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysEnder.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysEnder.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysEnder.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysPauser.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysPauser.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysPauser.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysPrestarter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysPrestarter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysPrestarter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysResetter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysResetter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysResetter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysSortedList.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysSortedList.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysSortedList.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysTerminater.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysTerminater.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysTerminater.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysTransitioner.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysTransitioner.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysTransitioner.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysVerifier.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/subSysVerifier.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: subSysVerifier.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/target.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/target.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: target.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/terminater.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/terminater.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: terminater.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/transitioner.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/transitioner.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: transitioner.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/transitionGraph.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/transitionGraph.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: transitionGraph.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/transitionTimer.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/transitionTimer.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: transitionTimer.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/verifier.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj/verifier.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Linux_x86_64_RHEL9/obj: verifier.su
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer: Linux_x86_64_vme
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Makefile /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Makefile
+35a36,37
+> CLON_FLAGS += -I$(CODA)/src/codaedit/codaedit.s
+> 
+43,49c45,48
+< ifeq ("$(OSTYPE_MACHINE)","Linux_x86_64_vme")
+<   LIBNAMES += /usr/lib64/mysql/libmysqlclient.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_x86_64")
+<   LIBNAMES += /usr/lib64/mysql/libmysqlclient.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_x86_64_RHEL9")
+---
+> 
+> ifeq ("$(OSTYPE_PLATFORM)","Linux_armv7l")
+>   LIBNAMES += /usr/lib/libmysqlclient.so
+> else ifeq ("$(OSTYPE_PLATFORM)","Linux_x86_64")
+51,56c50
+< #  LIBNAMES += /usr/lib64/libmariadb.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_i686_vme")
+<   LIBNAMES += /usr/lib/mysql/libmysqlclient.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_i686")
+---
+> else ifeq ("$(OSTYPE_PLATFORM)","Linux_i686")
+58a53
+> 
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer: Makefile~
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Network.s/portHandler.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Network.s/portHandler.cc
+179a180,214
+>   
+>   //sergey: using recvfrom instead of recv allows to see who sent it ??
+>   // if so, can give an priority 'sta:' messages from EB over ones from corresponding ROCs
+>   /*
+> #include <stdio.h>
+> #include <arpa/inet.h>
+> #include <sys/socket.h>
+> 
+> // Assuming 'sockfd' is an already bound SOCK_DGRAM socket
+> char buffer[1024];
+> struct sockaddr_storage src_addr;
+> socklen_t addr_len = sizeof(src_addr);
+> 
+> ssize_t bytes = recvfrom(sockfd, buffer, sizeof(buffer) - 1, 0, 
+>                          (struct sockaddr *)&src_addr, &addr_len);
+> 
+> if (bytes > 0) {
+>     buffer[bytes] = '\0';
+>     char ip_str[INET6_ADDRSTRLEN];
+>     uint16_t port = 0;
+> 
+>     if (src_addr.ss_family == AF_INET) {
+>         struct sockaddr_in *s = (struct sockaddr_in *)&src_addr;
+>         inet_ntop(AF_INET, &s->sin_addr, ip_str, sizeof(ip_str));
+>         port = ntohs(s->sin_port);
+>     } else if (src_addr.ss_family == AF_INET6) {
+>         struct sockaddr_in6 *s = (struct sockaddr_in6 *)&src_addr;
+>         inet_ntop(AF_INET6, &s->sin6_addr, ip_str, sizeof(ip_str));
+>         port = ntohs(s->sin6_port);
+>     }
+> 
+>     printf("Received from %s:%d -> %s\n", ip_str, port, buffer);
+> }
+> */
+> 
+296c331
+<           /* sergey: do it even we are not ACTIVE, so for example in prestart used see zero event count,
+---
+>           /* sergey: do it even we are not ACTIVE, so for example in prestart user see zero event count,
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Network.s/rccIO.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Network.s/rccIO.cc
+44c44,45
+< #undef  _CODA_DEBUG
+---
+> #define  _CODA_DEBUG
+> #define _TRACE_OBJECTS
+288c289
+< 	      {
+---
+> 	  {
+290c291
+<             printf("rccIO::handle_input: processCommand %d\n",recver->type());
+---
+> 	    printf("rccIO::handle_input: processCommand %d\n",recver->type()); //50 is DALOADDBASE
+292,293c293,294
+< 	        status = run_->processCommand (this, recver->type(), recver); 
+< 	      }
+---
+> 	    status = run_->processCommand (this, recver->type(), recver); 
+> 	  }
+295c296
+< 	      {
+---
+> 	  {
+299,300c300,301
+< 	        status = accessViolation (recver->type(), recver->reqId () );
+< 	      }
+---
+> 	    status = accessViolation (recver->type(), recver->reqId () );
+> 	  }
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/rcServer/Transitioners.s/transitioner.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/rcServer/Transitioners.s/transitioner.cc
+78a79,80
+> //#define _TRACE_OBJECTS
+> 
+125a128,130
+> #ifdef _TRACE_OBJECTS
+>       printf("transitioner::build: subsystem %s\n",subsys->title());
+> #endif
+131a137,159
+> /*
+> .....
+> transitioner::confirmTransition 11
+> transitioner::confirmTransition 12
+> transitioner::confirmTransition 13
+> daqScriptSystem::script(2)
+> exec script 1
+> !!!!!!!!!! transitioner::execute 1
+> transitioner::build: subsystem TS
+> daqSubSystem::priorityByAction: priority_ = -27 (action=3)
+> transitioner::build: subsystem ROC
+> daqSubSystem::priorityByAction: priority_ = 11 (action=3)
+> transitioner::build: subsystem ET
+> daqSubSystem::priorityByAction: priority_ = 0 (action=3)
+> transitioner::build: subsystem EB
+> daqSubSystem::priorityByAction: priority_ = 15 (action=3)
+> !!!!!!!!!! transitioner::execute 2
+> !!!!!!!!!! transitioner::execute 3
+> !!!!!!!!!! transitioner::execute 4
+> !!!!!!!!!! transitioner::execute 5
+> !!!!!!!!!! transitioner::execute 6
+> .....
+> */
+336a365
+> #ifdef _TRACE_OBJECTS
+338c367
+< 
+---
+> #endif
+342a372
+> #ifdef _TRACE_OBJECTS
+344c374,375
+< 
+---
+> #endif
+>     
+350a382
+> #ifdef _TRACE_OBJECTS
+351a384
+> #endif
+364a398
+> #ifdef _TRACE_OBJECTS
+365a400
+> #endif
+366a402
+> #ifdef _TRACE_OBJECTS
+367a404
+> #endif
+377a415
+> #ifdef _TRACE_OBJECTS
+378a417
+> #endif
+386a426
+> #ifdef _TRACE_OBJECTS
+387a428
+> #endif
+395a437
+> #ifdef _TRACE_OBJECTS
+396a439
+> #endif
+470a514
+> #ifdef _TRACE_OBJECTS
+472c516,517
+< 
+---
+> #endif
+>   
+475a521
+> #ifdef _TRACE_OBJECTS
+477c523,524
+< 
+---
+> #endif
+>   
+480a528
+> #ifdef _TRACE_OBJECTS
+482c530,531
+< 
+---
+> #endif
+>   
+484a534
+> #ifdef _TRACE_OBJECTS
+486c536,537
+< 
+---
+> #endif
+>   
+489a541
+> #ifdef _TRACE_OBJECTS
+491c543,544
+< 
+---
+> #endif
+>   
+494a548
+> #ifdef _TRACE_OBJECTS
+496c550,551
+< 
+---
+> #endif
+>   
+526,527d580
+<   printf("transitioner::setupSuccess\n");
+< #endif
+528a582,583
+> #endif
+>   
+531d585
+<   printf("transitioner::setupSuccess 12\n");
+532a587,590
+> #ifdef _TRACE_OBJECTS
+>   printf("transitioner::setupSuccess 12\n");
+> #endif
+>   
+766c824
+<   //#ifdef _TRACE_OBJECTS
+---
+> #ifdef _TRACE_OBJECTS
+768c826
+<   //#endif
+---
+> #endif
+795a854
+> #ifdef _TRACE_OBJECTS
+797c856,858
+< 	//sleep(10);
+---
+> #endif
+> 
+>     //sleep(10);
+839c900
+<   //#ifdef _TRACE_OBJECTS
+---
+> #ifdef _TRACE_OBJECTS
+841c902
+<   //#endif
+---
+> #endif
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables: Linux_armv7l_RHEL7
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables: Linux_i686
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables: Linux_i686_RHEL5_vme
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables: Linux_i686_vme
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables: Linux_x86_64
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables: Linux_x86_64_RHEL7_vme
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/lib/libVariables.a and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/lib/libVariables.a differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/lib/libVariables.so and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/lib/libVariables.so differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqArbStructFactory.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqArbStructFactory.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj: daqArbStructFactory.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqArbStruct.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqArbStruct.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj: daqArbStruct.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqCompBootStruct.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqCompBootStruct.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj: daqCompBootStruct.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqDataManager.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqDataManager.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj: daqDataManager.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqData.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqData.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj: daqData.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqDataTrigger.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqDataTrigger.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj: daqDataTrigger.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqDataWriter.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqDataWriter.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj: daqDataWriter.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqMonitorStruct.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqMonitorStruct.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj: daqMonitorStruct.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqNetData.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqNetData.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj: daqNetData.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqRunTypeStruct.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj/daqRunTypeStruct.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Variables/Linux_x86_64_RHEL9/obj: daqRunTypeStruct.su
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Variables: Linux_x86_64_vme
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/include/rcRocMenuWindow.h /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/include/rcRocMenuWindow.h
+97a98,101
+>   //sergey
+>   static void loadRcDbaseCbk (int status, void* arg, daqNetData* data);
+> 
+>   
+117a122,125
+> 
+>   //sergey
+>   //rcClient& client_;
+>   rcClient* client_;
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui: Linux_armv7l_RHEL7
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui: Linux_i686
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui: Linux_i686_RHEL5_vme
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui: Linux_i686_vme
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui: Linux_x86_64
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui: Linux_x86_64_RHEL7_vme
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/bin/rocs and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/bin/rocs differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/bin/rocs.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/bin/rocs.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/bin: rocs.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/bin/runcontrol and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/bin/runcontrol differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/bin/runcontrol.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/bin/runcontrol.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/bin: runcontrol.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/lib/libXui.a and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/lib/libXui.a differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/lib/libXui.so and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/lib/libXui.so differ
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/bm.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/bm.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: bm.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/menu.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/menu.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: menu.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rc2DRtDisp.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rc2DRtDisp.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rc2DRtDisp.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcAbort.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcAbort.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcAbort.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcActivate.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcActivate.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcActivate.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcAnaLogDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcAnaLogDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcAnaLogDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcAudioOption.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcAudioOption.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcAudioOption.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcAuto.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcAuto.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcAuto.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcBackButton.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcBackButton.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcBackButton.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcButtonFeedBack.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcButtonFeedBack.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcButtonFeedBack.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcButtonPanel.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcButtonPanel.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcButtonPanel.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcCancel.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcCancel.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcCancel.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcClientHandler.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcClientHandler.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcClientHandler.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcCloseDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcCloseDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcCloseDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcClose.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcClose.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcClose.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcComdButton.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcComdButton.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcComdButton.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcComdOption.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcComdOption.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcComdOption.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcCompBootButton.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcCompBootButton.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcCompBootButton.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcCompBootDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcCompBootDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcCompBootDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcConfigure.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcConfigure.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcConfigure.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcConnectDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcConnectDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcConnectDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcConnect.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcConnect.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcConnect.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcDbaseHandler.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcDbaseHandler.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcDbaseHandler.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcDiscDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcDiscDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcDiscDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcDisc.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcDisc.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcDisc.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcDisplayMsg.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcDisplayMsg.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcDisplayMsg.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcDownload.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcDownload.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcDownload.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcEnd.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcEnd.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcEnd.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcExitDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcExitDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcExitDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcExit.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcExit.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcExit.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpAboutDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpAboutDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcHelpAboutDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpAbout.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpAbout.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcHelpAbout.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpContext.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpContext.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcHelpContext.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpMsgWin.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpMsgWin.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcHelpMsgWin.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpOverview.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpOverview.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcHelpOverview.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpTextW.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHelpTextW.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcHelpTextW.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHHome.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHHome.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcHHome.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHReload.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcHReload.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcHReload.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcInfoInitPanel.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcInfoInitPanel.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcInfoInitPanel.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcInfoPanel.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcInfoPanel.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcInfoPanel.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcInfoRunPanel.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcInfoRunPanel.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcInfoRunPanel.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcLoadDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcLoadDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcLoadDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcLoad.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcLoad.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcLoad.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMastershipButton.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMastershipButton.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcMastershipButton.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMastership.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMastership.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcMastership.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMenuComd.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMenuComd.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcMenuComd.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMenuTogComd.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMenuTogComd.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcMenuTogComd.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMenuWindow.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMenuWindow.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcMenuWindow.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMonitorParmsButton.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMonitorParmsButton.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcMonitorParmsButton.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMonitorParmsDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMonitorParmsDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcMonitorParmsDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMsgWindow.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcMsgWindow.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcMsgWindow.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcNetStatus.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcNetStatus.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcNetStatus.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcOnLine.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcOnLine.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcOnLine.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcPanel.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcPanel.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcPanel.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcPause.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcPause.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcPause.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcPrestart.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcPrestart.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcPrestart.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRateDisplay.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRateDisplay.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRateDisplay.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRateGraphButton.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRateGraphButton.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRateGraphButton.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRcsMsgToDbase.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRcsMsgToDbase.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRcsMsgToDbase.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRepCompOption.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRepCompOption.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRepCompOption.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcResetDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcResetDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcResetDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcReset.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcReset.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcReset.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcResume.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcResume.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcResume.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRocConfig.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRocConfig.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRocConfig.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRocMenuWindow.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRocMenuWindow.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRocMenuWindow.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRocW.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRocW.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRocW.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunCInfoPanel.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunCInfoPanel.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRunCInfoPanel.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunConfigDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunConfigDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRunConfigDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunDInfoPanel.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunDInfoPanel.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRunDInfoPanel.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunDInfoZoomPanel.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunDInfoZoomPanel.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRunDInfoZoomPanel.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunSInfoPanel.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunSInfoPanel.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRunSInfoPanel.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunTypeDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunTypeDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRunTypeDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunTypeOption.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcRunTypeOption.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcRunTypeOption.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcTokenIButton.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcTokenIButton.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcTokenIButton.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcTokenIDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcTokenIDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcTokenIDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcTopW.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcTopW.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcTopW.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcUpdateIntervalDialog.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcUpdateIntervalDialog.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcUpdateIntervalDialog.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcUpdateInterval.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcUpdateInterval.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcUpdateInterval.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcWidthOption.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcWidthOption.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcWidthOption.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcXpmComdButton.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcXpmComdButton.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcXpmComdButton.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcZoomButton.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/rcZoomButton.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: rcZoomButton.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/tkSteal.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/tkSteal.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: tkSteal.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/tkXAccess.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/tkXAccess.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: tkXAccess.su
+Binary files /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/XmTabs.o and /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj/XmTabs.o differ
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Linux_x86_64_RHEL9/obj: XmTabs.su
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui: Linux_x86_64_vme
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/main/rocs.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/main/rocs.cc
+45c45
+< #undef DEBUG
+---
+> //#define DEBUG
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/main: rocs.cc~
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/main: rocs.cc_1
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/main: rocs.cc_test
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/main/runcontrol.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/main/runcontrol.cc
+31c31
+< //   Drop reference to XmHTML_TopLevel. Don't start cedit & dbedit.
+---
+> //   Drop reference to XmHTML_TopLevel. Don't start codaedit & dbedit.
+143c143
+< #include "cedit.h" /* in codaedit/ it is codaedit.h !!! */
+---
+> #include "codaedit.h"
+726c726
+<           sprintf(temp2, "(echo \"start codaedit\"; sleep 1; %s/codaedit -embed -noedit )&",getenv("CODA_BIN"));
+---
+>           sprintf(temp2, "(echo \"start codaedit 1\"; sleep 1; %s/codaedit -embed -noedit )&",getenv("CODA_BIN"));
+730c730
+< 	  sprintf(temp2,"(echo \"start codaedit\"; sleep 1; %s/codaedit -embed )&",getenv("CODA_BIN"));
+---
+> 	  sprintf(temp2,"(echo \"start codaedit 2\"; sleep 1; %s/codaedit -embed )&",getenv("CODA_BIN"));
+769c769
+<   
+---
+> 
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/main: runcontrol.cc~
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/Makefile /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/Makefile
+32a33,34
+> #LIBNAMES =
+> LIBNAMES += ./$(OSTYPE_MACHINE)/lib/lib$(MAIN).a
+46,63d47
+< ifeq ("$(OSTYPE_MACHINE)","Linux_x86_64")
+<   LIBNAMES += /usr/lib64/mysql/libmysqlclient.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_x86_64_RHEL9")
+<   LIBNAMES += /usr/lib64/mysql/libmysqlclient.so
+< #  LIBNAMES += /usr/lib64/libmariadb.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_x86_64_vme")
+<   LIBNAMES += /usr/lib64/mysql/libmysqlclient.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_i686_vme")
+<   LIBNAMES += /usr/lib/mysql/libmysqlclient.so
+< endif
+< ifeq ("$(OSTYPE_MACHINE)","Linux_i686")
+<   LIBNAMES += /usr/lib/mysql/libmysqlclient.so
+< endif
+< 
+< 
+67c51,66
+< LIBNAMES += $(CODA)/src/codaedit/$(OSTYPE_MACHINE)/lib/libcodaedit.a
+---
+> 
+> 
+> # FOLLOWING IS IN libcodaedit.so
+> #listAllConfigs
+> #updateProcessTableFromConfigTable
+> #XcodaEditorResetGraphCmd
+> #selectConfigTable
+> #constructRcnetCompsWithConfig
+> #freeRcNetComp
+> #freeConfigInfo
+> #connectToDatabase
+> #selectDatabase
+> #XcodaCreatePixmapFromXpm
+> #get_pixel
+> #cvtStringToStringArray
+> LIBNAMES += $(CODA)/src/codaedit/$(OSTYPE_MACHINE)/lib/libcodaedit.so
+70a70,78
+> 
+> ifeq ("$(OSTYPE_PLATFORM)","Linux_armv7l")
+>   LIBNAMES += /usr/lib/libmysqlclient.so
+> else ifeq ("$(OSTYPE_PLATFORM)","Linux_x86_64")
+>   LIBNAMES += /usr/lib64/mysql/libmysqlclient.so
+> else ifeq ("$(OSTYPE_PLATFORM)","Linux_i686")
+>   LIBNAMES += /usr/lib/mysql/libmysqlclient.so
+> endif
+> 
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui: Makefile~
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s/rcComdOption.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/src.s/rcComdOption.cc
+161c161
+<       else if (::strcmp (argv_[i], "-c") == 0 || ::strcmp (argv_[i], "-cedit") == 0 || ::strcmp (argv_[i], "-codaedit") == 0) startCedit_ = 1;
+---
+>       else if (::strcmp (argv_[i], "-c") == 0 || ::strcmp (argv_[i], "-codaedit") == 0 || ::strcmp (argv_[i], "-codaedit") == 0) startCedit_ = 1;
+331c331
+< 	   "-c, -cedit, -codaedit         : start coda configuration editor       \n"
+---
+> 	   "-c, -codaedit                 : start coda configuration editor       \n"
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s: rcComdOption.cc~
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s/rcConfigure.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/src.s/rcConfigure.cc
+50,51c50
+< rcConfigure::rcConfigure (Widget parent, rcButtonPanel* panel, 
+< 			  rcClientHandler& handler)
+---
+> rcConfigure::rcConfigure (Widget parent, rcButtonPanel* panel, rcClientHandler& handler)
+56a56
+>   printf("c0\n");fflush(stdout);
+77c77
+< /*printf("c2\n");fflush(stdout);*/
+---
+>   printf("c2\n");fflush(stdout);
+93c93
+< /*printf("c3\n");fflush(stdout);*/
+---
+>   printf("c3\n");fflush(stdout);
+111a112
+>   printf("rcConfigure::loadRcDbase: sending command 'DALOADDBASE'  to rcServer's daqRun.cc\n");fflush(stdout);
+126c127
+< /*printf("c4\n");fflush(stdout);*/
+---
+>   printf("c4\n");fflush(stdout);
+135c136
+< 	/* sergey: popup runtype dialog window */
+---
+>     /* sergey: popup runtype dialog window */
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s/rcConnect.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/src.s/rcConnect.cc
+169a170,173
+> 
+>   /********************************************/
+>   /*sergey: normally following is not executed*/
+>   /********************************************/
+187c191,192
+<     
+---
+> 
+>     printf("rcConnect::connect: sending command 'DALOADDBASE'  to rcServer's daqRun.cc\n");fflush(stdout);
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s/rcMenuWindow.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/src.s/rcMenuWindow.cc
+374,375c374,375
+< 	if (strcmp(self->tabLabels_[ix],"cedit") == 0) {
+< 	  sprintf (temp2,"(echo \"start cedit\"; sleep 1; %s/codaedit )&",getenv("CODA_BIN"));
+---
+> 	if (strcmp(self->tabLabels_[ix],"codaedit") == 0) {
+> 	  sprintf (temp2,"(echo \"start codaedit\"; sleep 1; %s/codaedit )&",getenv("CODA_BIN"));
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s/rcRepCompOption.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/src.s/rcRepCompOption.cc
+99c99
+<   printf("+++++ rcRepCompOption::compCallback: obj->numComp_=%d\n",obj->numComp_);
+---
+>   printf("+++++ rcRepCompOption::compCallback: befor obj->numComp_=%d\n",obj->numComp_);
+113a114
+> printf("321\n");fflush(stdout);
+114a116
+> printf("654\n");fflush(stdout);
+115a118,122
+>     else
+>     {
+>       printf("+++++ rcRepCompOption::compCallback: ERROR\n");
+>     }
+>     printf("+++++ rcRepCompOption::compCallback: after obj->numComp_=%d\n\n",obj->numComp_);
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s/rcRocMenuWindow.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/src.s/rcRocMenuWindow.cc
+122a123,130
+>   /*sergey - testing ...*/
+>   rcClient* client_ = &netHandler_.clientHandler ();
+>   //rcClient& client_ = netHandler_.clientHandler ();
+>   daqData data ((char *)"RCS", (char *)"command", (char *)"unknown");
+>   //int status = client_.sendCmdCallback (DALOADDBASE, data, (rcCallback)&(rcRocMenuWindow::loadRcDbaseCbk), (void *)this);
+>   /*sergey - testing ...*/
+> 
+>   
+163a172,195
+> 
+> //sergey
+> void
+> rcRocMenuWindow::loadRcDbaseCbk (int status, void* arg, daqNetData* data)
+> {
+>   printf("c44\n");fflush(stdout);
+> #if 0
+>   rcConfigure* obj = (rcConfigure *)arg;
+>   if (status != CODA_SUCCESS && status != CODA_IGNORED)
+>   {
+>     obj->reportErrorMsg ((char *)"rcConfigure::loadRcDbaseCbk: Loading database failed !!!");
+>     rcAudio ((char *)"rcConfigure::loadRcDbaseCbk: loading database failed");
+>   }
+>   else
+>   { 
+>     /* sergey: popup runtype dialog window */
+>     obj->infoPanel_->runTypeDialog()->popup ();
+>   }
+> #endif
+> }
+> 
+> 
+> 
+> 
+370,371c402,403
+< 	if (strcmp(self->tabLabels_[ix],"cedit") == 0) {
+< 	  sprintf (temp2,"(echo \"start cedit\"; sleep 1; %s/codaedit )&",getenv("CODA_BIN"));
+---
+> 	if (strcmp(self->tabLabels_[ix],"codaedit") == 0) {
+> 	  sprintf (temp2,"(echo \"start codaedit\"; sleep 1; %s/codaedit )&",getenv("CODA_BIN"));
+844a877,878
+>   // serey: message to dbase ???
+>   
+895c929
+<   /* get all database names */
+---
+>   /* get all configuration names from database */
+904,910c938,944
+< 	    ac = 0;
+< 	    t = XmStringCreateSimple (iconfigSel.configs_[i]);
+< 	    XtSetArg (arg[ac], XmNlabelString, t); ac++;
+< 	    XtSetValues (iconfigSel.pushb[i], arg, ac);
+< 	    ac = 0;
+< 	    XmStringFree (t);
+< 	    XtManageChild (iconfigSel.pushb[i]);
+---
+> 	ac = 0;
+> 	t = XmStringCreateSimple (iconfigSel.configs_[i]);
+> 	XtSetArg (arg[ac], XmNlabelString, t); ac++;
+> 	XtSetValues (iconfigSel.pushb[i], arg, ac);
+> 	ac = 0;
+> 	XmStringFree (t);
+> 	XtManageChild (iconfigSel.pushb[i]);
+1017c1051
+< 
+---
+>   
+1021c1055
+<   printf("\n>>> Will use expid(dbasename) >%s<, session name >%s<\n\n",expid,session);
+---
+>   printf("\n>>> Will use expid(dbasename) >%s<, session name >%s<, config >%s<\n\n",expid,session,currconfig);
+1022a1057,1059
+>   /*sergey: before do anything, update 'process' table from 'config' table - too late here !!! */
+>   updateProcessTableFromConfigTable(currconfig);
+>   
+1028c1065
+< 	{
+---
+>     {
+1031c1068
+< 	}
+---
+>     }
+1046c1083,1086
+< 	printf("ConfigSelOk: currconfig >%s<\n",currconfig); fflush(stdout);
+---
+>     printf("ConfigSelOk: currconfig >%s<\n",currconfig); fflush(stdout);
+> 
+> 
+>     /*sergey: IMPORTANT: have to do config->process update here, because process table contains components info from previously used config !!!*/
+1047a1088
+>     
+1051,1056c1092,1095
+<       it comes from Editor_converter.c calling Editor_database.c
+<       ( routine createRcNetCompsFromDbase() )
+< 	*/
+<     if ( (ret=constructRcnetCompsWithConfig (currconfig, 
+< 											 daq_list, &num_comps,
+< 											 configs, &num_configs)) == 0)
+---
+>     it comes from Editor_converter.c calling Editor_database.c
+>     ( routine createRcNetCompsFromDbase() )
+>     */
+>     if ( (ret=constructRcnetCompsWithConfig (currconfig, daq_list, &num_comps, configs, &num_configs)) == 0)
+1058c1097
+< 	  /*	  
+---
+>       /*
+1061,1062c1100,1101
+< 	  {
+<         printf("   [%d] comp name >%s<, node name >%s< type %d, id_num=%d, status=%d, boot_string >%s<\n",
+---
+>       {
+>         printf("PPPPP[%d] comp name >%s<, node name >%s< type=%d, id_num=%d, status=%d, boot_string >%s<,",
+1065,1066c1104,1105
+< 		printf("       code >%s< >%s< >%s<\n",daq_list[ii]->daq.code[0],daq_list[ii]->daq.code[1],daq_list[ii]->daq.code[2]);
+< 	  }
+---
+> 		printf(" code >%s< >%s< >%s<\n",daq_list[ii]->daq.code[0],daq_list[ii]->daq.code[1],daq_list[ii]->daq.code[2]);
+>       }
+1068c1107,1116
+< 	  */
+---
+>       */
+> 
+>       
+>       /*sergey:trying to load 'process' table again, it can be changed by previous call(s) */
+>       //rcConfigure::loadRcDbase (option->dbasename (), option->session ());
+>       /*sergey*/
+>       
+> 
+> 
+>       
+1070,1071c1118
+< 	  {
+< 		
+---
+>       {	
+1079c1126
+< 		{
+---
+> 	{
+1085c1132
+< 		{
+---
+> 	{
+1089c1136,1141
+< 		
+---
+>         /*sergey: will crash on older configs where those fields do not exist*/
+>         //printf("      cmd >%s<\n",configs[ii]->comp_cmd);
+>         //printf("     type >%s<\n",configs[ii]->comp_type);
+> 	/*sergey*/
+> 
+> 
+1090a1143,1144
+> 	
+> 	
+1093c1147
+< 		{
+---
+> 	{
+1096c1150
+< 		}
+---
+> 	}
+1100c1154
+< 		{
+---
+> 	{
+1103c1157
+< 		}
+---
+> 	}
+1110c1164
+< 		{
+---
+> 	{
+1112c1166
+< 		  {
+---
+> 	  {	    
+1116c1170
+<             comp[ncomp_].status = 0/*daq_list[jj]->daq.status*/;           /* component status from RC        */
+---
+>             comp[ncomp_].status = 0/*daq_list[jj]->daq.status*/;      /* component status from RC        */
+1119c1173
+< 		    /* backward conversion from number to name, see Editor_converter.c, change it here it changed there !!!!!!!!!! */
+---
+> 	    /* backward conversion from number to name, see Editor_converter.c, change it here if changed there !!!!!!!!!! */
+1121,1122c1175,1176
+< 			else if(comp[ncomp_].type == CODA_EB)       {type_name[ncomp_] = (char *)"EB";       bg_name[ncomp_] = (char *)"yellow";}
+< 			else if(comp[ncomp_].type == CODA_ET)       {type_name[ncomp_] = (char *)"ET";       bg_name[ncomp_] = (char *)"yellow";}
+---
+> 	    else if(comp[ncomp_].type == CODA_EB)       {type_name[ncomp_] = (char *)"EB";       bg_name[ncomp_] = (char *)"yellow";}
+> 	    else if(comp[ncomp_].type == CODA_ET)       {type_name[ncomp_] = (char *)"ET";       bg_name[ncomp_] = (char *)"yellow";}
+1125c1179
+<             else if(comp[ncomp_].type == CODA_TRIG)     {type_name[ncomp_] = (char *)"TS";       bg_name[ncomp_] = (char *)"lightblue";}  
+---
+>             else if(comp[ncomp_].type == CODA_TRIG)     {type_name[ncomp_] = (char *)"TS";       bg_name[ncomp_] = (char *)"lightcyan";}  
+1128c1182
+<             else if(comp[ncomp_].type == CODA_SPR)       {type_name[ncomp_] = (char *)"SPR";       bg_name[ncomp_] = (char *)"white";}
+---
+>             else if(comp[ncomp_].type == CODA_SPR)      {type_name[ncomp_] = (char *)"SPR";      bg_name[ncomp_] = (char *)"white";}
+1131c1185
+<             else if(comp[ncomp_].type == CODA_SC)       {type_name[ncomp_] = (char *)"SC";       bg_name[ncomp_] = (char *)"white";}
+---
+>             else if(comp[ncomp_].type == CODA_TSROC)    {type_name[ncomp_] = (char *)"TSROC";    bg_name[ncomp_] = (char *)"lightblue";}
+1140c1194
+< 			sprintf(temp,"%s on %s",comp[ncomp_].comp_name,comp[ncomp_].node_name);
+---
+> 	    sprintf(temp,"%s on %s",comp[ncomp_].comp_name,comp[ncomp_].node_name);
+1147c1201
+< 			{
+---
+> 	    {
+1150c1204
+< 			}
+---
+> 	    }
+1152,1153c1206,1207
+< 		  }
+< 		}
+---
+> 	  }
+> 	}
+1155c1209
+< 		{
+---
+> 	{
+1158,1160c1212,1214
+< 		  return;
+< 	    }
+< 	  }
+---
+> 	  return;
+> 	}
+>       }
+1164c1218
+< 	  /* we are not interest of the fate of our children, so we are letting kernel to recycle <defunct> after child killed */
+---
+>       /* we are not interest of the fate of our children, so we are letting kernel to recycle <defunct> after child killed */
+1168c1222
+< 	  /*ncomp_=1;*/
+---
+>       /*ncomp_=1;*/
+1173c1227
+< 	  {
+---
+>       {
+1189c1243
+< 		{
+---
+> 	{
+1204c1258
+< 		  {
+---
+> 	  {
+1210c1264
+< 		  }
+---
+> 	  }
+1236c1290
+< 		  for(ii=0; ii<myargc; ii++) printf("%s ",myargv[ii]);
+---
+> 	  for(ii=0; ii<myargc; ii++) printf("%s ",myargv[ii]);
+1239,1241c1293,1295
+< 		  /* use following while-sleep if execl commented out, otherwise nested forking will occur !
+< 		  while(1) sleep(1);
+< 		  */
+---
+> 	  /* use following while-sleep if execl commented out, otherwise nested forking will occur !
+> 	  while(1) sleep(1);
+> 	  */
+1243c1297
+< 		  /*
+---
+> 	  /*
+1250c1304
+< 		  */
+---
+> 	  */
+1254c1308
+< 		}
+---
+> 	}
+1256c1310
+< 		{
+---
+> 	{
+1259c1313
+< 		}
+---
+> 	}
+1261c1315
+< 	  }
+---
+>       }
+1264c1318
+< 	  printf("OUT OF FORK LOOP\n");fflush(stdout);
+---
+>       printf("OUT OF FORK LOOP\n");fflush(stdout);
+1266c1320
+< 	  {
+---
+>       {
+1268c1322
+< 	  }
+---
+>       }
+1270c1324
+< 	  /* if have ssh error 'ssh_exchange_identification: Connection closed by remote host', increase following
+---
+>       /* if have ssh error 'ssh_exchange_identification: Connection closed by remote host', increase following
+1272c1326
+< 	  */
+---
+>       */
+1274c1328
+< 	  /*	  
+---
+>       /*	  
+1276,1278c1330
+< 	  */
+< 
+< 
+---
+>       */
+1280c1332
+< 	  /*
+---
+>       /*
+1285c1337
+< 	  */
+---
+>       */
+1293,1294c1345,1346
+< 	else
+< 	{
+---
+>     else
+>     {
+1297,1299c1349
+< 	}
+< 
+< 
+---
+>     }
+1334a1385,1396
+> 
+> 
+> 
+>   /*sergey - testing ...*/
+>   //client_ = netHandler_.clientHandler ();
+>   /*sergey - testing ...*/
+> 
+> 
+> 
+> 
+> 
+>   
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s: rcRocMenuWindow.cc~
+Only in /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s: rcRunDInfoPanel.cc~
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s/rcRunTypeDialog.cc /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/src.s/rcRunTypeDialog.cc
+224a225
+>   printf("rcRunTypeDialog::popup 1\n");fflush(stdout);
+225a227
+>   printf("rcRunTypeDialog::popup 2\n");fflush(stdout);
+diff -r /usr/clas12/release/1.4.0/coda/src/rc/runControl/Xui/src.s/XmTabs.c /usr/clas12/release/2.1.0/coda/src/rc/runControl/Xui/src.s/XmTabs.c
+3a4,6
+> 
+> #include <stdint.h>
+> 
+795c798
+< static void activate(self,event,params,num_params)Widget self;XEvent*event;String*params;Cardinal*num_params;
+---
+> static void activate( self,event,params,num_params) Widget self; XEvent*event; String*params; Cardinal*num_params;
+812c815
+< 		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) i);
+---
+> 		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) (uintptr_t)i);
+819c822
+< 		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) i);
+---
+> 		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) (uintptr_t)i);
+835c838
+< 		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) i);
+---
+> 		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) (uintptr_t)i);
+842c845
+< 		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) i);
+---
+> 		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) (uintptr_t)i);
+Only in /usr/clas12/release/2.1.0/coda/src/rc/runControl/: zz

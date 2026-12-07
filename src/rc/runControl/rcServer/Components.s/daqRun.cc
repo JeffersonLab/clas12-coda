@@ -102,7 +102,7 @@
 #include "codaCompClnt.h"
 #include <rcMsgReporter.h>
 
-#define _CODA_DEBUG
+//#define _CODA_DEBUG
 
 #ifdef solaris
 extern "C" int gethostname (char*, int);

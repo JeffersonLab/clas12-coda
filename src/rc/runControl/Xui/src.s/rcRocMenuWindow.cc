@@ -1116,7 +1116,7 @@ rcRocMenuWindow::RocsSelectConfig(char *currconfig)
       
       for(ii=0; ii<num_configs; ii++)
       {	
-        printf("  Comp[%d] name >%s<\n",ii,configs[ii]->comp_name);
+        printf("\n  Comp[%d] name >%s<\n",ii,configs[ii]->comp_name);
         printf("      code0 >%s<\n",configs[ii]->code[0]);
         printf("      code1 >%s<\n",configs[ii]->code[1]);
         printf("      code2 >%s<\n",configs[ii]->code[2]);
@@ -1133,10 +1133,13 @@ rcRocMenuWindow::RocsSelectConfig(char *currconfig)
           printf("     output:comp_name >%s<, output:port_name >%s<\n",
 				 configs[ii]->outputs[jj]->comp_name,configs[ii]->outputs[jj]->port_name);
         }
+	
         /*sergey: will crash on older configs where those fields do not exist*/
-        //printf("      cmd >%s<\n",configs[ii]->comp_cmd);
-        //printf("     type >%s<\n",configs[ii]->comp_type);
+        printf("      cmd >%s<\n",configs[ii]->comp_cmd);
+        printf("     type >%s<\n",configs[ii]->comp_type);
+        //printf("   script >%s<\n",configs[ii]->scripts->script);
 	/*sergey*/
+	printf("\n");
 
 
 
@@ -1158,6 +1161,13 @@ rcRocMenuWindow::RocsSelectConfig(char *currconfig)
 
         /* fill structure which will be used to start processes */
         comp[ncomp_].comp_name = configs[ii]->comp_name; /* component unique name */
+
+
+
+	
+
+
+	
         /*get the rest from 'daq_list'*/
         ncomp_old = ncomp_;
         for(jj=0; jj<num_comps; jj++)
@@ -1168,8 +1178,16 @@ rcRocMenuWindow::RocsSelectConfig(char *currconfig)
             comp[ncomp_].node_name = daq_list[jj]->daq.node_name;     /* default address                 */
             comp[ncomp_].id_num = daq_list[jj]->daq.id_num;           /* unique id number within a class */
             comp[ncomp_].status = 0/*daq_list[jj]->daq.status*/;      /* component status from RC        */
-            comp[ncomp_].boot_string = daq_list[jj]->daq.boot_string; /* boot string, how to start       */
 
+
+	    /*SERGEY: GET IT FROM CONFIGS, NOT DAQ ???!!!*/
+            //comp[ncomp_].boot_string = daq_list[jj]->daq.boot_string; /* boot string, how to start       */
+            comp[ncomp_].boot_string = configs[ii]->comp_cmd; /* boot string, how to start       */
+            printf("=============== daq_list[jj]->daq.boot_string=%s, configs[ii]->boot_script=%s\n",daq_list[jj]->daq.boot_string,configs[ii]->comp_cmd);
+	    /**/
+
+
+	    
 	    /* backward conversion from number to name, see Editor_converter.c, change it here if changed there !!!!!!!!!! */
             if(comp[ncomp_].type == CODA_ROC)           {type_name[ncomp_] = (char *)"ROC";      bg_name[ncomp_] = (char *)"lightgreen";}
 	    else if(comp[ncomp_].type == CODA_EB)       {type_name[ncomp_] = (char *)"EB";       bg_name[ncomp_] = (char *)"yellow";}

@@ -75,10 +75,11 @@ rcDbaseHandler::~rcDbaseHandler (void)
     delete []dbaseDir_;
 
   for (i = 0; i < numSessions_; i++)
-    delete []sessions_;
-  
+    delete [] sessions_[i];
+
   for (i = 0; i < numDbases_; i++)
-    delete []dbases_;
+    delete [] dbases_[i];
+  
 }
 
 int

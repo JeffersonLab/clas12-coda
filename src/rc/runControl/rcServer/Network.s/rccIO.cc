@@ -41,8 +41,8 @@
 #include <daqNetData.h>
 #include "rccIO.h"
 
-#define  _CODA_DEBUG
-#define _TRACE_OBJECTS
+//#define  _CODA_DEBUG
+//#define _TRACE_OBJECTS
 
 rccIO::rccIO (Reactor& r)
 :clientStream_ (), master_ (0), acceptor_ (0), reactor_ (r)

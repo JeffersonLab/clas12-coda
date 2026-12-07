@@ -246,7 +246,10 @@ transitionGraph::listRef (graphNode* node)
   }
 
   printf("transitionGraph::listRef: NEVER HERE !!!\n");fflush(stdout); /*sergey*/
+  
   //return adjLists_[0]; /*sergey*/
+  static codaSlist emptyList;
+  return emptyList;
 }
 
 /*sergey: not used

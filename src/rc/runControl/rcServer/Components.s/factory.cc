@@ -54,12 +54,16 @@ factory::createSubSystem (char* className)
 
   if (system_.locateSystem (className, subsys) == CODA_SUCCESS)
   {
+#ifdef DEBUG
     printf("factory::createSubSystem: className=%s already exist\n",className);
+#endif
     return subsys;
   }
   else
   {
+#ifdef DEBUG
     printf("factory::createSubSystem: className=%s created\n",className);
+#endif
     subsys = new daqSubSystem (className, system_);
     return subsys;
   }
@@ -67,14 +71,16 @@ factory::createSubSystem (char* className)
 
 
 
-/*sergey: it seems, following called on 'Connect' click for every component from 'process' table ?*/
+/*sergey: it seems, following called on 'Connect' click, for every component from 'process' table ?*/
     
 daqComponent*
 factory::createComponent (char* title, int number, char* type, char* node, char* bootString)
 {
   daqComponent* comp = 0;
-  
+
+#ifdef DEBUG
   printf("factory::createComponent: title=%s, number=%d, type=%s, node=%s, bootString=%s\n",title,number,type,node,bootString);
+#endif
 
   if (system_.has (title,comp) == CODA_SUCCESS)
   {

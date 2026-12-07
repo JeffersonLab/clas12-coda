@@ -310,21 +310,26 @@ dbaseReader::~dbaseReader (void)
 int
 dbaseReader::connectMysql (void)
 {
-
-  //printf (DBASE_DBG,"connect mysql server\n");
+  fprintf(stderr,"dbaseReader::connectMysql reached\n");
 
   if (dbaseSock_ == NULL)
   {
+    fprintf(stderr,"dbaseReader::connectMysql 1\n");
+
     if (::strcmp(run_.msqlhost(),"localhost"))
     {
+      fprintf(stderr,"dbaseReader::connectMysql 2, mysqlhost=%s, EXPID=%s\n",run_.msqlhost(),getenv("EXPID"));
       dbaseSock_ = ::dbConnect (run_.msqlhost(), getenv("EXPID"));
     }
     else
     {
+      fprintf(stderr,"dbaseReader::connectMysql 3\n");
       dbaseSock_ = ::dbConnect ("localhost", getenv("EXPID"));
     }
+    
     if (dbaseSock_ == NULL)
     {
+      fprintf(stderr,"dbaseReader::connectMysql 4 (failed)\n");
       fprintf (stderr, "Failed to connect to mysql server on %s\n", 
 	       run_.msqlhost());
       reporter->cmsglog (CMSGLOG_ERROR,"Can't talk to mysql server on %s\n", 
@@ -332,10 +337,11 @@ dbaseReader::connectMysql (void)
       return CODA_ERROR;
     }
     else
-	{
+    {
+      fprintf(stderr,"dbaseReader::connectMysql 5 (connected)\n");
       reporter->cmsglog (CMSGLOG_INFO1,"Connected to mysql server on %s\n", 
 			       run_.msqlhost());
-	}
+    }
   }
   return CODA_SUCCESS;
 }
@@ -491,14 +497,17 @@ dbaseReader::insertRcServerToDbase (void)
   }
 
   sprintf (qstring, "insert into %s\n",	DBASE_PROCESS_TABLE);
-  sprintf (valstr, "values ('%s', 0, 'rcServer', 'RCS', '%s', %d, 'dormant', 0, 'yes', 'no')", run_.exptname(), run_.hostname(), run_.udpPort ());
+
+  //sergeysprintf (valstr, "values ('%s', 0, 'rcServer', 'RCS', '%s', %d, 'dormant', 0, 'yes', 'no')", run_.exptname(), run_.hostname(), run_.udpPort ());
+  sprintf (valstr, "values ('%s', 0, 'rcServer', 'RCS', '%s', %d, 'dormant', 0, 'yes', 'rcServer', 'RCS')", run_.exptname(), run_.hostname(), run_.udpPort ());
+
   strcat  (qstring, valstr);
 
-  //printf (DBASE_DBG,"qstring for insert rcServer info is:  \n");
-  //printf (DBASE_DBG,"%s \n", qstring);
+  printf ("qstring for insert rcServer info is:  \n");
+  printf ("%s \n", qstring);
 
   if (::mysql_query (dbaseSock_, qstring) != 0) {
-	//printf (DBASE_DBG,"insert rcServer into database error: %s\n", mysql_error(dbaseSock_));
+    printf ("insert rcServer into database error: %s\n\n", mysql_error(dbaseSock_));
 
     if (reconnectMysql () == CODA_ERROR) {
       reporter->cmsglog (CMSGLOG_ERROR,"Can't add myself to process table: %s\n", mysql_error(dbaseSock_));
