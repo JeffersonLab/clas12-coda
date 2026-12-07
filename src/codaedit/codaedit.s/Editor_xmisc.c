@@ -586,8 +586,10 @@ popdown_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
   Arg    arg[10];
   int    ac = 0;
 
+#ifdef _CODA_DEBUG
   printf("sizeof(XtArgVal)=%d\n",sizeof(XtArgVal));
-
+#endif
+  
   XtSetArg (arg[ac], XmNuserData, &type); ac++;
   XtGetValues (w, arg, ac);
   ac = 0;
@@ -618,6 +620,8 @@ popdown_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
 /************************************************************************/
 /* Ok button callback - gets all information from codaedit's config gui */
 
+/* sergey: info comes from widget, we do not know anything here about what was obtained from 'process' table !! ?? */
+
 static void
 setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
 {
@@ -626,7 +630,7 @@ setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
   char     msg[256];
   Widget   shell = XtParent(XtParent(w));
   drawComp *comp = widgets->comp;
-  daqComp  *daq = &(widgets->comp->comp);
+  daqComp  *daq = &(widgets->comp->comp); // ???
   ipPort   *port = &(widgets->comp->ip_port[0]);
   int      id_num, i;
   XtArgVal type = 0;
@@ -712,7 +716,9 @@ setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
   }
   else
   {
+#ifdef _CODA_DEBUG
     printf("here for %s\n",daq->comp_name);
+#endif
     daq->node_name = strdup(daq->comp_name);
     comp->num_ports = 1;
     comp->ip_port[0].ip_addr = strdup(daq->comp_name);
@@ -730,7 +736,9 @@ setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
     return;
   }
 
-  printf("str >%s<\n",str);
+#ifdef _CODA_DEBUG
+  printf("str >%s< (roc id)\n",str);
+#endif
   if((sscanf(str, "%d", &id_num)) < 1)
   {
     pop_error_message("Wrong syntax for id number !", w);
@@ -759,13 +767,22 @@ setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
   /* boot string */
   
   str = XmTextFieldGetString(widgets->boot_widget);
-  /* allow empty boot string */
-  if(daq->boot_string != NULL)
-    free(daq->boot_string);
+  if(daq->boot_string != NULL) free(daq->boot_string);
+  
   if(!str || !*str)
-    daq->boot_string = 0;
+  {
+    retrieveDaqCompFromProcTable(daq);
+#ifdef _CODA_DEBUG
+    printf("SET boot_string using cmd0 from process table: daq->cmd0=%s\n",daq->cmd0);
+#endif
+    daq->boot_string = strsave(daq->cmd0);
+  }
   else
+  {
+    printf("SHOULD NOT BE none; it is str >%s<\n",str);
     daq->boot_string = strsave (str);
+  }
+  
   XtFree(str);
 
   
@@ -773,6 +790,7 @@ setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
   /* rol1 for ROCs, etc */
   
   str = XmTextFieldGetString(widgets->code_widget[0]);
+  //printf("setup_comp_attr: coda_widget[1] (ROL1) >%s<\n",str);
 
   if(daq->type == CODA_ROC)
   {
@@ -820,21 +838,25 @@ setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
     daq->code[2] = 0;
   }
 
+
+
   
-  /******************************/
-  /* type for ROCs (TS/ROC/etc) */
+  /********************************************/
+  /* type for ROCs (TS/ROC/etc), if specified */
 
   str = XmTextFieldGetString(widgets->code_widget[2]);
   //printf("setup_comp_attr: coda_widget[2] (TYPE) >%s<\n",str);
 
+  //if type defined, use it
   if (str && *str)
   {
     daq->code[2] = strsave(str);
     if(daq->type == CODA_ROC || daq->type == CODA_TRIG || daq->type == CODA_TSROC)
     {
+#ifdef _CODA_DEBUG
       printf("\nSUBTYPE >%s<\n\n",daq->code[2]);
-
-      /*change coompoonent type to specified in config gui*/
+#endif
+      /*change component type to specified in config gui*/
       if( !strncmp(daq->code[2],"TSROC",5) )    daq->type = CODA_TSROC;
       else if( !strncmp(daq->code[2],"TS",2) )  daq->type = CODA_TRIG;
       else if( !strncmp(daq->code[2],"ROC",3) ) daq->type = CODA_ROC;
@@ -843,13 +865,17 @@ setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
 	printf("ERROR: unknown type, can be 'ROC', 'TS' or 'TSROC' - set type to default CODA_ROC\n");
 	daq->type = CODA_ROC; // set type to default, otherwise previous setting will stick (probably from process table)
       }
+#ifdef _CODA_DEBUG
       printf("++++++++++ COMP_TYPE >%s< -> set daq->type=%d\n",daq->code[2],daq->type);
+#endif
     }
   }
   else
   {
+    retrieveDaqCompFromProcTable(daq);
+    daq->type = daq->type0;
+    
     daq->code[2] = 0;
-    daq->type = CODA_ROC; // set type to default, otherwise previous setting will stick (probably from process table)
   }
   XtFree(str);
 
@@ -909,6 +935,11 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   char     hname[80];
   char     *rols[3];
 
+
+#ifdef _CODA_DEBUG
+  printf("popup_comp_attributes reached, type=%d\n",type);
+#endif
+  
   /* first get current hostname */
   if (gethostname (hname, sizeof (hname)) != 0)
     strcpy (hname, "unknown");
@@ -1318,36 +1349,54 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
 
   for (i = 0; i < 3; i++)
   {
-    if(comp->comp.code[i] != NULL)
-      XmTextFieldSetString(atw.code_widget[i], comp->comp.code[i]);
+    if(comp->comp.code[i] != NULL) XmTextFieldSetString(atw.code_widget[i], comp->comp.code[i]);
   }
 
 
-
-
-  /*
-printf("comp->comp.type = %d\n",comp->comp.type);
-  */
+#ifdef _CODA_DEBUG
+  printf("CMDs: comp->comp.boot_string=%s, comp->comp.cmd0=%s\n",comp->comp.boot_string,comp->comp.cmd0);
+#endif
+  
+  //printf("comp->comp.type = %d\n",comp->comp.type);
   if ((comp->comp.type == CODA_ROC) || (comp->comp.type == CODA_TRIG) || (comp->comp.type == CODA_TSROC))
   {
+
+#ifdef _CODA_DEBUG
+    printf("!!! %s\n",comp->comp.boot_string);
+#endif
     if(comp->comp.boot_string != NULL)
+    {
+#ifdef _CODA_DEBUG
+      printf("111 %s\n",comp->comp.boot_string);
+#endif
       XmTextFieldSetString(text_w3, comp->comp.boot_string);
+    }
     else
+    {
+#ifdef _CODA_DEBUG
+      printf("222 %s\n",comp->comp.boot_string);
+#endif
       XmTextFieldSetString(text_w3, "coda_roc_gef");
+    }
 
 
+    
 
     /*sergey: for CODA_ROC and CODA_TRIG suggests default readout lists,
       user can change it if necessary*/
 
+#ifdef _CODA_DEBUG
     printf("444\n");fflush(stdout);
-
-    /*if(comp->comp.boot_string == NULL)*/
+#endif
     if(comp->comp.code[0] == NULL)
     {
+#ifdef _CODA_DEBUG
       printf("5\n");fflush(stdout);
+#endif
       for(i=0; i<3; i++) rols[i] = (char *) calloc(128,1);
+#ifdef _CODA_DEBUG
       printf("6\n");fflush(stdout);
+#endif
       if(comp->comp.type == CODA_TRIG)
       {
         res = getDefaultCodeFromDbase ("TS", rols);
@@ -1367,13 +1416,18 @@ printf("comp->comp.type = %d\n",comp->comp.type);
           int len;
           char tmp[128];
 
+#ifdef _CODA_DEBUG
           printf("ROC name 1 >%s<\n",comp->comp.node_name);
-
+#endif
           /* get last 3 characters */
           len = strlen(comp->comp.node_name);
+#ifdef _CODA_DEBUG
           printf("len=%d\n",len);
+#endif
           sprintf(tmp,"%s",comp->comp.node_name+(len-3));
+#ifdef _CODA_DEBUG
           printf("tmp=>%s<\n",tmp);
+#endif
 
           if(!strncmp(tmp,"vtp",3)) res = getDefaultCodeFromDbase ("VTP", rols);
           else                      res = getDefaultCodeFromDbase ("ROC", rols);
@@ -1383,12 +1437,16 @@ printf("comp->comp.type = %d\n",comp->comp.type);
           res = getDefaultCodeFromDbase ("ROC", rols);
 	}
       }
+#ifdef _CODA_DEBUG
       printf("7\n");fflush(stdout);
+#endif
+
 #if 1
       if(res==0)
       {
+#ifdef _CODA_DEBUG
 	printf("--> rols[0] >%s< rols[1] >%s<\n",rols[0],rols[1]);
-
+#endif
         XmTextFieldSetString(atw.code_widget[0], rols[0]);
         XmTextFieldSetString(atw.code_widget[1], rols[1]);
         XmTextFieldSetString(atw.code_widget[2], rols[2]);
@@ -1414,7 +1472,9 @@ printf("comp->comp.type = %d\n",comp->comp.type);
     XtSetArg(args[ac], XmNlabelString, t); ac++;
     XtSetValues (label_w6, args, ac);
     XmStringFree(t);
+#ifdef _CODA_DEBUG
     if(comp->comp.code[2] != NULL) printf("TS/ROC/etc: comp->comp.code[2] = >%s<\n",comp->comp.code[2]);fflush(stdout);
+#endif
     if(comp->comp.code[2] != NULL)
     {
       if( (!strncmp(comp->comp.code[2],"TSROC",5)) || (!strncmp(comp->comp.code[2],"TS",2)) || (!strncmp(comp->comp.code[2],"ROC",3)) )
@@ -1448,7 +1508,7 @@ printf("comp->comp.type = %d\n",comp->comp.type);
     if(comp->comp.boot_string != NULL)
       XmTextFieldSetString(text_w3, comp->comp.boot_string);
     else
-      XmTextFieldSetString(text_w3, "coda_ebc");
+      XmTextFieldSetString(text_w3, CMD_EB);
 
     t = XmStringCreateSimple("Incoming Format");
     ac = 0;
@@ -1480,7 +1540,7 @@ printf("comp->comp.type = %d\n",comp->comp.type);
     if(comp->comp.boot_string != NULL)
       XmTextFieldSetString(text_w3, comp->comp.boot_string);
     else
-      XmTextFieldSetString(text_w3, "coda_et");
+      XmTextFieldSetString(text_w3, CMD_ET);
 
     /* replace label 'Readout List 1' by 'Event Number' */
     t = XmStringCreateSimple("Number Of Events:");
@@ -1516,7 +1576,7 @@ printf("comp->comp.type = %d\n",comp->comp.type);
     if(comp->comp.boot_string != NULL)
       XmTextFieldSetString(text_w3, comp->comp.boot_string);
     else
-      XmTextFieldSetString(text_w3, "coda_ett");
+      XmTextFieldSetString(text_w3, CMD_ETT);
   }
 
   else if (comp->comp.type == CODA_SRO)
@@ -1524,7 +1584,7 @@ printf("comp->comp.type = %d\n",comp->comp.type);
     if(comp->comp.boot_string != NULL)
       XmTextFieldSetString(text_w3, comp->comp.boot_string);
     else
-      XmTextFieldSetString(text_w3, "coda_sro");
+      XmTextFieldSetString(text_w3, CMD_SRO);
 
     /* replace label 'Readout List 1' by desired one */
     t = XmStringCreateSimple("Input hosts:");
@@ -1574,7 +1634,7 @@ printf("comp->comp.type = %d\n",comp->comp.type);
     if(comp->comp.boot_string != NULL)
       XmTextFieldSetString(text_w3, comp->comp.boot_string);
     else
-      XmTextFieldSetString(text_w3, "coda_spr");
+      XmTextFieldSetString(text_w3, CMD_SPR);
 
     /* replace label 'Readout List 1' by desired one */
     t = XmStringCreateSimple("Input hosts:");
@@ -1624,7 +1684,7 @@ printf("comp->comp.type = %d\n",comp->comp.type);
     if(comp->comp.boot_string != NULL)
       XmTextFieldSetString(text_w3, comp->comp.boot_string);
     else
-      XmTextFieldSetString(text_w3, "coda_l3");
+      XmTextFieldSetString(text_w3, CMD_L3);
 
     /* replace label 'Readout List 1' by 'Chunk size' */
     t = XmStringCreateSimple("Chunk size:");
@@ -1655,7 +1715,7 @@ printf("comp->comp.type = %d\n",comp->comp.type);
     if(comp->comp.boot_string != NULL)
       XmTextFieldSetString(text_w3, comp->comp.boot_string);
     else
-      XmTextFieldSetString(text_w3, "coda_erc");
+      XmTextFieldSetString(text_w3, CMD_ER);
 
     /* disable 'Readut List' labels */
     XtUnmanageChild(label_w4);
@@ -1810,7 +1870,7 @@ printf("comp->comp.type = %d\n",comp->comp.type);
       XmTextFieldSetString(text_w2, temp);
 	}
 
-    XmTextFieldSetString(text_w3, "coda_mon");
+    XmTextFieldSetString(text_w3, CMD_MON);
     
   }
   else if (comp->comp.type == CODA_NONE)

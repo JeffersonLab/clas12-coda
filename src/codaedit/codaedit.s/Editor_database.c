@@ -216,15 +216,15 @@ databaseIsOpen (void)
     printf("databaseIsOpen: WARN: dbCheckConnection() returned NULL, trying to reconnect\n");fflush(stdout);
     mysql = dbConnect(dbaseServerHost, getenv("EXPID"));
     if(mysql==NULL)
-	{
+    {
       printf("databaseIsOpen: ERROR: dbConnect() returned NULL, cannot reconnect\n");fflush(stdout);
       return(0);
-	}
+    }
     else
-	{
+    {
       printf("databaseIsOpen: INFO: successfully reconnected\n");fflush(stdout);
       return(1);
-	}
+    }
   }
   else
   {
@@ -372,7 +372,7 @@ removeDatabase (char *name)
   if (mysql_query(mysql, queryString) != 0)
   {
 #ifdef _CODA_DEBUG
-	  printf ("Drop database error: %s\n", mysql_error(mysql));
+    printf ("Drop database error: %s\n", mysql_error(mysql));
 #endif
     return(-1);
   }
@@ -424,12 +424,12 @@ createConfigTable (char* config)
     printf ("ERROR: queryString >%s<\n",queryString);
     return(-1);
   }
+#ifdef _CODA_DEBUG
   else
   {
-    //#ifdef _CODA_DEBUG
     printf ("Create %s config table\n",config);
-    //#endif
   }
+#endif
 
   /* insert configuration name into the runtype table */
   num = numberConfigs();
@@ -459,8 +459,10 @@ createPositionTable (char* config)
 {
   char queryString[QUERY_LEN];
 
+#ifdef _CODA_DEBUG
   printf("createPositionTable for config >%s<\n",config);
-
+#endif
+  
   if (!databaseIsOpen()) return(-1);
 
   if (!databaseSelected()) return(-1);
@@ -524,17 +526,17 @@ createProcessTable (void)
   if (!databaseSelected ()) return -1;
 
   sprintf (queryString, "create table %s(\n", PROCESS_TABLE_NAME);
-  strcat  (queryString, "`name` varchar(32) COLLATE latin1_bin not null primary key,\n");
-  strcat  (queryString, "`id` int not null,\n");
-  strcat  (queryString, "`cmd` char(128) not null,\n");
-  strcat  (queryString, "`type` char(32) not null,\n");
-  strcat  (queryString, "`host` char(32) not null,\n");
-  strcat  (queryString, "`port` int not null,\n");
+  strcat  (queryString, "`name`  varchar(32) COLLATE latin1_bin not null primary key,\n");
+  strcat  (queryString, "`id`    int not null,\n");
+  strcat  (queryString, "`cmd`   char(128) not null,\n");
+  strcat  (queryString, "`type`  char(32) not null,\n");
+  strcat  (queryString, "`host`  char(32) not null,\n");
+  strcat  (queryString, "`port`  int not null,\n");
   strcat  (queryString, "`state` char(32) not null,\n");
-  strcat  (queryString, "`pid` int not null,\n");
+  strcat  (queryString, "`pid`   int not null,\n");
   strcat  (queryString, "`inuse` char(32) not null,\n");
-  strcat  (queryString, "`clone` char(32) not null,\n");
-  strcat  (queryString, "`code` text not null\n");
+  strcat  (queryString, "`cmd0`  char(128) not null,\n");
+  strcat  (queryString, "`type0` char(32) not null\n");
   strcat  (queryString,")");
 
   if(mysql_query (mysql, queryString) != 0)
@@ -558,7 +560,10 @@ createOptionTable (char* config)
   if (!databaseSelected ()) return -1;
 
   sprintf (queryString, "select * from %s_option", config);
+#ifdef _CODA_DEBUG
   printf ("Editor_database::createOptionTable: executing query >%s<\n",queryString);
+#endif
+  
   /*Editor_database::createOptionTable: query >select * from PROD66_option<*/
   if (mysql_query (mysql, queryString) != 0)
   {
@@ -569,7 +574,9 @@ createOptionTable (char* config)
     strcat  (queryString, "`name` char(32) not null,\n");
     strcat  (queryString, "`value` text not null\n");
     strcat  (queryString, ")");
+#ifdef _CODA_DEBUG
     printf ("Editor_database::createOptionTable: executing query >%s<\n",queryString);
+#endif
     if (mysql_query (mysql, queryString) != 0)
     {
 #ifdef _CODA_DEBUG
@@ -581,7 +588,9 @@ createOptionTable (char* config)
 
 
     /* insert default data limit */
+#ifdef _CODA_DEBUG
     printf("Editor_database::createOptionTable: insert defaults\n");
+#endif
     sprintf (queryString, "insert into %s_option\n",config);
     sprintf (valString, "values ('dataLimit', '0')");
     strcat  (queryString, valString);
@@ -1206,18 +1215,18 @@ insertValToPosTable (char* config, char* name, int row, int col)
     strcat  (queryString, valString);
     if (mysql_query (mysql, queryString) != 0)
     {
-      //#ifdef _CODA_DEBUG
+#ifdef _CODA_DEBUG
       printf("insert %s to position table failed: %s\n", config, mysql_error(mysql));
       printf("queryString >%s<\n",queryString);
-      //#endif
+#endif
       return(-1);
     }
     else
     {
-      //#ifdef _CODA_DEBUG
+#ifdef _CODA_DEBUG
       printf ("inserted %s to position table\n", config);
       printf("queryString >%s<\n",queryString);
-      //#endif
+#endif
     }
     return(0);
   }
@@ -1297,8 +1306,9 @@ insertValToScriptTable (char* config, char* name, codaScript* list)
 	       name, p->state, p->script, p->script);
       strcat  (queryString, valString);
 
+#ifdef _CODA_DEBUG
       printf("\n\ninsertValToScriptTable: queryString >%s<\n\n\n",queryString);
-
+#endif
       if (mysql_query (mysql, queryString) != 0)
       {
 #ifdef _CODA_DEBUG
@@ -1321,8 +1331,10 @@ insertValToConfigTable (char* config, char* name, char* code,
   char queryString[QUERY_LEN];
   char valString[VAL_LEN];  
   
+#ifdef _CODA_DEBUG
   printf("Editor_database: insertValToConfigTable(%s,%s, >%s<, %s,%s,%s,%d,%d,%s,%s)\n",config,name,code,inputs,outputs,next,first,order_num,cmd,compTypeString[type]);
-
+#endif
+  
   if (!databaseIsOpen ()) return(-1);
 
   if (databaseSelected ())
@@ -1424,18 +1436,30 @@ insertDaqCompToProcTable (daqComp* comp)
   if (databaseSelected ()) {
     sprintf (queryString, "insert into %s\n", PROCESS_TABLE_NAME);
     if (comp->boot_string != 0)
-    { 
-      sprintf (valString, "values ('%s',%d,'%s','%s','%s',0,'dormant',0,'no','no')",
+    {
+#ifdef _CODA_DEBUG
+      printf("1: TYPE=%d\n",comp->type);fflush(stdout);
+      printf("1: TYPE0=%d\n",comp->type0);fflush(stdout);  //crash
+#endif
+      sprintf (valString, "values ('%s',%d,'%s','%s','%s',0,'dormant',0,'no','%s','%s')",
 	       comp->comp_name, comp->id_num, comp->boot_string, 
-	       compTypeString [comp->type], comp->node_name);
+	       compTypeString [comp->type], comp->node_name,
+	       comp->cmd0,compTypeString [comp->type0]);
     }
     else
     {
-      sprintf (valString, "values ('%s',%d,'','%s','%s',0,'dormant',0,'no','no')",
+#ifdef _CODA_DEBUG
+      printf("2: TYPE=%d, TYPE0=%d\n",comp->type,comp->type0);fflush(stdout);
+#endif
+      sprintf (valString, "values ('%s',%d,'','%s','%s',0,'dormant',0,'no','no'.'','%s')",
 	       comp->comp_name, comp->id_num, 
-	       compTypeString [comp->type], comp->node_name);
+	       compTypeString [comp->type], comp->node_name,
+	       compTypeString [comp->type0]);
     }
     strcat (queryString, valString);
+#ifdef _CODA_DEBUG
+    printf("insertDaqCompToProcTable queryString: %s\n",queryString);
+#endif
     if (mysql_query (mysql, queryString) != 0)
     {
       printf("ERROR in queryString >%s<\n",queryString);
@@ -1469,9 +1493,9 @@ updateDaqCompToProcTable (daqComp* comp)
 	       compTypeString [comp->type], comp->node_name,
 	       comp->comp_name);
     }
-    
-    //printf("\nAAAAAAAAAAAAAAAAAAAAA: queryString >%s<\n\n",queryString);
-    
+#ifdef _CODA_DEBUG
+    printf("updateDaqCompToProcTable queryString: %s\n",queryString);
+#endif
     if (mysql_query (mysql, queryString) != 0)
     {
 #ifdef _CODA_DEBUG
@@ -1488,6 +1512,73 @@ updateDaqCompToProcTable (daqComp* comp)
 
 
 
+/*sergey*/
+int
+retrieveDaqCompFromProcTable (daqComp* daq)
+{
+  char queryString [QUERY_LEN];
+  MYSQL_RES *res = 0;
+  MYSQL_ROW row;
+  char      errmsg[256];
+  char *name = daq->comp_name;
+
+#ifdef _CODA_DEBUG
+  printf("Editor_database::retrieveDaqCompFromProcTable: will get some info from 'process' table for component '%s'\n",name);
+#endif
+  if (!databaseIsOpen ())
+  {
+    printf("Editor_database::retrieveDaqCompFromProcTable: ERROR: database is not opened\n");
+    return(-1);
+  }
+
+  if (!databaseSelected ())
+  {
+    printf("Editor_database::retrieveDaqCompFromProcTable: ERROR: database is not selected\n");
+    return(-1);
+  }
+
+  sprintf (queryString, "SELECT id,cmd,type,host,cmd0,type0 from %s WHERE name = '%s'", PROCESS_TABLE_NAME, name);
+  if (mysql_query (mysql, queryString) != 0)
+  {
+#ifdef _CODA_DEBUG
+    printf ("Get name %s from process table error: %s\n", name, mysql_error(mysql));
+#endif
+    sprintf (errmsg, "Get name %s  from process table failed: %s", name, mysql_error(mysql));
+    pop_error_message (errmsg, sw_geometry.draw_area);
+    return -1;
+  }
+  res = mysql_store_result (mysql);
+  if (!res)
+  {
+#ifdef _CODA_DEBUG
+    printf ("Query get name %s from process table error: %s\n", name, mysql_error(mysql));
+#endif
+    sprintf (errmsg, "Query get name %s from process table failed: %s", name, mysql_error(mysql));
+    pop_error_message (errmsg, sw_geometry.draw_area);
+    return -1;
+  }
+
+
+
+  while ((row = mysql_fetch_row (res)))
+  {
+#ifdef _CODA_DEBUG
+    printf ("Got following: id=%s, cmd=%s, type=%s, host=%s, cmd0=%s, type=%s\n",row[0], row[1], row[2], row[3], row[4], row[5]);
+#endif
+
+    daq->cmd0 = strsave(row[4]);
+    daq->type0 = compTypeInt(row[5]);
+
+    //daq->type0 = 1; /*???was test???*/
+
+#ifdef _CODA_DEBUG
+    printf("Editor_database::retrieveDaqCompFromProcTable: daq->cmd0 = %s, daq->type0 = %d\n",daq->cmd0,daq->type0);
+#endif
+  }
+  mysql_free_result (res);
+  
+}
+/*sergey*/
 
 
 
@@ -1507,18 +1598,22 @@ setCompInuseField(char *compname, int portnum)
   if (databaseSelected ())
   {
     sprintf (queryString, "UPDATE %s set `inuse` = '%d' where `name` = '%s'", PROCESS_TABLE_NAME, portnum, compname);
+#ifdef _CODA_DEBUG
     printf ("setCompInuseField: query >%s<\n",queryString);
-
+#endif
     if (mysql_query (mysql, queryString) != 0)
     {
       printf ("setCompInuseField: setting %s component as inused in process table error: %s\n", compname, mysql_error(mysql));
       printf("queryString >%s<\n",queryString);
       return(-1);
     }
+#ifdef _CODA_DEBUG
     else
     {
       printf ("setCompInuseField: setting %s component as inused in process table\n", compname);
     }
+#endif
+
     return(0);
   }
 
@@ -1571,7 +1666,7 @@ removeMiscConfigInfo (void)
 
 
 
-/* select all components from 'process' table */
+/* get information for all components from 'process' table */
 
 int
 createRcNetCompsFromDbase (rcNetComp** comp, int *num)
@@ -1596,7 +1691,8 @@ createRcNetCompsFromDbase (rcNetComp** comp, int *num)
     return(-1);
   }
 
-  sprintf (queryString, "SELECT * from %s ORDER BY `name`", PROCESS_TABLE_NAME);
+  //sprintf (queryString, "SELECT * from %s ORDER BY `name`", PROCESS_TABLE_NAME);
+  sprintf (queryString, "SELECT name,id,cmd,type,host,cmd0,type0 from %s ORDER BY `name`", PROCESS_TABLE_NAME);
   if (mysql_query (mysql, queryString) != 0)
   {
 #ifdef _CODA_DEBUG
@@ -1620,12 +1716,12 @@ createRcNetCompsFromDbase (rcNetComp** comp, int *num)
   while ((row = mysql_fetch_row (res)))
   {
 #ifdef _CODA_DEBUG
-    printf ("Construct comp %s %s %s %s %s\n",row[0], row[1], row[2], row[3], row[4]);
+    //printf ("Construct comp %s %s %s %s %s %s %s\n",row[0], row[1], row[2], row[3], row[4], row[5], row[6]);
 #endif
     if (strcasecmp (row[3], "RCS") != 0 && strcasecmp (row[3], "USER") != 0)
     {
       comp[i] = newRcNetComp ();
-      setRcNetComp (comp[i], row[0], atoi(row[1]), row[2], row[3], row[4]);
+      setRcNetComp (comp[i], row[0], atoi(row[1]), row[2], row[3], row[4], row[5], row[6]);
       i++;
     }
   }
@@ -1651,6 +1747,8 @@ updateProcessTableFromConfigTable(char* config)
   int  i = 0, j = 0;
   int ncol, ncol1, nrow1;
   
+  printf("\n>>> updateProcessTableFromConfigTable(%s)\n\n",config);fflush(stdout);
+
   if (!databaseIsOpen ()) return(-1);
 
   if (databaseSelected ())
@@ -1671,17 +1769,19 @@ updateProcessTableFromConfigTable(char* config)
       return(-1);
     }
     ncol = mysql_num_fields(res);
+#ifdef _CODA_DEBUG
     printf("updateProcessTableFromConfigTable: ncol=%d\n",ncol);
-
+#endif
     i = 0;
     while ((row = mysql_fetch_row (res)))
     {
       daqComp daq;
 	
+#ifdef _CODA_DEBUG
       printf ("updateProcessTableFromConfigTable:   [%d] config info:\n",i++);
       for(j=0; j<ncol; j++) printf(" [%d]='%s'",j,row[j]);
       printf("\n");
-
+#endif
       daq.comp_name = strsave(row[0]);     /*component unique name*/
       
       /*for current component, get info from 'process' table*/
@@ -1699,18 +1799,22 @@ updateProcessTableFromConfigTable(char* config)
       }
       nrow1 = mysql_num_rows(res1);
       ncol1 = mysql_num_fields(res1);
+#ifdef _CODA_DEBUG
       printf("updateProcessTableFromConfigTable: ncol1=%d, nrow1=%d\n",ncol1,nrow1);
-
+#endif
       if(nrow1==1)
       {
+#ifdef _CODA_DEBUG
 	printf("updateProcessTableFromConfigTable: found name '%s' in process table\n",daq.comp_name);
+#endif
 	if(row1 = mysql_fetch_row (res1))
 	{
+#ifdef _CODA_DEBUG
 	  printf("   updateProcessTableFromConfigTable: proocess info (name,id,cmd,type,host,port,state,pid,inuse,clone):\n");
           printf("     ");
           for(j=0; j<ncol1; j++) printf(" [%d]='%s'",j,row1[j]);
           printf("\n");
-
+#endif
 	  
           /*********************************************************/
 	  /*update whatever needed by information from config table*/
@@ -1718,7 +1822,9 @@ updateProcessTableFromConfigTable(char* config)
           if(ncol>8 && row[8]!=NULL) //boot_script
 	  {
 	    sprintf (queryString, "UPDATE %s SET `cmd` = '%s' where `name` = '%s'", PROCESS_TABLE_NAME, row[8], daq.comp_name);
+#ifdef _CODA_DEBUG
  	    printf("QUERY >%s<\n",queryString);
+#endif
             if (mysql_query (mysql, queryString) != 0)
             {
               printf("updateProcessTableFromConfigTable: ERROR updating 'boot_script' in 'process': %s\n", mysql_error(mysql));
@@ -1730,7 +1836,9 @@ updateProcessTableFromConfigTable(char* config)
           if(ncol>9 && row[9]!=NULL) //type
 	  {
 	    sprintf (queryString, "UPDATE %s SET `type` = '%s' where `name` = '%s'", PROCESS_TABLE_NAME, row[9], daq.comp_name);
+#ifdef _CODA_DEBUG
   	    printf("QUERY >%s<\n",queryString);
+#endif
             if (mysql_query (mysql, queryString) != 0)
             {
               printf("updateProcessTableFromConfigTable: ERROR updating 'type' in 'process': %s\n", mysql_error(mysql));
@@ -1753,6 +1861,8 @@ updateProcessTableFromConfigTable(char* config)
 }
 
 
+
+/* get information from config table for specified 'config' */
 
 /* sergey: sort components by place in 'position' table ??? */
 
@@ -1792,8 +1902,10 @@ retrieveConfigInfoFromDbase (char* config, ConfigInfo** cinfo, int* num)
     return(-1);
   }
   ncol = mysql_num_fields(res);
-  printf("retrieveConfigInfoFromDbase: ncol=%d\n",ncol);
 
+#ifdef _CODA_DEBUG
+  printf("retrieveConfigInfoFromDbase: ncol=%d\n",ncol);
+#endif
 
 
   if(ncol>7) /* select again sorting by 'order_num'; IT WILL BE BETTER CHECK IF 'order_num' COLUMN EXISTS !!! */
@@ -1818,10 +1930,12 @@ retrieveConfigInfoFromDbase (char* config, ConfigInfo** cinfo, int* num)
         pop_error_message (errmsg, sw_geometry.draw_area);
         return(-1);
       }
+#ifdef _CODA_DEBUG
       else
       {
         printf ("Query get all from '%s' config table was successful\n", config);
       }
+#endif
     }
   }
 
@@ -1830,11 +1944,11 @@ retrieveConfigInfoFromDbase (char* config, ConfigInfo** cinfo, int* num)
   while ((row = mysql_fetch_row (res)))
   {
     cinfo[i] = newConfigInfo();
-    //#ifdef _CODA_DEBUG
+#ifdef _CODA_DEBUG
     printf ("   [%d] config info:\n",i);
     for(j=0; j<ncol; j++) printf(" %s",row[j]);
     printf("\n");
-    //#endif
+#endif
     setConfigInfoName     (cinfo[i], row[0]);
     setConfigInfoCode     (cinfo[i], row[1]);
     setConfigInfoInputs   (cinfo[i], row[2]);
@@ -2015,14 +2129,16 @@ getDefaultCodeFromDbase (char* class, char *rols[3])
 
   for(i=0; i<3; i++) rols[i] = strsave(r[i]);
 
-/*#ifdef _CODA_DEBUG*/
+#ifdef _CODA_DEBUG
   printf ("getDefaultCodeFromDbase: rols >%s< >%s< >%s<\n",rols[0], rols[1], rols[2]);
-/*#endif*/
+#endif
 
   mysql_free_result (res);
 
+#ifdef _CODA_DEBUG
   printf("111\n");fflush(stdout);
-
+#endif
+  
   return(0);
 }
 
@@ -2043,8 +2159,9 @@ getAllOptionInfos (char* config, char*** names, char*** values)
   if (!databaseSelected ()) return -1;
 
   /* get position information */
+#ifdef _CODA_DEBUG
   printf("Editor_database::getAllOptionInfos query\n");
-
+#endif
   sprintf (queryString, "SELECT * from %s_option", config);
   if (mysql_query (mysql, queryString) != 0) {
 #ifdef _CODA_DEBUG
@@ -2079,7 +2196,9 @@ getAllOptionInfos (char* config, char*** names, char*** values)
       tvalues[j] = (char *)malloc((strlen(row[1]) + 1)*sizeof (char));
       strcpy (tvalues[j], row[1]);
       j++;
+#ifdef _CODA_DEBUG
       printf("read %s %s\n",row[0],row[1]);
+#endif
     }
     assert (j == i);
     *names = tnames;

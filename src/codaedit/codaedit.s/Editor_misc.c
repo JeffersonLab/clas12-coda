@@ -56,6 +56,26 @@ strsave(char* s)
 
   return p;
 }
+/* sergey: use this instead of above ???
+char *strsave(const char *s)
+{
+    char *p;
+
+    if (s == NULL) {
+        s = "";
+        fprintf(stderr, "NULL string passed to strsave\n");
+    }
+
+    p = strdup(s);
+    if (p == NULL) {
+        fprintf(stderr, "Cannot allocate memory in strsave.\n");
+        exit(1);
+    }
+
+    return p;
+}
+*/
+
 
 /******************************************************************
  *        int isEmptyLine(s)                                      *

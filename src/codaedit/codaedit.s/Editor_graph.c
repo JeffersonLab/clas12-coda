@@ -293,6 +293,10 @@ XcodaEditorDrawingArea (Widget parent)
   Arg    args[20];
   int    ac = 0;
 
+#ifdef _CODA_DEBUG
+  printf("XcodaEditorDrawingArea reached\n");
+#endif
+  
   /* initialize all graphics stuff here */
 
   sw_geometry.bg_pixmap =  XcodaCreatePixmapFromXpm(parent,stone_xpm, 1);
@@ -800,13 +804,11 @@ void XcodaEditorInitXgc(w)
  * Description:                                                        *
  *    Initialize codaGraph Object                                      *
  **********************************************************************/
-#if defined (__STDC__)
 static void XcodaEditorInitGraph(Widget w)
-#else
-static void XcodaEditorInitGraph(w)
-     Widget w;
-#endif
 {
+#ifdef _CODA_DEBUG
+  printf("XcodaEditorInitGraph reached\n");
+#endif  
   coda_graph.delete_cursor = XCreateFontCursor(xgc.dpy, XC_pirate);
   coda_graph.working_cursor = XCreateFontCursor(xgc.dpy, XC_watch);
   coda_graph.delete_arc_cursor = XCreateFontCursor(xgc.dpy, XC_crosshair);
@@ -959,14 +961,19 @@ void XcodaEditorBgPixmap(w)
  ************************************************************************/
 static void
 XcodaEditorBtndownAction(Widget w,
-				     XtPointer client_data, 
-				     XEvent* event,
-                     Boolean* opt)
+			 XtPointer client_data, 
+		         XEvent* event,
+                         Boolean* opt)
 {
   drawComp *p;
   Arc      *arc;
   ipPort   *port;
 
+#ifdef _CODA_DEBUG
+  printf("XcodaEditorBtndownAction reached\n");
+  //printf("XcodaEditorBtndownAction: coda_graph.current_comp->comp.type=%d\n",coda_graph.current_comp->comp.type);
+#endif
+  
   if(event->xbutton.button == Button1){
     switch(coda_graph.current_action){
     case ADD_TRANSACTION_ACTION:
@@ -1189,7 +1196,7 @@ XcodaEditorAddCompNodeMode(Widget w,
   if (databaseSelected ()) {  
     /* reset toggle button part of graph commands */
     XcodaEditorResetGraphCmd();
-    coda_graph.current_action = (int)client_data;
+    coda_graph.current_action = (int)(long)client_data;
   }
 }
 
@@ -1205,7 +1212,7 @@ XcodaEditorSetAddNodeMode(Widget w,
 {
   /* reset toggle button part of graph commands */
   XcodaEditorResetGraphCmd();
-  coda_graph.current_action = (int)client_data;
+  coda_graph.current_action = (int)(long)client_data;
 }
 
 /*******************************************************************
@@ -1237,7 +1244,7 @@ XcodaEditorSetDeleteArcMode(Widget w,
 {
   /* reset toggle button part of graph commands */
   XcodaEditorResetGraphCmd();
-  coda_graph.current_action = (int)client_data;
+  coda_graph.current_action = (int)(long)client_data;
   XDefineCursor(xgc.dpy, XtWindow(sw_geometry.draw_area),coda_graph.delete_arc_cursor);
 }
 
@@ -1251,7 +1258,7 @@ XcodaEditorUndoAction(Widget w,
 			   XtPointer client_data, 
 			   XtPointer callback_data)
 {
-  coda_graph.current_action = (int)client_data;
+  coda_graph.current_action = (int)(long)client_data;
   XmAnyCallbackStruct* cbs = (XmAnyCallbackStruct *)callback_data;
 
   switch(coda_graph.previous_action){
@@ -1297,7 +1304,7 @@ XcodaEditorResizeComp(Widget w,
 {
   /* reset toggle button part of graph commands */
   XcodaEditorResetGraphCmd();
-  coda_graph.current_action = (int)client_data;
+  coda_graph.current_action = (int)(long)client_data;
   XDefineCursor(xgc.dpy, XtWindow(sw_geometry.draw_area), coda_graph.finger_cursor);
 }
 
@@ -1314,7 +1321,7 @@ XcodaEditorConn2Cols (Widget w,
   /* reset toggle button part of graph commands */
   XcodaEditorResetGraphCmd();
 
-  coda_graph.current_action = (int)client_data;
+  coda_graph.current_action = (int)(long)client_data;
   XDefineCursor(xgc.dpy, XtWindow(sw_geometry.draw_area), 
 		coda_graph.finger_cursor);
 
@@ -1328,7 +1335,7 @@ XcodaEditorConn2Cols (Widget w,
 static void
 scrolled(Widget w, XtPointer client_data, XtPointer callback_data)
 {
-  int or = (int)client_data;
+  int or = (int)(long)client_data;
   XmScrollBarCallbackStruct* cbs = (XmScrollBarCallbackStruct *)callback_data;
 
   if(or == XmVERTICAL){ /* vertical scroll bar */
@@ -1505,19 +1512,15 @@ void reset_scrollbar_res()
  * Description:                                                          *
  *      start add new component to graph drawing area                    *
  *************************************************************************/
-#if defined (__STDC__)
 static void StartAddNode(XcodaEditorGraph* graph,
 			 Widget w,
 			 XEvent* event)
-#else
-static void StartAddNode(graph,w,event)
-     Widget           w;
-     XcodaEditorGraph *graph;
-     XEvent           *event;
-#endif
 {
   drawComp *q;
 
+#ifdef _CODA_DEBUG
+  printf("StartAddNode reached\n");
+#endif
   q = createDrawComp (graph, graph->current_action);
   setGraphStartingPosition (graph, event->xbutton.x, event->xbutton.y);
   (*q->draw_rubber_comp)(q, xgc.dpy, XtWindow(sw_geometry.draw_area),
@@ -1879,16 +1882,9 @@ static void PositionNewArc(graph, w, event)
  * Description:                                                                  *
  *     Finish porcess of adding new component                                    *
  ********************************************************************************/
-#if defined (__STDC__)
 static void EndAddNode(XcodaEditorGraph* graph, 
 		       Widget w, 
 		       XEvent* event)
-#else
-static void EndAddNode(graph, w, event)
-     Widget w;
-     XcodaEditorGraph *graph;
-     XEvent *event;
-#endif
 {
   drawComp *q, *qq;
   int  xx, yy;
@@ -1898,11 +1894,18 @@ static void EndAddNode(graph, w, event)
   int  i;
   ipPort *port;
 
-/* ungrab pointer */
+#ifdef _CODA_DEBUG
+  printf("EndAddNode reached\n");
+#endif
+  
+  /* ungrab pointer */
   XUngrabPointer (xgc.dpy, CurrentTime); 
 
   q = graph->current_comp;
-
+#ifdef _CODA_DEBUG
+  printf("EndAddNode: q->comp.type=%d\n",q->comp.type);
+#endif
+  
   /*erase last rubber drawing */
 
   XSetForeground(xgc.dpy, xgc.r_gc, xgc.bg);
@@ -1913,10 +1916,13 @@ static void EndAddNode(graph, w, event)
     drawComp *comp;
     compList *p2;
     
-    for(p2 = coda_graph.comp_list_head->next; p2 != coda_graph.comp_list_tail;p2=p2->next){
+    for(p2 = coda_graph.comp_list_head->next; p2 != coda_graph.comp_list_tail;p2=p2->next)
+    {
       comp = p2->draw_comp;
-      if (q != comp) {
-	if ((graph->start_x == comp->x) && (graph->start_y == comp->y)) {
+      if (q != comp)
+      {
+	if ((graph->start_x == comp->x) && (graph->start_y == comp->y))
+	{
 	  draw_original(comp,
 			xgc.dpy,
 			XtWindow(sw_geometry.draw_area),
@@ -1954,17 +1960,19 @@ static void EndAddNode(graph, w, event)
     return;
   }
 
-/* create new node and add to comp_list */
+  /* create new node and add to comp_list */
   qq = newDrawComp (q, xx, yy, col, row, wd, ht);
   insertNodeToCompList(graph, qq);
   /* daq resources are empty */
   free(q);
 
-/*init ip_port lists*/
-  for(i=0;i<MAX_NUM_PORTS; i++){
+  /*init ip_port lists*/
+  for(i=0;i<MAX_NUM_PORTS; i++)
+  {
     port = &(qq->ip_port[i]);
     port->index = i;
-    if(i == 0){
+    if(i == 0)
+    {
       port->left_x = xx;
       port->left_y = yy + 3*ht/8.0;
       port->right_x = xx + wd - wd/8.0;
@@ -1988,7 +1996,7 @@ static void EndAddNode(graph, w, event)
     port->move_name = draw_rubber_name;
   }
 
-/* draw draw_component */
+  /* draw draw_component */
   XClearWindow(xgc.dpy, XtWindow(sw_geometry.draw_area));
   (*graph->redisplay)(graph, w, event);
 
@@ -3233,22 +3241,23 @@ static ipPort *XcodaEditorClickedPort(graph, event)
  * Description:                                                         *
  *      Create a new drawComp with all initial value set                *
  ***********************************************************************/
-#if defined (__STDC__)
 static drawComp* newDrawComp (drawComp* q, 
 			      int x, int y, 
 			      int col, int row, 
 			      int wd, int ht)
-#else
-static drawComp* newDrawComp (q, x, y, col, row, wd, ht)
-     drawComp* q;
-     int x, y;
-     int col, row;
-     int wd, ht;
-#endif
 {
+  int i;
   drawComp *qq;
-
-  qq = (drawComp *)malloc(1*sizeof(drawComp));
+  
+#ifdef _CODA_DEBUG
+  printf("newDrawComp reached\n");
+  printf("newDrawComp: q->comp.type0 = %d, q->comp.cmd0 = %s\n",q->comp.type0,q->comp.cmd0);
+#endif
+  
+  //sergey qq = (drawComp *)malloc(1*sizeof(drawComp));
+  qq = (drawComp *)calloc(1, sizeof(drawComp)); // to make sure all elements are defined
+  if (!qq) return NULL;
+  
   qq->draw_original = q->draw_original;
   qq->draw_rubber_comp = q->draw_rubber_comp;
   qq->high_light = draw_high_light;
@@ -3261,6 +3270,10 @@ static drawComp* newDrawComp (q, x, y, col, row, wd, ht)
   qq->erase_hostname = erase_host_name;
   qq->move_hostname = move_host_name;
   qq->set_attributes = popup_comp_attributes;
+
+#ifdef _CODA_DEBUG
+  printf("newDrawComp: q->comp.type=%d\n",q->comp.type);
+#endif
   qq->comp.type = q->comp.type;
   qq->comp.comp_name = (char *)NULL;
   qq->comp.node_name = (char *)NULL;
@@ -3270,9 +3283,11 @@ static drawComp* newDrawComp (q, x, y, col, row, wd, ht)
   qq->comp.code[0] = (char *)NULL;
   qq->comp.code[1] = (char *)NULL;
   qq->comp.code[2] = (char *)NULL;
+
   qq->editable = 1;
   qq->selected = 0;
   qq->num_ports = 1;
+  for(i=0; i<MAX_NUM_PORTS; i++) qq->ip_port[i].ip_addr = NULL; //sergey
   qq->num_row = 1;
   qq->num_col = 1;
   qq->x = x;
@@ -3283,6 +3298,12 @@ static drawComp* newDrawComp (q, x, y, col, row, wd, ht)
   qq->height = ht;
   qq->scripts = 0;
 
+  qq->comp.type0 = q->comp.type0;
+  qq->comp.cmd0 = strsave(q->comp.cmd0);
+#ifdef _CODA_DEBUG
+  printf("newDrawComp: qq->comp.type0 = %d, qq->comp.cmd0 = %s\n",qq->comp.type0,qq->comp.cmd0);
+#endif
+  
   return qq;
 }
 
@@ -3291,67 +3312,83 @@ static drawComp* newDrawComp (q, x, y, col, row, wd, ht)
  * Description:                                                *
  *     Create a new drawComp with all default values           *
  **************************************************************/
-#if defined (__STDC__)
 static drawComp* createDrawComp (XcodaEditorGraph* graph, int type)
-#else
-static drawComp* createDrawComp (graph, type)
-     XcodaEditorGraph *graph;
-     int type;
-#endif
 {
   drawComp *q;
 
+#ifdef _CODA_DEBUG
+  printf("createDrawComp reached\n");
+#endif
+
   q = (drawComp *)malloc(1*sizeof(drawComp));
+  
   q->draw_original = draw_original;
   q->draw_rubber_comp = draw_rubber_comp;
+  
   switch(type)
   {
-  case ADD_ROC_ACTION:
-    q->comp.type = CODA_ROC;
-    break;
   case ADD_TRIG_ACTION:
-    q->comp.type = CODA_TRIG;
+    q->comp.type0 = CODA_TRIG;
+    q->comp.cmd0 = strsave(CMD_TRIG);
+    break;
+  case ADD_ROC_ACTION:
+    q->comp.type0 = CODA_ROC;
+    q->comp.cmd0 = strsave(CMD_ROC);
     break;
   case ADD_EB_ACTION:
-    q->comp.type = CODA_EB;
+    q->comp.type0 = CODA_EB;
+    q->comp.cmd0 = strsave(CMD_EB);
     break;
   case ADD_ET_ACTION:
-    q->comp.type = CODA_ET;
+    q->comp.type0 = CODA_ET;
+    q->comp.cmd0 = strsave(CMD_ET);
     break;
   case ADD_ETT_ACTION:
-    q->comp.type = CODA_ETT;
+    q->comp.type0 = CODA_ETT;
+    q->comp.cmd0 = strsave(CMD_ETT);
     break;
   case ADD_SRO_ACTION:
-    q->comp.type = CODA_SRO;
+    q->comp.type0 = CODA_SRO;
+    q->comp.cmd0 = strsave(CMD_SRO);
     break;
   case ADD_SPR_ACTION:
-    q->comp.type = CODA_SPR;
+    q->comp.type0 = CODA_SPR;
+    q->comp.cmd0 = strsave(CMD_SPR);
     break;
   case ADD_L3_ACTION:
-    q->comp.type = CODA_L3;
+    q->comp.type0 = CODA_L3;
+    q->comp.cmd0 = strsave(CMD_L3);
     break;
   case ADD_MON_ACTION:
-    q->comp.type = CODA_MON;
+    q->comp.type0 = CODA_MON;
+    q->comp.cmd0 = strsave(CMD_MON);
     break;
   case ADD_NONE_ACTION:
-    q->comp.type = CODA_NONE;
+    q->comp.type0 = CODA_NONE;
+    q->comp.cmd0 = strsave(CMD_NONE);
     break;
   case ADD_ER_ACTION:
-    q->comp.type = CODA_ER;
+    q->comp.type0 = CODA_ER;
+    q->comp.cmd0 = strsave(CMD_ER);
     break;
   case ADD_FI_ACTION:
-    q->comp.type = CODA_FILE;
+    q->comp.type0 = CODA_FILE;
+    q->comp.cmd0 = strsave(CMD_FILE);
     break;
   case ADD_CFI_ACTION:
-    q->comp.type = CODA_CODAFILE;
+    q->comp.type0 = CODA_CODAFILE;
+    q->comp.cmd0 = strsave(CMD_CODAFILE);
     break;
   case ADD_DBG_ACTION:
-    q->comp.type = CODA_DEBUG;
+    q->comp.type0 = CODA_DEBUG;
+    q->comp.cmd0 = strsave(CMD_DEBUG);
     break;    
   default:
     break;
   }
-
+  q->comp.type =   q->comp.type0; //sergey
+  q->comp.boot_string = strsave(q->comp.cmd0); //sergey
+  
   graph->start_x = 0;
   graph->start_y = 0;
   graph->current_comp = q;
@@ -3373,9 +3410,13 @@ static drawComp* createDrawComp (graph, type)
   q->comp.code[0] = (char *)0;
   q->comp.code[1] = (char *)0;
   q->comp.code[2] = (char *)0;
-  q->comp.boot_string = (char *)0;
+  //q->comp.boot_string = (char *)0; //sergey
   q->comp.id_num = -1;
 
+#ifdef _CODA_DEBUG
+  printf("createDrawComp: q->comp.type0 = %d, q->comp.cmd0 = %s\n",q->comp.type0,q->comp.cmd0);
+#endif
+  
   return(q);
 }
 

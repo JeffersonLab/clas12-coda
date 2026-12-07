@@ -94,7 +94,7 @@ opendbaseDialogPopup (Widget parent, int type)
     XmStringFree (no);
     XmStringFree (label);
 
-    XtAddCallback (dialog, XmNokCallback, openDatabase, (XtPointer)type);
+    XtAddCallback (dialog, XmNokCallback, openDatabase, (XtPointer)(long)type);
     XtAddCallback (dialog, XmNcancelCallback, cancelOpenDatabase, (XtPointer)0);
 
     XtManageChild (dialog);

@@ -842,14 +842,14 @@ static void activate(self,event,params,num_params)Widget self;XEvent*event;Strin
 	for (i = -1; i >= -((XmTabsWidget)self)->xmTabs.lefttabs; i--) {
 	    comp_hor_tab_shape(self, i + ((XmTabsWidget)self)->xmTabs.lefttabs, poly, &x0, &x1, &dummy);
 	    if (x0 <= x && x < x1) {
-		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) i);
+	      XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer)(long) i);
 		return;
 	    }
 	}
 	for (i = 1; i <= ((XmTabsWidget)self)->xmTabs.righttabs; i++) {
 	    comp_hor_tab_shape(self, i + ((XmTabsWidget)self)->xmTabs.lefttabs, poly, &x0, &x1, &dummy);
 	    if (x0 <= x && x < x1) {
-		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) i);
+	      XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer)(long) i);
 		return;
 	    }
 	}
@@ -865,14 +865,14 @@ static void activate(self,event,params,num_params)Widget self;XEvent*event;Strin
 	for (i = -1; i >= -((XmTabsWidget)self)->xmTabs.lefttabs; i--) {
 	    comp_ver_tab_shape(self, i + ((XmTabsWidget)self)->xmTabs.lefttabs, poly, &x0, &x1, &dummy);
 	    if (x0 <= y && y < x1) {
-		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) i);
+	      XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer)(long) i);
 		return;
 	    }
 	}
 	for (i = 1; i <= ((XmTabsWidget)self)->xmTabs.righttabs; i++) {
 	    comp_ver_tab_shape(self, i + ((XmTabsWidget)self)->xmTabs.lefttabs, poly, &x0, &x1, &dummy);
 	    if (x0 <= y && y < x1) {
-		XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer) i);
+	      XtCallCallbackList(self, ((XmTabsWidget)self)->xmTabs.activateCallback, (XtPointer)(long) i);
 		return;
 	    }
 	}

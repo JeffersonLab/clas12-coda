@@ -63,7 +63,10 @@ extern void       setRcNetComp (rcNetComp* comp,
 				int id, 
 				char* cmd, 
 				char* comp_type, 
-				char* host);
+				char* host,
+				char* cmd0, 
+				char* comp_type0
+				);
 extern void       XcodaEditorWriteToConfig(char* config_name, 
 					   XcodaEditorGraph* graph);
 extern void       XcodaEditorInsertAllComps (XcodaEditorGraph* graph);

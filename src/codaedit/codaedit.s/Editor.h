@@ -82,15 +82,40 @@ Editor_syntax_checker.c
 
 #define MAX_NUM_ROLS   3
 
+
+
+/*sergey: add default commands*/
+#define CMD_TRIG      "coda_roc_gef"
+#define CMD_ROC       "coda_roc_gef"
+#define CMD_EB        "coda_ebc"
+#define CMD_ET        "coda_et"
+#define CMD_ETT       "coda_ett"
+#define CMD_L3        "coda_l3"
+#define CMD_ER        "coda_erc"
+#define CMD_LOG       (char *)0
+#define CMD_TSROC     "coda_roc_gef"
+#define CMD_SPR       "coda_spr"
+#define CMD_SRO       "coda_sro"
+#define CMD_FILE      (char *)0
+#define CMD_CODAFILE  (char *)0
+#define CMD_DEBUG     (char *)0
+#define CMD_UNKNOWN   (char *)0
+#define CMD_MON       (char *)0
+#define CMD_NONE      (char *)0
+
+
+
 typedef struct _comp
 {
-  int      type;
+  int      type;                 // component type from config table if specified, otherwise same as 'type0'
   char     *comp_name;           /* component unique name           */
   char     *node_name;           /* default address                 */
   int      id_num;               /* unique id number within a class */
   int      status;               /* component status from RC        */
   char     *boot_string;         /* boot string, how to start       */
   char     *code[MAX_NUM_ROLS];  /* readout lists code              */
+  int      type0;                // default component type from 'process' table 
+  char     *cmd0;                // default cmd0 (boot string) from 'process' table 
 } daqComp;
 
 typedef struct _whole_comp

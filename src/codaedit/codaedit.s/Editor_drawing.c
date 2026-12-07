@@ -800,20 +800,21 @@ setCompState(char *name, int state)
       int y = comp->y;
       int ht = comp->height;
       int wd = comp->width;
- 
+
+      //sergey: ??? id daq->status defined ???
       if ((daq->status <=0) || ( daq->status >=DA_STATES))
-	  {
-	    daq->status = 0;
-	  }
+      {
+	daq->status = 0;
+      }
 
       if ((state <=0) || ( state >=DA_STATES))
-	  {
-	    state = daq->status;
-	  }
+      {
+	state = daq->status;
+      }
       else
-	  {
-	    daq->status = state;
-	  }
+      {
+	daq->status = state;
+      }
 
       y -= 1;
       x += 1;

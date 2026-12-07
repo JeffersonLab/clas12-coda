@@ -408,6 +408,7 @@ extern int compInConfigTables (char* name);
 
 extern int setCompInuseField(char *compname, int portnum);
 
+extern int retrieveDaqCompFromProcTable (daqComp* daq);
 
 #ifdef __cplusplus
 }

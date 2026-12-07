@@ -79,7 +79,8 @@
 #include "Editor_rmdbaseSel.h"
 
 
-#define DEBUG
+//#define DEBUG
+//#define _CODA_DEBUG
 
 /*
 static char *file_menus[]={
@@ -627,7 +628,7 @@ XcodaEditorOpenConfigCbk (Widget w,
 			       XtPointer callback_data)
 {
   XmAnyCallbackStruct* cbs = (XmAnyCallbackStruct *)callback_data;
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
   printf("XcodaEditorOpenConfigCbk reached\n");
 #endif
   XcodaEditorResetGraphCmd();
@@ -676,8 +677,10 @@ confirm_overwrite(Widget w,
   XmAnyCallbackStruct* cbs = (XmAnyCallbackStruct *)callback_data;
   char *config_name;
 
+#ifdef _CODA_DEBUG
   printf("Editor_menu::confirm_overwrite reached\n");
-
+#endif
+  
   if(cbs->reason == XmCR_OK)
   {
     config_name = XmTextFieldGetString(info->input_);
@@ -765,8 +768,10 @@ saveConfig (Widget w,
   char *config;
   ConfigWidgets* obj = (ConfigWidgets *)clientData;
 
+#ifdef _CODA_DEBUG
   printf("Editor_menu::saveConfig\n");
-
+#endif
+  
   config = XmTextFieldGetString (obj->input_);
   if (!config || !*config)
   {
@@ -946,14 +951,18 @@ XcodaEditorSaveDefault(Widget w,
   XmAnyCallbackStruct* cbs = (XmAnyCallbackStruct *)callback_data;
   XcodaEditorResetGraphCmd();
 
+#ifdef _CODA_DEBUG
   printf("Editor_menu::XcodaEditorSaveDefault reached\n");
-
-  if(isEmptyGraph(&coda_graph))
-    return;
+#endif
+  
+  if(isEmptyGraph(&coda_graph))return;
 
   if (currentConfigTable ()) /* already has current configuration */
   {
+
+    /* currentConfigTable() returns runType. 'XcodaEditorGraph coda_graph' is global in codaedit.s/Editor_graph.c */
     XcodaEditorWriteToConfig (currentConfigTable(), &coda_graph);
+    
     XcodaEditorInsertAllComps (&coda_graph);
 
     /* insert components into icons list */
@@ -993,8 +1002,10 @@ saveAction(Widget w,
 {
   XmAnyCallbackStruct* cbs = (XmAnyCallbackStruct *)callback_data;
 
+#ifdef _CODA_DEBUG
   printf("Editor_menu::saveAction reached\n");
-
+#endif
+  
   popdown_shell(w, client_data, cbs);
   XcodaEditorSaveConfig(w, client_data, cbs);
 }
@@ -1004,7 +1015,7 @@ noSaveAction(Widget w,
 			 XtPointer client_data, 
 			 XtPointer callback_data)
 {
-  int type = (int)client_data;
+  int type = (int)(long)client_data;
   XmAnyCallbackStruct* cbs = (XmAnyCallbackStruct *)callback_data;
 
   delete_everything(w, client_data, cbs);
@@ -1035,8 +1046,10 @@ popupSaveQDialog(Widget parent,
   XtSetArg(args[ac], XmNx, ret_x); ac++;
   XtSetArg(args[ac], XmNy, ret_y); ac++;
 
+#ifdef _CODA_DEBUG
   printf("Editor_menu:popupSaveQDialog: q_shell\n");fflush(stdout);
-
+#endif
+  
   q_dialog = XtCreatePopupShell("q_shell", transientShellWidgetClass,
 				parent, args ,ac);
   ac = 0;
@@ -1144,7 +1157,7 @@ saveOptions (Widget w, XtPointer clientData,
 {
   editorConfigOptionW *obj = (editorConfigOptionW *)clientData;
 
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
   printf("Editor_menu::saveOptions reached\n");
   printf("Editor_menu::saveOptions: obj->runtype >%s<\n",obj->runtype);
 #endif
@@ -1159,7 +1172,7 @@ static void
 cancelOptionDialog (Widget w, XtPointer clientData, 
 				XtPointer callback_data)
 {     
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
   printf("Editor_menu::cancelOptionDialog reached\n");
 #endif
   editorConfigOptionW *obj = (editorConfigOptionW *)clientData;
@@ -1172,7 +1185,7 @@ cancelOptionDialog (Widget w, XtPointer clientData,
 static void
 updateOptionWidgets (char* runtype)
 {
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
   printf("Editor_menu::updateOptionWidget reached\n");
 #endif
   char  temp[128];
@@ -1193,7 +1206,7 @@ updateOptionWidgets (char* runtype)
 
   /* set saved flag to 0 and set widget config name to run type */
   strncpy (opW.runtype, runtype, sizeof (opW.runtype));
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
   printf("\n\nEditor_menu:updateOptionWidgets: opW.runtype >%s< runtype >%s<\n",opW.runtype, runtype);
 #endif
   opW.saved = 0;
@@ -1212,7 +1225,7 @@ updateOptionWidgets (char* runtype)
   {
     /* update label for option name */
     /* option name */
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
     printf("\n\nEditor_menu::updateOptionWidgets: numOptions=%d realnum=%d\n",numOptions,realnum);
 #endif
     XmTextFieldSetString (opW.option[i], options[i]);
@@ -1238,7 +1251,7 @@ XcodaEditorResetOptionDialog (void)
 {
   int i = 0;
 
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
   printf("Editor_menu::XcodaEditorResetOptionDialog reached\n");
 #endif
   if (opwCreated)
@@ -1265,7 +1278,7 @@ XcodaEditorSaveConfigOption (char* runtype)
   char* value = 0;
   char* option = 0;
 
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
   printf("Editor_menu::XcodaEditorSaveConfigOption reached\n");
   printf("Editor_menu::XcodaEditorSaveConfigOption: opW.saved=%d, >%s< >%s<\n",opW.saved,opW.runtype, runtype);
 #endif
@@ -1274,28 +1287,28 @@ XcodaEditorSaveConfigOption (char* runtype)
 /* if used, segfault in 'XmTextFieldGetString (opW.option[i]);' */
   if (!opW.saved && strcmp (opW.runtype, runtype) == 0)
   {
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
     printf("Editor_menu::XcodaEditorSaveConfigOption: loop over %d options\n",EDITOR_MAX_NUM_OPTIONS);
 #endif
     for (i = 0; i < EDITOR_MAX_NUM_OPTIONS; i++)
     {
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
       printf("Editor_menu::XcodaEditorSaveConfigOption: option number %d\n",i);fflush(stdout);
 #endif
       option = XmTextFieldGetString (opW.option[i]);
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
       printf("Editor_menu::XcodaEditorSaveConfigOption: option name >%s<\n",option);fflush(stdout);
 #endif
       value =  XmTextFieldGetString (opW.value[i]);
 	  printf("Editor_menu::XcodaEditorSaveConfigOption: option value >%s<\n",value);fflush(stdout);
       if (option && (*option))
       {
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
         printf("Editor_menu::XcodaEditorSaveConfigOption: in0\n");fflush(stdout);
 #endif
 	    if (value && *value)
         {
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
           printf("Editor_menu::XcodaEditorSaveConfigOption: in1\n");fflush(stdout);
 #endif
           insertValToOptionTable (runtype, option, value);
@@ -1303,7 +1316,7 @@ XcodaEditorSaveConfigOption (char* runtype)
 	    }
 	    else
 		{
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
           printf("Editor_menu::XcodaEditorSaveConfigOption: in2\n");fflush(stdout);
 #endif
 	      insertValToOptionTable (runtype, option, 0);
@@ -1326,7 +1339,7 @@ XcodaEditorConfigOption (Widget w, XtPointer client_data,
   XmString t;
   int    i = 0;
 
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
   printf("Editor_menu::XcodaEditorConfigOption reached\n");
 #endif
 
@@ -1537,7 +1550,7 @@ openNewDatabase (Widget w,
   char  msg[80];
   newDbaseDialog* obj = (newDbaseDialog *)clientData;
 
-#ifdef DEBUG
+#ifdef _CODA_DEBUG
   printf("Editor_menu::openNewDatabase reached\n");
 #endif
 

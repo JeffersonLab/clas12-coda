@@ -78,7 +78,7 @@
 #include "Editor_menu.h"
 
 
-#define DEBUG
+//#define DEBUG
 
 int main_is_codaedit = 0;
 
@@ -192,6 +192,8 @@ createArcsFromCinfos(XcodaEditorGraph* graph,
   compList *p;
   int      i, j, k, m;
   IoId     *io;
+
+  *error = 0;
 
   if(graph->comp_list_head->next == graph->comp_list_tail) return;
 
@@ -351,7 +353,7 @@ createDrawCompFromRcnetComp(XcodaEditorGraph* graph, rcNetComp* rc, ConfigInfo* 
   int      row, col, abs_col, abs_row;
   ipPort   *port;
   
-  p = (drawComp *)malloc(sizeof(drawComp));
+  p = (drawComp *)calloc(1, sizeof(drawComp));
   if(p == NULL)
   {
     fprintf(stderr,"Cannot allocate memory for drawComp object!!!\n");
@@ -363,6 +365,7 @@ createDrawCompFromRcnetComp(XcodaEditorGraph* graph, rcNetComp* rc, ConfigInfo* 
   daq = &(rc->daq);
   daq->status = 0;
   p->comp.comp_name = strsave(daq->comp_name);
+  p->comp.type = daq->type;  //sergey !!!
   if ( p->comp.type == CODA_NONE)
   {
     p->comp.node_name = strsave("none");
@@ -744,8 +747,9 @@ codeParser(char *rols[3], char *code)
     printf("codeParser: array overflow is possible - exit\n");
     exit(0); 
   }
+#ifdef DEBUG
   printf("codeParser: code >%s<, len=%d\n",code,len);
-
+#endif
   /* initialize the code pointers */
   rols[0] = 0;
   rols[1] = 0;
@@ -803,8 +807,9 @@ codeParser(char *rols[3], char *code)
       rols[2] = strsave (c2);
   }
 
+#ifdef DEBUG
   printf("codeParser: >%s< >%s<\n",rols[0],rols[1]);
-
+#endif
 }
 
 
@@ -1077,11 +1082,14 @@ void freeRcNetComp (comp)
  ****************************************************************************/
 void
 setRcNetComp (rcNetComp* comp, 
-		   char* name, 
-		   int id, 
-		   char* cmd, 
-		   char* comp_type, 
-		   char* host)
+	      char* name, 
+	      int id, 
+	      char* cmd, 
+	      char* comp_type, 
+	      char* host,
+	      char* cmd0, 
+	      char* comp_type0
+	      )
 {
   int res;
 
@@ -1111,21 +1119,14 @@ setRcNetComp (rcNetComp* comp,
   comp->num_ports = 1;
   comp->port_name[0] = strsave (host);
 
-
-
-
-  /*sergey: set rols here ??? from where ??? from 'defaults' or from some config (any config ? first by alphabet ? )*/
-#if 0
-  /* from 'defaults' table */
-  if( (strcasecmp(comp_type, "ROC") == 0) || (strcasecmp(comp_type, "TS") == 0))
-  {
-	printf("222\n");fflush(stdout);
-    res = getDefaultCodeFromDbase (comp_type, (char *)&comp->daq.code[0]);
-	printf("333\n");fflush(stdout);
-    /*printf("comp->daq.code >%s< >%s<\n",comp->daq.code[0],comp->daq.code[1]);*/
-  }
-#endif
-
+  /*
+  if (cmd0 != 0)
+    comp->daq.cmd0 = strsave (cmd0);
+  else
+    comp->daq.cmd0 = (char *)0;
+  
+  comp->daq.type0 = compTypeInt(comp_type0); //convert default component type from string to int
+  */
 
 }
 
@@ -1342,9 +1343,10 @@ XcodaEditorWriteToConfig(char* config_name, XcodaEditorGraph* graph)
       {
         comp = mesh[n][m];
         daq = &(comp->comp);
-
-	printf("\nBBBBBBBBBBBBB daq->type=%d\n\n",daq->type);
 	
+#ifdef DEBUG
+	printf("\nBBBBBBBBBBBBB XcodaEditorWriteToConfig: daq->type=%d\n\n",daq->type);
+#endif
         /* update position table first */
         err = insertValToPosTable (config_name, daq->comp_name, n+1, m+1);
 
@@ -1402,6 +1404,7 @@ XcodaEditorWriteToConfig(char* config_name, XcodaEditorGraph* graph)
 
 	/* update the configuration table */
 #ifdef DEBUG
+	printf("###1 Editor_converter::XcodaEditorWriteToConfig:  daq->boot_string=%s, daq->cmd0=%s \n",daq->boot_string,daq->cmd0);
         printf("Editor_converter::XcodaEditorWriteToConfig: insertValToConfigTable(%s,%s,%s,%s,%s)\n",config_name, daq->comp_name, code, inputStr, outputStr);
 #endif
 	/*sergey: 'order_num' and 'daq->boot_string' added */
@@ -1477,6 +1480,9 @@ XcodaEditorInsertAllComps (XcodaEditorGraph* graph)
     daq = &(p->draw_comp->comp); 
     if (daq->type != CODA_DEBUG && daq->type != CODA_FILE && daq->type != CODA_CODAFILE)
     {
+#ifdef DEBUG
+      printf("calling updateDaqCompToProcTable or insertDaqCompToProcTable 1\n");
+#endif
       if (isDaqCompInProcTable (daq->comp_name)) updateDaqCompToProcTable(daq);
       else                                       insertDaqCompToProcTable(daq);
     }
@@ -1648,14 +1654,15 @@ constructRcnetCompsWithConfig (char* config, rcNetComp** comps, int* num, Config
 {
   int  i, j;
 
-  /* sergey: get components information, related to 'config', from 'process' table */
+  /* sergey: get all components information from 'process' table */
   if (createRcNetCompsFromDbase (comps, num) < 0)
   {
     printf("Editor_converter::constructRcnetCompsWithConfig error 1\n");
     return(-1);
   }
+
   
-  /* sergey: get components information from 'config' table */
+  /* sergey: get component information from 'config' table */
   if (getConfigurationInfo(config, cinfos, num_cinfo) == -1)
   {
     for(j = 0; j < *num; j++) free(comps[j]);
@@ -1667,8 +1674,9 @@ constructRcnetCompsWithConfig (char* config, rcNetComp** comps, int* num, Config
   }
 
 
+#ifdef DEBUG
   printf("----- config table: first name >%s<\n",cinfos[0]->comp_name);
-
+#endif
 
   /*sergey: IMPORTANT CHANGE:
             replace info obtained in 'createRcNetCompsFromDbase' from 'process' table,
@@ -1684,16 +1692,17 @@ constructRcnetCompsWithConfig (char* config, rcNetComp** comps, int* num, Config
       after that 'netComponent::configure' will try to connect until connection works, it allows
       to make sure component has been started; WE DO NOT DO IT IF RUNNING codaedit program, it is only for runcontrol !!!
   */
-  if(main_is_codaedit!=1)
+  //if(main_is_codaedit!=1)
   {
     for(i = 0; i < *num_cinfo; i++) /* loop over all components from 'config' table */
     {
       for(j = 0; j < *num; j++) /* loop over all components retrieved from 'process' table */
       {
-        daqComp *daq = &(comps[j]->daq);
+        daqComp *daq = &(comps[j]->daq); //from 'process' table, it has both 'type' and 'type0', 'cmd' and 'cmd0'
+	
         if(!strcmp(daq->comp_name,cinfos[i]->comp_name))
         {
-          printf("+++++ from PROCESS table: name >%s<, type >%d<\n",daq->comp_name,daq->type);	
+          //printf("+++++ from PROCESS table: name >%s<, cmd >%s<, cmd0 >%s<, type >%d<, type0 >%d<\n",daq->comp_name,daq->boot_string,daq->cmd0,daq->type,daq->type0);some not defined
           setCompInuseField(daq->comp_name, 0);
         }
         else
@@ -1705,26 +1714,33 @@ constructRcnetCompsWithConfig (char* config, rcNetComp** comps, int* num, Config
   }
 
 
-
   
   for(j = 0; j< *num; j++)
   {
-    daqComp *daq = &(comps[j]->daq);
+    daqComp *daq = &(comps[j]->daq); //from 'process' table, it has both 'type' and 'type0', 'cmd' and 'cmd0'
     
     updateCompAuxInfo(cinfos, *num_cinfo, comps[j]);
 
-    /* update 'daq->type' in according to config info */
+    /* update 'daq->type' in according to config info, if specified */
     if(daq->code[2]==NULL)
     {
-      daq->type = CODA_ROC; //if not specified, always set to default
+      ;
+      //printf("constructRcnetCompsWithConfig: TYPE NOT SPECIFIED IN CONFIG TABLE - DO NOTHING\n");
     }
     else
     {
+#ifdef DEBUG
+      printf("constructRcnetCompsWithConfig: CURRENT daq->type = %d\n",daq->type);
+#endif
       if( !strncmp(daq->code[2],"TSROC",5) )    daq->type = CODA_TSROC;
       else if( !strncmp(daq->code[2],"TS",2) )  daq->type = CODA_TRIG;
       else if( !strncmp(daq->code[2],"ROC",3) ) daq->type = CODA_ROC;
+#ifdef DEBUG
+      printf("constructRcnetCompsWithConfig: SET daq->type = %d\n",daq->type);
+#endif
     }
-    
+
+
     /*update 'process' table with components info from currently used 'config' */
     for(i=0; i<*num_cinfo; i++)
     {
@@ -1732,12 +1748,15 @@ constructRcnetCompsWithConfig (char* config, rcNetComp** comps, int* num, Config
       {
         if (daq->type != CODA_DEBUG && daq->type != CODA_FILE && daq->type != CODA_CODAFILE)
         {
+          //printf("calling updateDaqCompToProcTable or insertDaqCompToProcTable 2 (daq->type=%d, daq->type0=%d)\n",daq->type,daq->type0);some not defined
           if (isDaqCompInProcTable (daq->comp_name)) updateDaqCompToProcTable(daq);
           else                                       insertDaqCompToProcTable(daq);
         }
       }
     }
+
   }
+
 
 
 #if 0 //does not help ...
@@ -1773,40 +1792,44 @@ XcodaEditorConstructGraphFromConfig(XcodaEditorGraph* graph,
   daqComp   *daq;
   ipPort    *port;
   Arc       *arc;
-  int       i, j, error;
+  int       i, j;
+  int error = 0;
   
 #ifdef DEBUG
   printf("Editor_converter::XcodaEditorConstructGraphFromConfig reached\n");
 #endif
 
-  for(i=0;i<num_cinfos;i++)
+  for(i=0; i<num_cinfos; i++)
   {
-    for(j=0;j<num_daqs;j++)
+    for(j=0; j<num_daqs; j++)
     {
       if(strcmp(cinfo[i]->comp_name, daq_list[j]->daq.comp_name) == 0) break;
     }
 
-    if (j < num_daqs)
+    if(j < num_daqs)
     {
       rc = daq_list[j];
       dc = createDrawCompFromRcnetComp(graph,rc, cinfo[i]);
     }
     else
     {
-
-	  /* draw data file component */
-      if (strstr (cinfo[i]->comp_name, "coda") != 0) 
-	    dc = createExtraDrawCompFromCinfo (graph, cinfo[i], CODA_CODAFILE);
-      else 
-	    dc = createExtraDrawCompFromCinfo (graph, cinfo[i], CODA_FILE);
-
+      /* draw data file component */
+      if (strstr (cinfo[i]->comp_name, "coda") != 0)
+      {
+	dc = createExtraDrawCompFromCinfo (graph, cinfo[i], CODA_CODAFILE);
+      }
+      else
+      {
+	dc = createExtraDrawCompFromCinfo (graph, cinfo[i], CODA_FILE);
+      }
     }
 
     insertNodeToCompList(graph, dc);
   }
+  
   createArcsFromCinfos(graph,cinfo,num_cinfos, &error);
   if(error != 0)
-    pop_error_message("Error:Inconsistent database, can't create graph.", 
+    pop_error_message("Can't create graph, maybe no any connection lines are defined", 
 		      sw_geometry.draw_area);
 
   /* reset modified flag */

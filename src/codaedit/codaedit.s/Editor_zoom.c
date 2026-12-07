@@ -127,7 +127,7 @@ set_zoomscale(Widget w,
 		   XtPointer client_data,
 		   XtPointer callback_data)
 {
-  int type = (int)client_data;
+  int type = (int)(long)client_data;
   XmArrowButtonCallbackStruct* cbs = (XmArrowButtonCallbackStruct *)callback_data;
   static int zoomscale = 3;
   

@@ -249,7 +249,7 @@ static void
 newTypeSelected (Widget w, XtPointer data, 
 			     XmAnyCallbackStruct *cbs)
 {
-  int index = (int)data;
+  int index = (int)(long)data;
 
   printf ("index is %d\n", index);
 }
