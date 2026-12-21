@@ -1567,6 +1567,14 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
         }
         for(i=0; i<MAX_NUM_ROLS; i++) if(rols[i]) free(rols[i]);
       }
+      /* if any of Readout List 1/2/3 fields are empty, fill with "none none" */
+      for(i=0; i<3; i++)
+      {
+        char *val = XmTextFieldGetString(atw.code_widget[i]);
+        if(val == NULL || isEmptyLine(val))
+          XmTextFieldSetString(atw.code_widget[i], "none none");
+        if(val) XtFree(val);
+      }
       //else XmTextFieldSetString(text_w7, "ROC");
     }
     
