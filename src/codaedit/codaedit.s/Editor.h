@@ -80,7 +80,7 @@ Editor_syntax_checker.c
 #define MAX_NUM_IOS    130 /* was 40 */
 #define MAX_NUM_COMPS  500
 
-#define MAX_NUM_ROLS   3
+#define MAX_NUM_ROLS   4
 
 
 
@@ -161,7 +161,7 @@ typedef struct _config__info
   int         num_inputs;
   IoId**      outputs;
   int         num_outputs;
-  char*       code[3];
+  char*       code[MAX_NUM_ROLS];
   codaScript* scripts;
 
   /*sergey*/

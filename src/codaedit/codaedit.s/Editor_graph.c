@@ -3284,6 +3284,7 @@ static drawComp* newDrawComp (drawComp* q,
   qq->comp.code[0] = (char *)NULL;
   qq->comp.code[1] = (char *)NULL;
   qq->comp.code[2] = (char *)NULL;
+  qq->comp.code[3] = (char *)NULL;
 
   qq->editable = 1;
   qq->selected = 0;
@@ -3411,6 +3412,7 @@ static drawComp* createDrawComp (XcodaEditorGraph* graph, int type)
   q->comp.code[0] = (char *)0;
   q->comp.code[1] = (char *)0;
   q->comp.code[2] = (char *)0;
+  q->comp.code[3] = (char *)0;
   //q->comp.cmd = (char *)0; //sergey    //CMD
   q->comp.id_num = -1;
 
@@ -3464,6 +3466,7 @@ static drawComp* dupDrawComp (int type, drawComp* comp)
   ncomp->comp.code[0] = (char *)0;
   ncomp->comp.code[1] = (char *)0;
   ncomp->comp.code[2] = (char *)0;
+  ncomp->comp.code[3] = (char *)0;
   ncomp->editable = comp->editable;
   ncomp->selected = comp->selected;
   ncomp->scripts = 0;
@@ -4865,6 +4868,10 @@ void free_daqcomp_res (daqComp* comp)
   if (comp->code[2]){
     free (comp->code[2]);
     comp->code[2] = (char *)0;
+  }
+  if (comp->code[3]){
+    free (comp->code[3]);
+    comp->code[3] = (char *)0;
   }
 }
 

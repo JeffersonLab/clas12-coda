@@ -2180,7 +2180,7 @@ retrieveConfigInfoFromDbase (char* config, ConfigInfo** cinfo, int* num)
 
 /*sergey*/
 int
-getDefaultCodeFromDbase (char* class, char *rols[3])
+getDefaultCodeFromDbase (char* class, char *rols[MAX_NUM_ROLS])
 {
   int i;
   char queryString[QUERY_LEN];
@@ -2188,7 +2188,7 @@ getDefaultCodeFromDbase (char* class, char *rols[3])
   MYSQL_ROW row;
   int num;
   char      errmsg[256];
-  char *r[3];
+  char *r[MAX_NUM_ROLS];
 
   if (!databaseIsOpen ()) return(-1);
 
@@ -2264,10 +2264,14 @@ getDefaultCodeFromDbase (char* class, char *rols[3])
 
   codeParser(r, row[1]);
 
-  for(i=0; i<3; i++) rols[i] = strsave(r[i]);
+  for(i=0; i<MAX_NUM_ROLS; i++)
+  {
+    if(rols[i]) free(rols[i]);
+    rols[i] = r[i];
+  }
 
 #ifdef _CODA_DEBUG
-  printf ("getDefaultCodeFromDbase: rols >%s< >%s< >%s<\n",rols[0], rols[1], rols[2]);
+  printf ("getDefaultCodeFromDbase: rols >%s< >%s< >%s< >%s<\n",rols[0], rols[1], rols[2], rols[3]);
 #endif
 
   mysql_free_result (res);

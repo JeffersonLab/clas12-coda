@@ -107,6 +107,11 @@ newDrawCompFromIcon (iconCompList* icon)
   else
     comp->comp.code[2] = (char *)NULL;
 
+  if(icon->daq.code[3] != NULL)
+    comp->comp.code[3] = strsave(icon->daq.code[3]);
+  else
+    comp->comp.code[3] = (char *)NULL;
+
   comp->selected = 0;
   comp->scripts = 0;
   comp->editable = 0;
@@ -186,6 +191,11 @@ createIconInfoFromRcnetComp(rcNetComp* comp)
   else
     p->daq.code[2] = (char *)NULL;
 
+  if(daq->code[3] != NULL)
+    p->daq.code[3] = strsave(daq->code[3]);
+  else
+    p->daq.code[3] = (char *)NULL;
+
   p->daq.id_num = daq->id_num;
   p->daq.type = daq->type;
   p->num_ports = comp->num_ports;
@@ -244,6 +254,11 @@ createIconInfoFromDrawComp(drawComp* comp)
     p->daq.code[2] = strsave(daq->code[2]);
   else
     p->daq.code[2] = (char *)NULL;
+
+  if(daq->code[3] != NULL)
+    p->daq.code[3] = strsave(daq->code[3]);
+  else
+    p->daq.code[3] = (char *)NULL;
 
   p->daq.id_num = daq->id_num;
   p->daq.type = daq->type;
@@ -306,6 +321,13 @@ updateIconInfoFromDrawComp(iconCompList* p, drawComp* comp)
     p->daq.code[2] = strsave(daq->code[2]);
   else
     p->daq.code[2] = 0;
+
+  if(p->daq.code[3] != NULL)
+    free(p->daq.code[3]);
+  if (daq->code[3])
+    p->daq.code[3] = strsave(daq->code[3]);
+  else
+    p->daq.code[3] = 0;
 
 
   p->daq.id_num = daq->id_num;
@@ -637,6 +659,8 @@ delete_everyicons(void)
 	free (p->daq.code[1]);
       if (p->daq.code[2])
 	free (p->daq.code[2]);
+      if (p->daq.code[3])
+	free (p->daq.code[3]);
       free(p);
       p = q;
     }
@@ -756,6 +780,8 @@ updateInfoToIconList(drawComp* comp)
 	free (p->daq.code[1]);
       if (p->daq.code[2])
 	free (p->daq.code[2]);
+      if (p->daq.code[3])
+	free (p->daq.code[3]);
 	
       p->daq.node_name = strsave (comp->comp.node_name);
       p->daq.id_num = comp->comp.id_num;
@@ -778,6 +804,11 @@ updateInfoToIconList(drawComp* comp)
 	p->daq.code[2] = strsave (comp->comp.code[2]);
       else
 	p->daq.code[2] = (char *)0;
+
+      if (comp->comp.code[3])
+	p->daq.code[3] = strsave (comp->comp.code[3]);
+      else
+	p->daq.code[3] = (char *)0;
 
       /* finally shows up on the widget */
       XtSetArg(args[ac], XcodaNtopLabel, p->daq.node_name); ac++;
@@ -827,6 +858,9 @@ compressIconList(void)
 
       if (p->daq.code[2])
 	free (p->daq.code[2]);
+
+      if (p->daq.code[3])
+	free (p->daq.code[3]);
 
       free(p);
     }

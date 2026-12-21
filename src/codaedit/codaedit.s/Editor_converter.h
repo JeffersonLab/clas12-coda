@@ -47,7 +47,7 @@ extern void       setConfigInfoCmd (ConfigInfo* cinfo, char* cmd);
 extern void       setConfigInfoType (ConfigInfo* cinfo, char* type);
 /*sergey*/
   
-  void codeParser(char* rols[3], char* code); /*sergey*/
+  void codeParser(char* rols[MAX_NUM_ROLS], char* code); /*sergey*/
 extern void       setConfigInfoCode (ConfigInfo* cinfo, char* code);
 extern void       setConfigInfoInputs (ConfigInfo* cinfo, char* buffer);
 extern void       setConfigInfoOutputs (ConfigInfo* cinfo, char* buffer);
