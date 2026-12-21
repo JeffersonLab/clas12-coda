@@ -199,7 +199,7 @@ static char *my_strdup(char* str)
     if(str==NULL)
 	return NULL;
     
-    s=(char *)malloc((unsigned)(strlen(str)+1));
+    s=(char *)calloc(1,(unsigned)(strlen(str)+1));
     if(s!=NULL) 
 	strcpy(s, str);
     
@@ -486,7 +486,7 @@ static int XRotPaintAlignedString(Display* dpy, XFontStruct* font,
 	Pixmap empty_stipple;
 	
 	/* reserve space for XPoints */
-	xpoints=(XPoint *)malloc((unsigned)(4*item->nl*sizeof(XPoint)));
+	xpoints=(XPoint *)calloc(1,(unsigned)(4*item->nl*sizeof(XPoint)));
 	if(!xpoints)
 	    return 1;
 	
@@ -914,7 +914,7 @@ static RotatedTextItem *XRotCreateTextItem(Display* dpy,
     int old_cols_in=0, old_rows_in=0;
     
     /* allocate memory */
-    item=(RotatedTextItem *)malloc((unsigned)sizeof(RotatedTextItem));
+    item=(RotatedTextItem *)calloc(1,(unsigned)sizeof(RotatedTextItem));
     if(!item)
 	return NULL;
 	
@@ -987,12 +987,12 @@ static RotatedTextItem *XRotCreateTextItem(Display* dpy,
     
     /* text background will be drawn using XFillPolygon */
     item->corners_x=
-	(float *)malloc((unsigned)(4*item->nl*sizeof(float)));
+      (float *)calloc(1,(unsigned)(4*item->nl*sizeof(float)));
     if(!item->corners_x)
 	return NULL;
     
     item->corners_y=
-	(float *)malloc((unsigned)(4*item->nl*sizeof(float)));
+      (float *)calloc(1,(unsigned)(4*item->nl*sizeof(float)));
     if(!item->corners_y)
 	return NULL;
     
@@ -1526,11 +1526,11 @@ XPoint *XRotTextExtents(Display* dpy, XFontStruct* font,
         hot_x=(float)max_width/2*style.magnify;
     
     /* reserve space for XPoints */
-    xp_in=(XPoint *)malloc((unsigned)(5*sizeof(XPoint)));
+    xp_in=(XPoint *)calloc(1,(unsigned)(5*sizeof(XPoint)));
     if(!xp_in)
 	return NULL;
 
-    xp_out=(XPoint *)malloc((unsigned)(5*sizeof(XPoint)));
+    xp_out=(XPoint *)calloc(1,(unsigned)(5*sizeof(XPoint)));
     if(!xp_out)
 	return NULL;
 

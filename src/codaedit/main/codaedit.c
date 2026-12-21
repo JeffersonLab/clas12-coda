@@ -57,6 +57,9 @@
  *
  *	  
  */
+
+#define NEW_CREG
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -193,12 +196,17 @@ main(int argc, char **argv)
       hide_controls = 1;
     }
   }
+
+
   
   ac = 0;
   XtSetArg(args[ac], XmNtitle, "net_Editor"); ac++;
   XtSetArg(args[ac], XmNiconName,"net_Editor"); ac++;
   XtSetArg(args[ac], XmNoverrideRedirect,True); ac++;
-
+#ifdef NEW_CREG
+  XtSetArg(args[ac], XmNmappedWhenManaged, False); ac++;
+#endif
+  
   /*initialize application convenience procedure: initialize the Intrinsics internals, create an application context,
     open and initialize a display, and create the initial application shell instance
     Arguments:
@@ -216,6 +224,10 @@ main(int argc, char **argv)
 */
   toplevel = XtAppInitialize(&app_context,"NetEditor", NULL, 0, &argc, argv, fallback_resources, args, ac);
   printf("codaedit: toplevel=0x%x\n",toplevel);fflush(stdout);
+
+  
+
+
   
   bg_pixmap =  XcodaCreatePixmapFromXpm(toplevel,stone_xpm, 1);
   image = XGetImage(XtDisplay(toplevel), bg_pixmap, 0, 0, 159, 160, AllPlanes, XYPixmap);
@@ -236,8 +248,30 @@ main(int argc, char **argv)
     }
   }
 
+
+  
   if(parent)
   {
+
+#ifdef NEW_CREG
+
+    /* Realizes window in unmapped state (no XmNx=3000 or XWithdrawWindow needed) */
+    XtRealizeWidget(toplevel);
+
+    /* Build internal widgets before handing the window to runcontrol */
+    CodaEditor(toplevel, 1);
+
+    /* Use %lx to match sscanf("%lx %lx") in motifHandler on 64-bit systems */
+    sprintf(cmd, "r:0x%lx 0x%lx",
+            (unsigned long)XtWindow(toplevel), (unsigned long)parent);
+    coda_Send(XtDisplay(toplevel), "RUNCONTROL", cmd);
+    XFlush(XtDisplay(toplevel));
+
+    codaSendInit(toplevel, "CEDIT");
+    codaRegisterMsgCallback(messageHandler);
+    XtAddEventHandler(toplevel, StructureNotifyMask, False, Xhandler, NULL);
+#else
+    
     ac = 0;
     XtSetArg(args[ac], XmNx,3000); ac++;
     XtSetValues (toplevel, args, ac);
@@ -257,7 +291,9 @@ main(int argc, char **argv)
     codaSendInit(toplevel,"CEDIT");
     codaRegisterMsgCallback(messageHandler);
     XtAddEventHandler(toplevel, StructureNotifyMask, False, Xhandler, NULL); /*Xhandler will exit if window was destroyed*/
-      
+
+#endif
+    
   }
   else
 #else
@@ -266,6 +302,9 @@ main(int argc, char **argv)
   {
     ac = 0;
     XtSetArg(args[ac], XmNoverrideRedirect,False); ac++;
+#ifdef NEW_CREG
+    XtSetArg(args[ac], XmNmappedWhenManaged, True); ac++;
+#endif
     XtSetValues (toplevel, args, ac);
 
     CodaEditor(toplevel,0);

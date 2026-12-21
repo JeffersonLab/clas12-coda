@@ -46,7 +46,7 @@ strsave(char* s)
     fprintf(stderr,"NULL string passed to strsave\n");
   }
 
-  p = (char *)malloc(strlen(s)+2);
+  p = (char *)calloc(1,strlen(s)+2);
   if(p == NULL)
   {
     fprintf(stderr,"Cannot allocate memory in strsave.\n");
@@ -110,9 +110,9 @@ newCodaScriptList (void)
 newCodaScriptList ()
 #endif
 {
-  codaScript* cs = (codaScript *)malloc (sizeof (codaScript));
+  codaScript* cs = (codaScript *)calloc (1,sizeof (codaScript));
   if (cs == 0) {
-    fprintf (stderr, "Malloc error\n");
+    fprintf (stderr, "Calloc error\n");
     exit (1);
   }
   cs->state = strsave ("dormant");
@@ -131,9 +131,9 @@ newCodaScript (state, script)
      char* script;
 #endif
 {
-  codaScript* cs = (codaScript *)malloc (sizeof (codaScript));
+  codaScript* cs = (codaScript *)calloc (1,sizeof (codaScript));
   if (cs == 0) {
-    fprintf (stderr, "Malloc error\n");
+    fprintf (stderr, "Calloc error\n");
     exit (1);
   }
   cs->state = strsave (state);

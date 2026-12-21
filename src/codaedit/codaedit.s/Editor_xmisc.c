@@ -77,6 +77,8 @@
 #include "Editor_icon_box.h"
 
 
+//#define _CODA_DEBUG
+
 
 /**************************************************************
  *      void popup_resize_selection(graph, comp, draw_area)   *
@@ -767,20 +769,25 @@ setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
   /* boot string */
   
   str = XmTextFieldGetString(widgets->boot_widget);
-  if(daq->boot_string != NULL) free(daq->boot_string);
+  if(daq->cmd != NULL) free(daq->cmd);    //CMD    //CMD
+
+  int comp_exist_in_proc_table = retrieveDaqCompFromProcTable(daq);
+  if(comp_exist_in_proc_table!=1) printf("setup_comp_attr: comp not in proc table, probably new\n");
   
-  if(!str || !*str)
+  if( (!str || !*str) && (comp_exist_in_proc_table==1))
   {
-    retrieveDaqCompFromProcTable(daq);
-#ifdef _CODA_DEBUG
-    printf("SET boot_string using cmd0 from process table: daq->cmd0=%s\n",daq->cmd0);
-#endif
-    daq->boot_string = strsave(daq->cmd0);
+    //#ifdef _CODA_DEBUG
+    printf("setup_comp_attr: SET cmd = cmd0 from process table: daq->cmd0 = >%s<\n",daq->cmd0);
+    //#endif
+    daq->cmd = strsave(daq->cmd0);    //CMD
   }
   else
   {
-    printf("SHOULD NOT BE none; it is str >%s<\n",str);
-    daq->boot_string = strsave (str);
+    printf("setup_comp_attr: SEEMS NEW COMPONENT - ASSUMING THAT TYPE ALREADY SET\n");
+    //#ifdef _CODA_DEBUG
+    printf("setup_comp_attr: SET cmd = >%s< from GUI\n",str);
+    //#endif
+    daq->cmd = strsave (str);    //CMD
   }
   
   XtFree(str);
@@ -872,13 +879,29 @@ setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
   }
   else
   {
-    retrieveDaqCompFromProcTable(daq);
+    int comp_exist_in_proc_table = retrieveDaqCompFromProcTable(daq); //sergey: why calling again ?
+    printf("\nsetup_comp_attr: calling retrieveDaqCompFromProcTable() again, it returns %d\n\n",comp_exist_in_proc_table);
     daq->type = daq->type0;
-    
     daq->code[2] = 0;
   }
   XtFree(str);
 
+
+  /*sergey: have to check all that ...
+
+Editor_database::retrieveDaqCompFromProcTable: will get some info from 'process' table for component 'AAA'
+Editor_database::retrieveDaqCompFromProcTable: Number of rows: 0
+setup_comp_attr: comp not in proc table, probably new
+setup_comp_attr: SEEMS NEW COMPONENT - ASSUMING THAT TYPE ALREADY SET
+setup_comp_attr: SET cmd = >coda_ebc< from GUI
+Editor_database::retrieveDaqCompFromProcTable: will get some info from 'process' table for component 'AAA'
+Editor_database::retrieveDaqCompFromProcTable: Number of rows: 0
+
+setup_comp_attr: calling retrieveDaqCompFromProcTable() again, it returns 0
+
+   */
+
+  
 
   /***************/
   /***************/
@@ -937,7 +960,7 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
 
 
 #ifdef _CODA_DEBUG
-  printf("popup_comp_attributes reached, type=%d\n",type);
+  printf("popup_comp_attributes reached, type=%d, comp->comp.cmd=%s\n",type,comp->comp.cmd);
 #endif
   
   /* first get current hostname */
@@ -1354,7 +1377,7 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
 
 
 #ifdef _CODA_DEBUG
-  printf("CMDs: comp->comp.boot_string=%s, comp->comp.cmd0=%s\n",comp->comp.boot_string,comp->comp.cmd0);
+  printf("CMDs: comp->comp.cmd=%s, comp->comp.cmd0=%s\n",comp->comp.cmd,comp->comp.cmd0);    //CMD
 #endif
   
   //printf("comp->comp.type = %d\n",comp->comp.type);
@@ -1362,19 +1385,19 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   {
 
 #ifdef _CODA_DEBUG
-    printf("!!! %s\n",comp->comp.boot_string);
+    printf("!!! %s\n",comp->comp.cmd);    //CMD
 #endif
-    if(comp->comp.boot_string != NULL)
+    if(comp->comp.cmd != NULL)    //CMD
     {
 #ifdef _CODA_DEBUG
-      printf("111 %s\n",comp->comp.boot_string);
+      printf("111 %s\n",comp->comp.cmd);    //CMD
 #endif
-      XmTextFieldSetString(text_w3, comp->comp.boot_string);
+      XmTextFieldSetString(text_w3, comp->comp.cmd);    //CMD
     }
     else
     {
 #ifdef _CODA_DEBUG
-      printf("222 %s\n",comp->comp.boot_string);
+      printf("222 %s\n",comp->comp.cmd);    //CMD
 #endif
       XmTextFieldSetString(text_w3, "coda_roc_gef");
     }
@@ -1505,8 +1528,8 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   }
   else if (comp->comp.type == CODA_EB)
   {
-    if(comp->comp.boot_string != NULL)
-      XmTextFieldSetString(text_w3, comp->comp.boot_string);
+    if(comp->comp.cmd != NULL)    //CMD
+      XmTextFieldSetString(text_w3, comp->comp.cmd);    //CMD
     else
       XmTextFieldSetString(text_w3, CMD_EB);
 
@@ -1537,8 +1560,8 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   }
   else if (comp->comp.type == CODA_ET)
   {
-    if(comp->comp.boot_string != NULL)
-      XmTextFieldSetString(text_w3, comp->comp.boot_string);
+    if(comp->comp.cmd != NULL)    //CMD
+      XmTextFieldSetString(text_w3, comp->comp.cmd);    //CMD
     else
       XmTextFieldSetString(text_w3, CMD_ET);
 
@@ -1573,16 +1596,16 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   
   else if (comp->comp.type == CODA_ETT)
   {
-    if(comp->comp.boot_string != NULL)
-      XmTextFieldSetString(text_w3, comp->comp.boot_string);
+    if(comp->comp.cmd != NULL)    //CMD
+      XmTextFieldSetString(text_w3, comp->comp.cmd);    //CMD
     else
       XmTextFieldSetString(text_w3, CMD_ETT);
   }
 
   else if (comp->comp.type == CODA_SRO)
   {
-    if(comp->comp.boot_string != NULL)
-      XmTextFieldSetString(text_w3, comp->comp.boot_string);
+    if(comp->comp.cmd != NULL)    //CMD
+      XmTextFieldSetString(text_w3, comp->comp.cmd);    //CMD
     else
       XmTextFieldSetString(text_w3, CMD_SRO);
 
@@ -1631,8 +1654,8 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
 
   else if (comp->comp.type == CODA_SPR)
   {
-    if(comp->comp.boot_string != NULL)
-      XmTextFieldSetString(text_w3, comp->comp.boot_string);
+    if(comp->comp.cmd != NULL)    //CMD
+      XmTextFieldSetString(text_w3, comp->comp.cmd);    //CMD
     else
       XmTextFieldSetString(text_w3, CMD_SPR);
 
@@ -1681,8 +1704,8 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
 
   else if (comp->comp.type == CODA_L3)
   {
-    if(comp->comp.boot_string != NULL)
-      XmTextFieldSetString(text_w3, comp->comp.boot_string);
+    if(comp->comp.cmd != NULL)    //CMD
+      XmTextFieldSetString(text_w3, comp->comp.cmd);    //CMD
     else
       XmTextFieldSetString(text_w3, CMD_L3);
 
@@ -1712,8 +1735,8 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   }
   else if (comp->comp.type == CODA_ER)
   {
-    if(comp->comp.boot_string != NULL)
-      XmTextFieldSetString(text_w3, comp->comp.boot_string);
+    if(comp->comp.cmd != NULL)    //CMD
+      XmTextFieldSetString(text_w3, comp->comp.cmd);    //CMD
     else
       XmTextFieldSetString(text_w3, CMD_ER);
 
@@ -1741,7 +1764,7 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   }
   else if ((comp->comp.type == CODA_FILE)||(comp->comp.type == CODA_CODAFILE))
   {
-    char *temp = (char *)malloc(200);
+    char *temp = (char *)calloc(1,200);
 
     if (comp->comp.type == CODA_FILE)
     {
@@ -1817,7 +1840,7 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   }
   else if (comp->comp.type == CODA_MON)
   {
-    char *temp = (char *) malloc(200);
+    char *temp = (char *) calloc(1,200);
 
 	/* hide ethernet host from popup menu
     XtUnmanageChild(label_w1);
@@ -1875,7 +1898,7 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   }
   else if (comp->comp.type == CODA_NONE)
   {
-    char     *temp = (char *) malloc(200);
+    char     *temp = (char *) calloc(1,200);
     XtUnmanageChild(label_w1);
     XtUnmanageChild(text_w1);
     XtUnmanageChild(label_w2);
@@ -1900,7 +1923,7 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   }
   else if (comp->comp.type == CODA_DEBUG)
   {
-    char     *temp = (char *) malloc(200);
+    char     *temp = (char *) calloc(1,200);
     sprintf (temp, "debugger_%d", debuggerNum);
     /*XtUnmanageChild(label_w0);
       XtUnmanageChild(text_w0);*/
@@ -1944,7 +1967,7 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   }
   
   if(comp->comp.id_num >= 0){
-    char     *temp = (char *) malloc(200);
+    char     *temp = (char *) calloc(1,200);
     sprintf(temp,"%d",comp->comp.id_num);
     XmTextFieldSetString(text_w2, temp);
   }
@@ -2035,7 +2058,7 @@ void popup_ipport_name(from_port, to_port, base)
     free (nw);
     nw = 0;
   }
-  nw = (NameWidget *)malloc(sizeof(NameWidget));
+  nw = (NameWidget *)calloc(1,sizeof(NameWidget));
   if(nw == NULL){
     fprintf(stderr,"Cannot allocate memory for port name widget");
     exit(1);

@@ -112,7 +112,7 @@ typedef struct _comp
   char     *node_name;           /* default address                 */
   int      id_num;               /* unique id number within a class */
   int      status;               /* component status from RC        */
-  char     *boot_string;         /* boot string, how to start       */
+  char     *cmd;                 /* boot string, how to start       */
   char     *code[MAX_NUM_ROLS];  /* readout lists code              */
   int      type0;                // default component type from 'process' table 
   char     *cmd0;                // default cmd0 (boot string) from 'process' table 

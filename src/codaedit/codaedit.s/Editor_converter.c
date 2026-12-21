@@ -78,7 +78,7 @@
 #include "Editor_menu.h"
 
 
-//#define DEBUG
+#define DEBUG
 
 int main_is_codaedit = 0;
 
@@ -241,7 +241,7 @@ createArcsFromCinfos(XcodaEditorGraph* graph,
 		}
 	    if((ret_arc = XcodaEditorGetArcBetweenPorts(graph, to_port, from_port)) == NULL)
         {
-	      arc = (Arc *)malloc(sizeof(Arc));
+	  arc = (Arc *)calloc(1,sizeof(Arc));
 	      if(arc == NULL)
           {
             fprintf(stderr, "Cannot allocate memory for new Arc.\n");
@@ -352,7 +352,11 @@ createDrawCompFromRcnetComp(XcodaEditorGraph* graph, rcNetComp* rc, ConfigInfo* 
   int      wd, ht;
   int      row, col, abs_col, abs_row;
   ipPort   *port;
-  
+
+#ifdef DEBUG
+  printf("createDrawCompFromRcnetComp reached\n");
+#endif
+
   p = (drawComp *)calloc(1, sizeof(drawComp));
   if(p == NULL)
   {
@@ -375,12 +379,16 @@ createDrawCompFromRcnetComp(XcodaEditorGraph* graph, rcNetComp* rc, ConfigInfo* 
     p->comp.node_name = strsave(daq->node_name);
   }
 
-  p->comp.id_num = daq->id_num;
-  if (daq->boot_string != 0)
-    p->comp.boot_string = strsave(daq->boot_string);
+  p->comp.id_num = daq->id_num; 
+  if (daq->cmd != 0)                                 //CMD
+    p->comp.cmd = strsave(daq->cmd);                 //CMD   //CMD
   else
-    p->comp.boot_string = (char *)0;
+    p->comp.cmd = (char *)0;                         //CMD
 
+#ifdef DEBUG
+  printf("createDrawCompFromRcnetComp: p->comp.cmd=%s\n",p->comp.cmd);
+#endif
+  
   p->comp.type = daq->type;
   p->selected = 0;
   /* if cinfo->scrips == 0, the following return 0 */
@@ -472,7 +480,7 @@ createExtraDrawCompFromCinfo(XcodaEditorGraph* graph, ConfigInfo* cinfo, int typ
 #endif
   if (gethostname (hname, sizeof (hname)) != 0) strcpy (hname, "unknown");
   
-  p = (drawComp *)malloc(sizeof(drawComp));
+  p = (drawComp *)calloc(1,sizeof(drawComp));
   if(p == NULL)
   {
     fprintf(stderr,"Cannot allocate memory for drawComp object!!!\n");
@@ -490,7 +498,7 @@ createExtraDrawCompFromCinfo(XcodaEditorGraph* graph, ConfigInfo* cinfo, int typ
     p->comp.node_name = strsave(hname);
   }
   p->comp.id_num = 0;
-  p->comp.boot_string = strsave("N/A");
+  p->comp.cmd = strsave("N/A");                                  //CMD
   p->comp.type = type;
   p->comp.status = 0;
   p->selected = 0;
@@ -592,7 +600,7 @@ IoId *newIoId (void)
 IoId *newIoId ()
 #endif
 {
-  IoId *newId = (IoId *)malloc (sizeof (IoId));
+  IoId *newId = (IoId *)calloc (1,sizeof (IoId));
   if (newId == NULL){
     fprintf (stderr, "Cannot allocated IoId structure \n");
     exit (1);
@@ -687,7 +695,7 @@ ConfigInfo *newConfigInfo (void)
 ConfigInfo *newConfigInfo ()
 #endif
 {
-  ConfigInfo *cinfo = (ConfigInfo *)malloc (sizeof (ConfigInfo));
+  ConfigInfo *cinfo = (ConfigInfo *)calloc (1,sizeof (ConfigInfo));
   if (cinfo == NULL) {
     fprintf (stderr, "Cannot allocate memory for ConfigInfo \n");
     exit (1);
@@ -718,6 +726,9 @@ void
 setConfigInfoCmd (ConfigInfo* cinfo, char* cmd) 
 {
   cinfo->comp_cmd = strsave (cmd);
+#ifdef DEBUG
+  printf("setConfigInfoCmd: cinfo->comp_cmd=%s\n",cinfo->comp_cmd);
+#endif
 }
 
 /*sergey: new function*/
@@ -880,7 +891,7 @@ setConfigInfoInputs (ConfigInfo *cinfo, char *buffer)
     cinfo->num_inputs = i;
 
     if (i > 0) {
-      cinfo->inputs = (IoId **)malloc (i*sizeof (IoId *));
+      cinfo->inputs = (IoId **)calloc (i,sizeof (IoId *));
     }
     for (i = 0; i < cinfo->num_inputs; i++) {
       cinfo->inputs[i] = newIoId ();
@@ -938,7 +949,7 @@ void setConfigInfoOutputs (cinfo, buffer)
     }
     cinfo->num_outputs = i;
     if (i > 0) 
-      cinfo->outputs = (IoId **)malloc (i*sizeof (IoId *));
+      cinfo->outputs = (IoId **)calloc (i,sizeof (IoId *));
     for (i = 0; i < cinfo->num_outputs; i++) {
       cinfo->outputs[i] = newIoId ();
       updateIoIdInfo (cinfo->outputs[i], token[i]);
@@ -1030,19 +1041,19 @@ freeConfigInfo (ConfigInfo* cinfo)
 rcNetComp*
 newRcNetComp (void)
 {
-  rcNetComp* comp = (rcNetComp *)malloc (sizeof(rcNetComp));
+  rcNetComp* comp = (rcNetComp *)calloc (1,sizeof(rcNetComp));
   
   comp->daq.type = CODA_UNKNOWN;
   comp->daq.comp_name = 0;
   comp->daq.node_name = 0;
   comp->daq.id_num = -1;
-  comp->daq.boot_string = 0;
+  comp->daq.cmd = (char *)0;           //CMD
   comp->daq.status = 0;
   comp->daq.code[0] = 0;
   comp->daq.code[1] = 0;
   comp->daq.code[2] = 0;
 
-  comp->port_name = (char **)malloc(MAX_NUM_PORTS*sizeof(char *));
+  comp->port_name = (char **)calloc(MAX_NUM_PORTS,sizeof(char *));
   comp->num_ports  = 0;
 
   return comp;
@@ -1080,6 +1091,12 @@ void freeRcNetComp (comp)
  * Description:                                                              *
  *      setup a rcNetComp with all initial value set                         *
  ****************************************************************************/
+/*
+ sergey: called from createRcNetCompsFromDbase() for every component in 'process' table, when 'codaedit' started;
+         also,  createRcNetCompsFromDbase() called again for for every component in 'process' table when any config selected for the first time;
+         it returns 'cmd' from process table's 'cmd' field, which is last used setting
+         this is why in config 'Booting String:' field came from 'process/cmd', and not from 'config/cmd'
+ */
 void
 setRcNetComp (rcNetComp* comp, 
 	      char* name, 
@@ -1093,6 +1110,10 @@ setRcNetComp (rcNetComp* comp,
 {
   int res;
 
+#ifdef DEBUG
+  //printf("setRcNetComp reached, name=%s\n",name);
+#endif
+  
   comp->daq.comp_name = strsave (name);
 
   if (comp->daq.type == CODA_NONE)
@@ -1107,10 +1128,13 @@ setRcNetComp (rcNetComp* comp,
   comp->daq.id_num = id;
 
   if (cmd != 0)
-    comp->daq.boot_string = strsave (cmd);
+    comp->daq.cmd = strsave (cmd);                             //CMD
   else
-    comp->daq.boot_string = (char *)0;
-  
+    comp->daq.cmd = (char *)0;                                 //CMD
+#ifdef DEBUG
+  //printf("setRcNetComp: comp->daq.cmd=%s\n",comp->daq.cmd);
+#endif
+
   comp->daq.type = compTypeInt(comp_type); //convert component type from string to int
   
   comp->daq.status = 0;
@@ -1141,13 +1165,13 @@ int m, n;  /* m is row number, n is column number */
   int      i, j;
   drawComp ***mesh = 0;
 
-  mesh = (drawComp ***)malloc (m*sizeof(drawComp **));
+  mesh = (drawComp ***)calloc (m,sizeof(drawComp **));
   if (mesh == NULL){
     fprintf(stderr,"Cannot allocate memory for mesh\n");
     exit (1);
   }
   for (i = 0; i < m; i++){
-    mesh[i] = (drawComp **)malloc(n*sizeof(drawComp *));
+    mesh[i] = (drawComp **)calloc(n,sizeof(drawComp *));
     if (mesh[i] == 0){
       fprintf(stderr,"Cannot allocate memory for mesh\n");
       exit (1);
@@ -1345,7 +1369,7 @@ XcodaEditorWriteToConfig(char* config_name, XcodaEditorGraph* graph)
         daq = &(comp->comp);
 	
 #ifdef DEBUG
-	printf("\nBBBBBBBBBBBBB XcodaEditorWriteToConfig: daq->type=%d\n\n",daq->type);
+	printf("\nBBBBBBBBBBBBB XcodaEditorWriteToConfig: daq->type=%d\n\n",daq->type); //sergey: for new comp it is always 0 !!?? must come from createDrawComp ??
 #endif
         /* update position table first */
         err = insertValToPosTable (config_name, daq->comp_name, n+1, m+1);
@@ -1396,19 +1420,30 @@ XcodaEditorWriteToConfig(char* config_name, XcodaEditorGraph* graph)
 
 	sprintf (code, "%s %s %s", c[0], c[1], c[2]);
 
+
+
+
+
+	
+	//sergey: ????? do we need it ?
+	
 	/* find next the same type of component on the list */
 	nextComp = findNextComp (daq->type, mesh, m, n, maxcol, maxrow);
 
 	/* find whether this component is the first one */
 	fComp = firstComp (daq->type, mesh, m, n);
 
+
+	
+
+	
 	/* update the configuration table */
 #ifdef DEBUG
-	printf("###1 Editor_converter::XcodaEditorWriteToConfig:  daq->boot_string=%s, daq->cmd0=%s \n",daq->boot_string,daq->cmd0);
+	printf("###1 Editor_converter::XcodaEditorWriteToConfig:  daq->cmd=%s, daq->cmd0=%s \n",daq->cmd,daq->cmd0);    //CMD
         printf("Editor_converter::XcodaEditorWriteToConfig: insertValToConfigTable(%s,%s,%s,%s,%s)\n",config_name, daq->comp_name, code, inputStr, outputStr);
 #endif
-	/*sergey: 'order_num' and 'daq->boot_string' added */
-	err = insertValToConfigTable (config_name, daq->comp_name, code, inputStr, outputStr, nextComp, fComp, order_num, daq->boot_string, daq->type); 
+	/*sergey: 'order_num' and 'daq->cmd' added */
+	err = insertValToConfigTable (config_name, daq->comp_name, code, inputStr, outputStr, nextComp, fComp, order_num, daq->cmd, daq->type);    //CMD
         order_num ++;	
 
 
@@ -1455,11 +1490,6 @@ XcodaEditorWriteToConfig(char* config_name, XcodaEditorGraph* graph)
   /* reset graph modified flag */
   graph->modified = 0;
 
-
-
-  /*TEST: called from runcontrol*/
-  //updateProcessTableFromConfigTable(config_name);
-  /*TEST*/
 }
     
 
@@ -1500,6 +1530,10 @@ XcodaEditorInsertAllComps (XcodaEditorGraph* graph)
 
 int getConfigurationInfo (char* config, ConfigInfo** cinfo, int* num)
 {
+#ifdef DEBUG
+  printf("getConfigurationInfo reached\n");
+#endif
+  
   return retrieveConfigInfoFromDbase (config, cinfo, num);
 }
 
@@ -1517,7 +1551,10 @@ updateCompAuxInfo(ConfigInfo** cinfo, int num_cinfo, rcNetComp* comp)
   IoId       *io;
   daq->status = 0;
 
-
+#ifdef DEBUG
+  printf("updateCompAuxInfo reached\n");fflush(stdout);
+#endif
+  
   /* update code and user_string first */
   for(i=0; i<num_cinfo; i++)
   {
@@ -1545,9 +1582,30 @@ updateCompAuxInfo(ConfigInfo** cinfo, int num_cinfo, rcNetComp* comp)
       if(cinfo[i]->code[2] != NULL)
       {
 	daq->code[2] = strsave(cinfo[i]->code[2]);
+
+	/*sergey: update 'daq->type' in according to config info, if specified*/
+#ifdef DEBUG
+        printf("updateCompAuxInfo: CURRENT daq->type = %d\n",daq->type);
+#endif
+        if( !strncmp(daq->code[2],"TSROC",5) )    daq->type = CODA_TSROC;
+        else if( !strncmp(daq->code[2],"TS",2) )  daq->type = CODA_TRIG;
+        else if( !strncmp(daq->code[2],"ROC",3) ) daq->type = CODA_ROC;
+#ifdef DEBUG
+        printf("updateCompAuxInfo: SET daq->type = %d\n",daq->type);
+#endif
+	/*sergey*/
       }
 
+      
       /*sergey*/
+      /*here daq->cmd came from process table, cinfo[i]->comp_cmd came from config table, we use the one from config (!?)*/
+      if(cinfo[i]->comp_cmd != NULL)
+      {
+#ifdef DEBUG
+        printf("updateCompAuxInfo: cinfo[%d]->comp_name=%s, comp_cmd=%s (daq->cmd=%s)\n",i,cinfo[i]->comp_name,cinfo[i]->comp_cmd,daq->cmd);
+#endif
+	daq->cmd = strsave(cinfo[i]->comp_cmd);
+      }
       /*sergey*/
       
       break;
@@ -1610,11 +1668,22 @@ constructRcnetComps(rcNetComp** comps, int* num)
   ConfigInfo* cinfo[MAX_NUM_COMPS];
   int  num_cinfo;
 
+#ifdef DEBUG
+  printf("constructRcnetComps reached\n");
+#endif
+  
+#ifdef DEBUG
+  printf("constructRcnetComps: calling createRcNetCompsFromDbase() to get all components from 'process' table\n");
+#endif
   if (createRcNetCompsFromDbase (comps, num) < 0)
   {
     printf("Editor_converter::constructRcnetComps error 1\n");
     return -1;
   }
+
+#ifdef DEBUG
+  printf("constructRcnetComps: createRcNetCompsFromDbase() executed\n");
+#endif
 
   /*  if (listAllConfigs (configs, &numConfigFiles) < 0)
     return -1;
@@ -1654,6 +1723,11 @@ constructRcnetCompsWithConfig (char* config, rcNetComp** comps, int* num, Config
 {
   int  i, j;
 
+#ifdef DEBUG
+  printf("constructRcnetCompsWithConfig reached\n");
+#endif
+
+  
   /* sergey: get all components information from 'process' table */
   if (createRcNetCompsFromDbase (comps, num) < 0)
   {
@@ -1675,34 +1749,30 @@ constructRcnetCompsWithConfig (char* config, rcNetComp** comps, int* num, Config
 
 
 #ifdef DEBUG
-  printf("----- config table: first name >%s<\n",cinfos[0]->comp_name);
+  printf("constructRcnetCompsWithConfig ----- config table: first name >%s<\n",cinfos[0]->comp_name);
 #endif
-
-  /*sergey: IMPORTANT CHANGE:
-            replace info obtained in 'createRcNetCompsFromDbase' from 'process' table,
-            by the info from 'config' (like type, etc), and update 'process' table */
-  
-  /* TO DO: make sure that 'constructRcnetComps' calls which does not have that correction
-	 do not create any problems; clicking 'Save' updates 'process' table with new settings .. */
-
-
 
   
   /* NOTE: if called from runcontrol, 'setCompInuseField(daq->comp_name, 0)' sets 'inuse' field in 'process' table to 0,
       after that 'netComponent::configure' will try to connect until connection works, it allows
-      to make sure component has been started; WE DO NOT DO IT IF RUNNING codaedit program, it is only for runcontrol !!!
+      to make sure component has been started;
+     WE DO NOT DO IT IF RUNNING standalone codaedit program, otherwise it will interfere with daq who rely on  'inuse' field !!!
   */
-  //if(main_is_codaedit!=1)
+  
+  if(main_is_codaedit!=1)
   {
     for(i = 0; i < *num_cinfo; i++) /* loop over all components from 'config' table */
     {
       for(j = 0; j < *num; j++) /* loop over all components retrieved from 'process' table */
       {
-        daqComp *daq = &(comps[j]->daq); //from 'process' table, it has both 'type' and 'type0', 'cmd' and 'cmd0'
+        daqComp *daq = &(comps[j]->daq);
+
+#ifdef DEBUG
+	printf("constructRcnetCompsWithConfig: cinfos[i]->comp_name=%s, cinfos[i]->comp_cmd=%s\n",cinfos[i]->comp_name,cinfos[i]->comp_cmd);
+#endif
 	
-        if(!strcmp(daq->comp_name,cinfos[i]->comp_name))
+        if(!strcmp(daq->comp_name, cinfos[i]->comp_name))
         {
-          //printf("+++++ from PROCESS table: name >%s<, cmd >%s<, cmd0 >%s<, type >%d<, type0 >%d<\n",daq->comp_name,daq->boot_string,daq->cmd0,daq->type,daq->type0);some not defined
           setCompInuseField(daq->comp_name, 0);
         }
         else
@@ -1714,34 +1784,16 @@ constructRcnetCompsWithConfig (char* config, rcNetComp** comps, int* num, Config
   }
 
 
-  
+  /*sergey: IMPORTANT CHANGE: updateCompAuxInfo() replaces info obtained in 'createRcNetCompsFromDbase' from 'process' table,
+                              by the info from 'config' (like type, etc), and update 'process' table */
+
   for(j = 0; j< *num; j++)
   {
     daqComp *daq = &(comps[j]->daq); //from 'process' table, it has both 'type' and 'type0', 'cmd' and 'cmd0'
     
     updateCompAuxInfo(cinfos, *num_cinfo, comps[j]);
 
-    /* update 'daq->type' in according to config info, if specified */
-    if(daq->code[2]==NULL)
-    {
-      ;
-      //printf("constructRcnetCompsWithConfig: TYPE NOT SPECIFIED IN CONFIG TABLE - DO NOTHING\n");
-    }
-    else
-    {
-#ifdef DEBUG
-      printf("constructRcnetCompsWithConfig: CURRENT daq->type = %d\n",daq->type);
-#endif
-      if( !strncmp(daq->code[2],"TSROC",5) )    daq->type = CODA_TSROC;
-      else if( !strncmp(daq->code[2],"TS",2) )  daq->type = CODA_TRIG;
-      else if( !strncmp(daq->code[2],"ROC",3) ) daq->type = CODA_ROC;
-#ifdef DEBUG
-      printf("constructRcnetCompsWithConfig: SET daq->type = %d\n",daq->type);
-#endif
-    }
-
-
-    /*update 'process' table with components info from currently used 'config' */
+    /*update 'process' table with components info from currently used 'config'*/
     for(i=0; i<*num_cinfo; i++)
     {
       if(strcmp(daq->comp_name, cinfos[i]->comp_name)==0)
@@ -1758,8 +1810,7 @@ constructRcnetCompsWithConfig (char* config, rcNetComp** comps, int* num, Config
   }
 
 
-
-#if 0 //does not help ...
+#if 0 //seems do not need it
   /* sergey: get component information from 'process' table SECOND time, since we just updated it*/
   if (createRcNetCompsFromDbase (comps, num) < 0)
   {

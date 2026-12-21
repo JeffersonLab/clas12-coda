@@ -52,8 +52,30 @@
  *	  
  */
 
+/*TODO
+
+    removeConfigTable:
+
+        listAllConfigs(configs, &num) allocates configs[0..num-1], which are never free()d.
+
+    compInConfigTables: listAllConfigs(configs, &num) allocates configs[0..num-1], which are never free()d on any return path.
+
+    insertValToOptionTable: sprintf (valString, "values ('%s', '')", name, value); passes an extra unused value argument.
+
+    selectConfigTable: calloc ((strlen(config) + 1),sizeof(config)) uses sizeof(config) (pointer size, 8 bytes on 64-bit) instead of sizeof(char).
+
+    databaseIsOpen: When reconnecting after dbCheckConnection(mysql) == NULL, it reconnects using getenv("EXPID") instead of
+    dbasename—if selectDatabase() selected a different DB, calling mysql_select_db(mysql, dbasename) after reconnecting keeps the active DB consistent.
+
+    retrieveDaqCompFromProcTable: If daq->cmd0 is already allocated when passed in, daq->cmd0 = NULL; overwrites it without free()ing;
+    and if row[4]/row[5] could ever be NULL, guard before strsave/compTypeInt.
+ */
+
+
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
 #include <mysql.h>
 
 #include <assert.h>
@@ -65,7 +87,7 @@
 
 #include "libdb.h"
 
-//#define _CODA_DEBUG
+#define _CODA_DEBUG
 
 #define PRIORITY_TABLE_NAME "priority"
 #define RUNTYPE_TABLE_NAME  "runTypes"
@@ -146,7 +168,7 @@ configName (char* fullname)
   }
   *q = '\0';
 
-  p = (char *)malloc ((strlen (temp) + 1)*sizeof(char));
+  p = (char *)calloc ((strlen (temp) + 1),sizeof(char));
   strcpy (p, temp);
   return p;
 }
@@ -313,7 +335,7 @@ listAllDatabases (char* dbase[], int* num)
 
   while ((row = mysql_fetch_row (res)))
   {
-    dbase[i] = (char *)malloc ((strlen (row[0]) + 1)*sizeof(char));
+    dbase[i] = (char *)calloc ((strlen (row[0]) + 1),sizeof(char));
     strcpy (dbase[i], row[0]);
     i++;
   }
@@ -336,7 +358,7 @@ selectDatabase (char *name)
   status = mysql_select_db(mysql, name);
   if (status >= 0)
   {
-    dbasename = (char *)malloc ((strlen (name) + 1)*sizeof (char));
+    dbasename = (char *)calloc ((strlen (name) + 1),sizeof (char));
     strcpy (dbasename, name);
   }
   if (dbasename) {
@@ -888,7 +910,7 @@ listAllTables (char* tables[], int* num)
 
     while ((row = mysql_fetch_row (res)))
     {
-      tables[i] = (char *)malloc ((strlen (row[0]) + 1)*sizeof (char));
+      tables[i] = (char *)calloc ((strlen (row[0]) + 1),sizeof (char));
       strcpy (tables[i], row[0]);
       i++;
     }
@@ -939,7 +961,7 @@ listAllConfigs (char* configs[], int* num)
     i = 0;
     while ((row = mysql_fetch_row (res)))
     {
-      configs[i] = (char *)malloc ((strlen (row[0]) + 1) * sizeof (char));
+      configs[i] = (char *)calloc ((strlen (row[0]) + 1) , sizeof (char));
       strcpy (configs[i], row[0]);
       i++;
     }
@@ -1186,12 +1208,13 @@ removeConfigTable (char* config)
         if (mysql_query (mysql, queryString) != 0)
         {
 #ifdef _CODA_DEBUG
-          printf ("Cannot update %s to runtype: %s\n", mysql_error(mysql));
+          printf ("Cannot update %s to runtype: %s\n", config, mysql_error(mysql));
 #endif
         }
       }
-	}
+    }
   }
+  
   return(0);
 }
 
@@ -1435,14 +1458,17 @@ insertDaqCompToProcTable (daqComp* comp)
 
   if (databaseSelected ()) {
     sprintf (queryString, "insert into %s\n", PROCESS_TABLE_NAME);
-    if (comp->boot_string != 0)
+
+
+    /*
+    if (comp->cmd != 0) //CMD
     {
 #ifdef _CODA_DEBUG
       printf("1: TYPE=%d\n",comp->type);fflush(stdout);
       printf("1: TYPE0=%d\n",comp->type0);fflush(stdout);  //crash
 #endif
       sprintf (valString, "values ('%s',%d,'%s','%s','%s',0,'dormant',0,'no','%s','%s')",
-	       comp->comp_name, comp->id_num, comp->boot_string, 
+	       comp->comp_name, comp->id_num, comp->cmd,   //CND 
 	       compTypeString [comp->type], comp->node_name,
 	       comp->cmd0,compTypeString [comp->type0]);
     }
@@ -1451,11 +1477,28 @@ insertDaqCompToProcTable (daqComp* comp)
 #ifdef _CODA_DEBUG
       printf("2: TYPE=%d, TYPE0=%d\n",comp->type,comp->type0);fflush(stdout);
 #endif
-      sprintf (valString, "values ('%s',%d,'','%s','%s',0,'dormant',0,'no','no'.'','%s')",
+      sprintf (valString, "values ('%s',%d,'','%s','%s',0,'dormant',0,'no','no','','%s')",
 	       comp->comp_name, comp->id_num, 
 	       compTypeString [comp->type], comp->node_name,
 	       compTypeString [comp->type0]);
     }
+    */
+    if (comp->cmd != 0)
+    {
+      sprintf (valString, "values ('%s',%d,'%s','%s','%s',0,'dormant',0,'no','%s','%s')",
+               comp->comp_name, comp->id_num, comp->cmd,
+               compTypeString[comp->type], comp->node_name,
+               comp->cmd0 ? comp->cmd0 : "", compTypeString[comp->type0]);
+    }
+    else
+    {
+      sprintf (valString, "values ('%s',%d,'','%s','%s',0,'dormant',0,'no','%s','%s')",
+               comp->comp_name, comp->id_num,
+               compTypeString[comp->type], comp->node_name,
+               comp->cmd0 ? comp->cmd0 : "", compTypeString[comp->type0]);
+    }
+
+    
     strcat (queryString, valString);
 #ifdef _CODA_DEBUG
     printf("insertDaqCompToProcTable queryString: %s\n",queryString);
@@ -1479,10 +1522,10 @@ updateDaqCompToProcTable (daqComp* comp)
 
   if (databaseSelected ())
   {
-    if (comp->boot_string != 0)
+    if (comp->cmd != 0)    //CMD
     { 
       sprintf (queryString, "UPDATE %s set `id` = %d, `cmd` = '%s', `type` = '%s', `host` = '%s' where `name` = '%s'", 
-	       PROCESS_TABLE_NAME, comp->id_num, comp->boot_string, 
+	       PROCESS_TABLE_NAME, comp->id_num, comp->cmd,     //CMD
 	       compTypeString [comp->type], comp->node_name,
 	       comp->comp_name);
     }
@@ -1541,42 +1584,51 @@ retrieveDaqCompFromProcTable (daqComp* daq)
   if (mysql_query (mysql, queryString) != 0)
   {
 #ifdef _CODA_DEBUG
-    printf ("Get name %s from process table error: %s\n", name, mysql_error(mysql));
+    printf ("Editor_database::retrieveDaqCompFromProcTable: Get name %s from process table error: %s\n", name, mysql_error(mysql));
 #endif
     sprintf (errmsg, "Get name %s  from process table failed: %s", name, mysql_error(mysql));
     pop_error_message (errmsg, sw_geometry.draw_area);
-    return -1;
+    return(-1);
   }
   res = mysql_store_result (mysql);
   if (!res)
   {
 #ifdef _CODA_DEBUG
-    printf ("Query get name %s from process table error: %s\n", name, mysql_error(mysql));
+    printf ("Editor_database::retrieveDaqCompFromProcTable: Query get name %s from process table error: %s\n", name, mysql_error(mysql));
 #endif
     sprintf (errmsg, "Query get name %s from process table failed: %s", name, mysql_error(mysql));
     pop_error_message (errmsg, sw_geometry.draw_area);
-    return -1;
+    return(-1);
   }
-
-
-
+  else
+  {
+    my_ulonglong num_rows = mysql_num_rows(res);
+#ifdef _CODA_DEBUG
+    printf("Editor_database::retrieveDaqCompFromProcTable: Number of rows: %llu\n", num_rows);
+#endif
+    return(0);
+  }
+    
+  //default value in case if nothing in 'mysql_fetch_row'
+  daq->cmd0 = (char *)NULL;
+  daq->type0 = 0;
+  
   while ((row = mysql_fetch_row (res)))
   {
 #ifdef _CODA_DEBUG
-    printf ("Got following: id=%s, cmd=%s, type=%s, host=%s, cmd0=%s, type=%s\n",row[0], row[1], row[2], row[3], row[4], row[5]);
+    printf ("Editor_database::retrieveDaqCompFromProcTable: Got following: id=%s, cmd=%s, type=%s, host=%s, cmd0=%s, type=%s\n",row[0], row[1], row[2], row[3], row[4], row[5]);
 #endif
 
     daq->cmd0 = strsave(row[4]);
     daq->type0 = compTypeInt(row[5]);
-
-    //daq->type0 = 1; /*???was test???*/
 
 #ifdef _CODA_DEBUG
     printf("Editor_database::retrieveDaqCompFromProcTable: daq->cmd0 = %s, daq->type0 = %d\n",daq->cmd0,daq->type0);
 #endif
   }
   mysql_free_result (res);
-  
+
+  return(1);
 }
 /*sergey*/
 
@@ -1607,12 +1659,12 @@ setCompInuseField(char *compname, int portnum)
       printf("queryString >%s<\n",queryString);
       return(-1);
     }
-#ifdef _CODA_DEBUG
+    //#ifdef _CODA_DEBUG
     else
     {
-      printf ("setCompInuseField: setting %s component as inused in process table\n", compname);
+      printf ("setCompInuseField: setting %s component 'inuse' field in process table to %d\n", compname, portnum);
     }
-#endif
+    //#endif
 
     return(0);
   }
@@ -1639,7 +1691,7 @@ selectConfigTable (char* config)
     free (runType);
     runType = 0;
   }
-  runType = (char *)malloc ((strlen(config) + 1)*sizeof(config));
+  runType = (char *)calloc ((strlen(config) + 1),sizeof(config));
   strcpy (runType, config);
   return 0;
 }
@@ -1677,6 +1729,10 @@ createRcNetCompsFromDbase (rcNetComp** comp, int *num)
   MYSQL_ROW row;
   char      errmsg[256];
 
+#ifdef _CODA_DEBUG
+  printf("createRcNetCompsFromDbase reached\n");
+#endif
+  
   *num = 0;
 
   if (!databaseIsOpen ())
@@ -1712,6 +1768,7 @@ createRcNetCompsFromDbase (rcNetComp** comp, int *num)
     pop_error_message (errmsg, sw_geometry.draw_area);
     return -1;
   }
+  
   i = 0;
   while ((row = mysql_fetch_row (res)))
   {
@@ -1772,7 +1829,12 @@ updateProcessTableFromConfigTable(char* config)
 #ifdef _CODA_DEBUG
     printf("updateProcessTableFromConfigTable: ncol=%d\n",ncol);
 #endif
+    
     i = 0;
+
+
+
+#if 0
     while ((row = mysql_fetch_row (res)))
     {
       daqComp daq;
@@ -1819,7 +1881,7 @@ updateProcessTableFromConfigTable(char* config)
           /*********************************************************/
 	  /*update whatever needed by information from config table*/
 	  
-          if(ncol>8 && row[8]!=NULL) //boot_script
+          if (ncol > 8 && row[8] != NULL && row[8][0] != '\0')//cmd
 	  {
 	    sprintf (queryString, "UPDATE %s SET `cmd` = '%s' where `name` = '%s'", PROCESS_TABLE_NAME, row[8], daq.comp_name);
 #ifdef _CODA_DEBUG
@@ -1832,8 +1894,22 @@ updateProcessTableFromConfigTable(char* config)
               return(-1);
 	     }
 	  }
+          else if (ncol1 > 9 && row1[9] != NULL && row1[9][0] != '\0')
+          {
+            sprintf(queryString, "UPDATE %s SET `cmd` = '%s' WHERE `name` = '%s'", PROCESS_TABLE_NAME, row1[9], daq.comp_name);
+#ifdef _CODA_DEBUG
+ 	    printf("QUERY >%s<\n",queryString);
+#endif
+            if (mysql_query (mysql, queryString) != 0)
+            {
+              printf("updateProcessTableFromConfigTable: ERROR updating 'boot_script' in 'process': %s\n", mysql_error(mysql));
+	      printf("QUERY >%s<\n",queryString);
+              return(-1);
+	     }
+          }
 	  
-          if(ncol>9 && row[9]!=NULL) //type
+	  
+          if (ncol > 9 && row[9] != NULL && row[9][0] != '\0') //type
 	  {
 	    sprintf (queryString, "UPDATE %s SET `type` = '%s' where `name` = '%s'", PROCESS_TABLE_NAME, row[9], daq.comp_name);
 #ifdef _CODA_DEBUG
@@ -1845,16 +1921,73 @@ updateProcessTableFromConfigTable(char* config)
  	      printf("QUERY >%s<\n",queryString);
               return(-1);
             }
-	  }
-	  
-	  
+	  } 
 	}
       }  
-
     }
-    
     mysql_free_result (res);
     mysql_free_result (res1);
+#endif
+
+    
+    while ((row = mysql_fetch_row (res)))
+    {
+      char *comp_name = strsave(row[0]);
+      res1 = 0;
+
+      sprintf (queryString, "SELECT * from %s WHERE name='%s'", PROCESS_TABLE_NAME, comp_name);
+      if (mysql_query (mysql, queryString) != 0)
+      {
+        printf("updateProcessTableFromConfigTable: get all from %s table error: %s\n", PROCESS_TABLE_NAME, mysql_error(mysql));
+        free(comp_name);
+        mysql_free_result(res);
+        return(-1);
+      }
+      res1 = mysql_store_result (mysql);
+      if (!res1)
+      {
+        printf ("updateProcessTableFromConfigTable: Query get all from %s table error: %s\n", PROCESS_TABLE_NAME, mysql_error(mysql));
+        free(comp_name);
+        mysql_free_result(res);
+        return(-1);
+      }
+      nrow1 = mysql_num_rows(res1);
+      ncol1 = mysql_num_fields(res1);
+      if (nrow1 == 1 && (row1 = mysql_fetch_row (res1)))
+      {
+        /*********************************************************/
+	/*update whatever needed by information from config table*/
+        if (ncol > 8 && row[8] != NULL && row[8][0] != '\0')
+        {
+          sprintf (queryString, "UPDATE %s SET `cmd` = '%s' where `name` = '%s'", PROCESS_TABLE_NAME, row[8], comp_name);
+          if (mysql_query (mysql, queryString) != 0) { /* free comp_name, res1, res; return -1 */ }
+        }
+        else if (ncol1 > 9 && row1[9] != NULL && row1[9][0] != '\0')
+        {
+          sprintf(queryString, "UPDATE %s SET `cmd` = '%s' WHERE `name` = '%s'", PROCESS_TABLE_NAME, row1[9], comp_name);
+          if (mysql_query (mysql, queryString) != 0) { /* free comp_name, res1, res; return -1 */ }
+        }
+
+        if (ncol > 9 && row[9] != NULL && row[9][0] != '\0')
+        {
+          sprintf (queryString, "UPDATE %s SET `type` = '%s' where `name` = '%s'", PROCESS_TABLE_NAME, row[9], comp_name);
+          if (mysql_query (mysql, queryString) != 0) { /* free comp_name, res1, res; return -1 */ }
+        }
+        else if (ncol1 > 10 && row1[10] != NULL && row1[10][0] != '\0')
+        {
+          sprintf (queryString, "UPDATE %s SET `type` = '%s' where `name` = '%s'", PROCESS_TABLE_NAME, row1[10], comp_name);
+          if (mysql_query (mysql, queryString) != 0) { /* free comp_name, res1, res; return -1 */ }
+        }
+      }
+
+      mysql_free_result(res1);
+      free(comp_name);
+    }
+    mysql_free_result (res);
+
+
+
+
   }
 
   return(0);
@@ -1875,6 +2008,10 @@ retrieveConfigInfoFromDbase (char* config, ConfigInfo** cinfo, int* num)
   int  i = 0, j = 0;
   char errmsg[256];
   int ncol;
+
+#ifdef _CODA_DEBUG
+  printf("retrieveConfigInfoFromDbase reached\n");
+#endif
 
   *num = 0;
 
@@ -2185,15 +2322,15 @@ getAllOptionInfos (char* config, char*** names, char*** values)
   
   if (i > 0)
   {
-    tnames = (char **)malloc (i*sizeof (char *));
-    tvalues = (char **)malloc (i*sizeof (char *));
+    tnames = (char **)calloc (i,sizeof (char *));
+    tvalues = (char **)calloc (i,sizeof (char *));
     
     j = 0;
     while ((row = mysql_fetch_row (res)))
     {
-      tnames[j] = (char *)malloc((strlen(row[0]) + 1)*sizeof (char));
+      tnames[j] = (char *)calloc((strlen(row[0]) + 1),sizeof (char));
       strcpy (tnames[j], row[0]);
-      tvalues[j] = (char *)malloc((strlen(row[1]) + 1)*sizeof (char));
+      tvalues[j] = (char *)calloc((strlen(row[1]) + 1),sizeof (char));
       strcpy (tvalues[j], row[1]);
       j++;
 #ifdef _CODA_DEBUG
@@ -2261,3 +2398,5 @@ compInConfigTables (char* name)
 
   return(0);
 }
+
+

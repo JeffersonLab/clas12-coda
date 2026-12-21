@@ -98,6 +98,8 @@
 #include "./xpm_icon/stone.xpm"
 #include "XcodaXpm_codaedit.h"
 
+#define _CODA_DEBUG
+
 SwGeometry sw_geometry;
 XpointerPosition xp_pos;
 XGC              xgc;
@@ -822,14 +824,14 @@ static void XcodaEditorInitGraph(Widget w)
   coda_graph.previous_action = NORMAL_ACTION;
   coda_graph.last_button_time = 0;
   coda_graph.double_click_interval = 250;
-  coda_graph.comp_list_head = (compList *)malloc(1*sizeof(compList));
-  coda_graph.comp_list_tail = (compList *)malloc(1*sizeof(compList));
+  coda_graph.comp_list_head = (compList *)calloc(1,sizeof(compList));
+  coda_graph.comp_list_tail = (compList *)calloc(1,sizeof(compList));
   coda_graph.comp_list_head->next = coda_graph.comp_list_tail;
   coda_graph.comp_list_head->previous = (compList *)NULL;
   coda_graph.comp_list_tail->next = (compList *)NULL;
   coda_graph.comp_list_tail->previous = coda_graph.comp_list_head;
-  coda_graph.arc_list_head = (arcList *)malloc(1*sizeof(arcList));
-  coda_graph.arc_list_tail = (arcList *)malloc(1*sizeof(arcList));
+  coda_graph.arc_list_head = (arcList *)calloc(1,sizeof(arcList));
+  coda_graph.arc_list_tail = (arcList *)calloc(1,sizeof(arcList));
   coda_graph.arc_list_head->previous = (arcList *)NULL;
   coda_graph.arc_list_head->next = coda_graph.arc_list_tail;
   coda_graph.arc_list_tail->previous = coda_graph.arc_list_head;
@@ -2666,7 +2668,7 @@ static Arc* newArcConnectingComps (comp0, comp1)
 {
   Arc *new_arc;
 
-  new_arc = (Arc *)malloc(sizeof(Arc));
+  new_arc = (Arc *)calloc(1,sizeof(Arc));
   if(new_arc == NULL){
     fprintf(stderr,"Cannot allocate memory for new Arc.\n");
     exit(1);
@@ -2704,7 +2706,7 @@ static Arc* newArcConnectingPorts (from_port, to_port)
 {
   Arc* new_arc;
 
-  new_arc = (Arc *)malloc(sizeof(Arc));
+  new_arc = (Arc *)calloc(1,sizeof(Arc));
   if(new_arc == NULL){
     fprintf(stderr,"Cannot allocate memory for new Arc.\n");
     exit(1);
@@ -3254,8 +3256,7 @@ static drawComp* newDrawComp (drawComp* q,
   printf("newDrawComp: q->comp.type0 = %d, q->comp.cmd0 = %s\n",q->comp.type0,q->comp.cmd0);
 #endif
   
-  //sergey qq = (drawComp *)malloc(1*sizeof(drawComp));
-  qq = (drawComp *)calloc(1, sizeof(drawComp)); // to make sure all elements are defined
+  qq = (drawComp *)calloc(1, sizeof(drawComp));
   if (!qq) return NULL;
   
   qq->draw_original = q->draw_original;
@@ -3279,7 +3280,7 @@ static drawComp* newDrawComp (drawComp* q,
   qq->comp.node_name = (char *)NULL;
   qq->comp.id_num = -1;
   qq->comp.status = 0;
-  qq->comp.boot_string = (char *)NULL;
+  qq->comp.cmd = (char *)NULL;    //CMD
   qq->comp.code[0] = (char *)NULL;
   qq->comp.code[1] = (char *)NULL;
   qq->comp.code[2] = (char *)NULL;
@@ -3320,7 +3321,7 @@ static drawComp* createDrawComp (XcodaEditorGraph* graph, int type)
   printf("createDrawComp reached\n");
 #endif
 
-  q = (drawComp *)malloc(1*sizeof(drawComp));
+  q = (drawComp *)calloc(1,sizeof(drawComp));
   
   q->draw_original = draw_original;
   q->draw_rubber_comp = draw_rubber_comp;
@@ -3386,8 +3387,8 @@ static drawComp* createDrawComp (XcodaEditorGraph* graph, int type)
   default:
     break;
   }
-  q->comp.type =   q->comp.type0; //sergey
-  q->comp.boot_string = strsave(q->comp.cmd0); //sergey
+  q->comp.type = q->comp.type0; //sergey
+  q->comp.cmd  = strsave(q->comp.cmd0); //sergey    //CMD
   
   graph->start_x = 0;
   graph->start_y = 0;
@@ -3410,7 +3411,7 @@ static drawComp* createDrawComp (XcodaEditorGraph* graph, int type)
   q->comp.code[0] = (char *)0;
   q->comp.code[1] = (char *)0;
   q->comp.code[2] = (char *)0;
-  //q->comp.boot_string = (char *)0; //sergey
+  //q->comp.cmd = (char *)0; //sergey    //CMD
   q->comp.id_num = -1;
 
 #ifdef _CODA_DEBUG
@@ -3426,20 +3427,18 @@ static drawComp* createDrawComp (XcodaEditorGraph* graph, int type)
  *     Create a new drawComp with type 'type' and default value*
  *     from an existing draw component 'comp'                  *
  **************************************************************/
-#if defined (__STDC__)
 static drawComp* dupDrawComp (int type, drawComp* comp)
-#else
-static drawComp* dupDrawComp (type, comp)
-     int type;
-     drawComp* comp;
-#endif
 {
   drawComp *ncomp;
   ipPort   *port, *old_port;
   int i = 0;
 
+#ifdef _CODA_DEBUG
+  printf("dupDrawComp reached\n");
+#endif
+  
 /* create ncomp node and add to comp_list */
-  ncomp = (drawComp *)malloc(1*sizeof(drawComp));
+  ncomp = (drawComp *)calloc(1,sizeof(drawComp));
   ncomp->draw_original = comp->draw_original;
   ncomp->draw_rubber_comp = comp->draw_rubber_comp;
   ncomp->high_light = comp->high_light;
@@ -3456,10 +3455,10 @@ static drawComp* dupDrawComp (type, comp)
   ncomp->comp.comp_name = (char *)NULL;
   ncomp->comp.node_name = strsave(comp->comp.node_name);
   ncomp->comp.id_num = comp->comp.id_num;
-  if (comp->comp.boot_string != 0)
-    ncomp->comp.boot_string = strsave(comp->comp.boot_string);
+  if (comp->comp.cmd != 0)    //CMD
+    ncomp->comp.cmd = strsave(comp->comp.cmd);    //CMD    //CMD
   else
-    ncomp->comp.boot_string = (char *)0;  
+    ncomp->comp.cmd = (char *)0;      //CMD
   ncomp->comp.status = 0;
   
   ncomp->comp.code[0] = (char *)0;
@@ -3479,7 +3478,8 @@ static drawComp* dupDrawComp (type, comp)
   ncomp->height = comp->height;
 
 /*init ip_port lists*/
-  for(i = 0;i < ncomp->num_ports; i++){
+  for(i = 0;i < ncomp->num_ports; i++)
+  {
     port = &(ncomp->ip_port[i]);
     old_port = &(comp->ip_port[i]);
     port->index = i;
@@ -3504,6 +3504,10 @@ static drawComp* dupDrawComp (type, comp)
     port->write_name = old_port->write_name;
     port->move_name = old_port->move_name;
   }
+#ifdef _CODA_DEBUG
+  printf("dupDrawComp: ncomp->comp.cmd=%s\n",ncomp->comp.cmd);
+#endif
+
   return ncomp;
 }
 
@@ -3996,7 +4000,7 @@ Arc **XcodaEditorGetFromArcs(graph, port, num)
       i++;
   }
   if(i != 0){
-    list = (Arc **)malloc(i*sizeof(Arc *));
+    list = (Arc **)calloc(i,sizeof(Arc *));
     *num = i;
     i = 0;
     for(p=graph->arc_list_head->next; p!=graph->arc_list_tail;p=p->next){
@@ -4040,7 +4044,7 @@ Arc **XcodaEditorGetToArcs(graph, port, num)
   }
   
   if(i != 0){
-    list = (Arc **)malloc(i*sizeof(Arc *));
+    list = (Arc **)calloc(i,sizeof(Arc *));
     *num = i;
     i = 0;
     for(p=graph->arc_list_head->next; p!=graph->arc_list_tail;p=p->next){
@@ -4095,7 +4099,7 @@ char **XcodaEditorCompGetAllInputs(graph, comp, num_inputs)
     return (char **)NULL;
   }
   *num_inputs = i;
-  inputs = (char **)malloc(i*sizeof(char *));
+  inputs = (char **)calloc(i,sizeof(char *));
   if(inputs == NULL){
     fprintf(stderr,"cannot allocate memory for inputs\n");
     exit(1);
@@ -4174,7 +4178,7 @@ char **XcodaEditorCompGetAllOutputs(graph, comp, num_outputs)
     return (char **)NULL;
   }
   *num_outputs = i;
-  outputs = (char **)malloc(i*sizeof(char *));
+  outputs = (char **)calloc(i,sizeof(char *));
   if(outputs == NULL)
   {
     fprintf(stderr,"cannot allocate memory for inputs\n");
@@ -4714,7 +4718,7 @@ void insertNodeToCompList(graph, p)
 {
   compList *q, *qq;
 
-  q = (compList *)malloc(1*sizeof(compList));
+  q = (compList *)calloc(1,sizeof(compList));
   if(q == NULL){
     fprintf(stderr,"Cannot allocate memory for insert comp to list\n");
     exit(1);
@@ -4789,7 +4793,7 @@ void insertArcToWholeArcList(graph, arc)
 {
   arcList *p,*q,*qq;
 
-  q = (arcList *)malloc(sizeof(arcList));
+  q = (arcList *)calloc(1,sizeof(arcList));
   if(q == NULL){
     fprintf(stderr,"Cannot allocate memory for arcList in insert arc routine\n");
     exit(1);
@@ -4814,14 +4818,8 @@ void insertArcToWholeArcList(graph, arc)
 }
 
 /*******remove an arc from graph arc list*************************/
-#if defined (__STDC__)
 void removeArcFromWholeArcList(XcodaEditorGraph* graph, 
 			       Arc* arc)
-#else
-void removeArcFromWholeArcList(graph, arc)
-     XcodaEditorGraph *graph;
-     Arc              *arc;
-#endif
 {
   arcList *p,*q,*qq;
 
@@ -4838,13 +4836,11 @@ void removeArcFromWholeArcList(graph, arc)
 }
 
 /*************Free resources associated with daqComp structure**************/
-#if defined (__STDC__)
 void free_daqcomp_res (daqComp* comp)
-#else
-void free_daqcomp_res (comp)
-     daqComp *comp;
-#endif
 {
+#ifdef _CODA_DEBUG
+  //printf("free_daqcomp_res reached\n");
+#endif  
 
   if (comp->comp_name){
     free (comp->comp_name);
@@ -4854,9 +4850,9 @@ void free_daqcomp_res (comp)
     free (comp->node_name);
     comp->node_name = (char *)0;
   }
-  if (comp->boot_string){
-    free (comp->boot_string);
-    comp->boot_string = (char *)0;
+  if (comp->cmd){    //CMD
+    free (comp->cmd);    //CMD
+    comp->cmd = (char *)0;    //CMD
   }
   if (comp->code[0]){
     free (comp->code[0]);
@@ -4873,13 +4869,7 @@ void free_daqcomp_res (comp)
 }
 
 /***********************free ipPorts resources************************/
-#if defined (__STDC__)
 void free_ipPort_res (ipPort* ports, int num_ports)      
-#else
-void free_ipPort_res (ports, num_ports)      
-     ipPort *ports;
-     int    num_ports;
-#endif
 {
   int i;
 

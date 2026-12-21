@@ -56,7 +56,7 @@
 #include "Editor_converter.h"
 
 
-#undef DEBUG
+//#define DEBUG
 
 Widget menu;
 static editorConfigSel  iconfigSel;
@@ -209,16 +209,21 @@ EditorSelectConfig (char *confn)
 				       daq_list, &num_comps,
 				       configs, &num_configs) == 0)
     {
-      XcodaEditorConstructGraphFromConfig(&coda_graph, daq_list, num_comps,
-					  configs, num_configs);
-      (*coda_graph.redisplay)(&coda_graph, sw_geometry.draw_area, 
-			      0);
+      
+      XcodaEditorConstructGraphFromConfig(&coda_graph, daq_list, num_comps, configs, num_configs);
+      (*coda_graph.redisplay)(&coda_graph, sw_geometry.draw_area, 0);
+
       /* free all resources */
       for (i = 0; i < num_comps; i++) freeRcNetComp (daq_list[i]);
       for (i = 0; i < num_configs; i++) freeConfigInfo (configs[i]);
+      
     }
   }
 }
+
+
+
+
 
 /*args: (Widget,XtPointer,XtPointer), see Intrinsic.h */
 

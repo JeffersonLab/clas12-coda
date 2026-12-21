@@ -255,7 +255,7 @@ XcodaAllocNearestColor(Display* dpy,
   int            mdist, close, d, status;
 
   dc = XCellsOfScreen (XDefaultScreenOfDisplay (dpy));
-  ctab = (XColor *)malloc (dc*sizeof(XColor));
+  ctab = (XColor *)calloc (dc,sizeof(XColor));
   if (ctab == NULL){
     fprintf(stderr,"Cannot allocate memory for XColor object\n");
     exit (1);

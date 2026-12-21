@@ -75,7 +75,7 @@ newDrawCompFromIcon (iconCompList* icon)
   ipPort* port;
   int     i = 0;
 
-  comp = (drawComp *)malloc(sizeof(drawComp));
+  comp = (drawComp *)calloc(1,sizeof(drawComp));
   if(comp == NULL)
   {
     fprintf(stderr,"cannot allocate memory for existing component!\n");
@@ -87,10 +87,10 @@ newDrawCompFromIcon (iconCompList* icon)
   comp->comp.node_name = strsave(icon->daq.node_name);
   comp->comp.id_num = icon->daq.id_num;
 
-  if (icon->daq.boot_string != 0) 
-    comp->comp.boot_string = strsave(icon->daq.boot_string);
+  if (icon->daq.cmd != 0)     //CMD
+    comp->comp.cmd = strsave(icon->daq.cmd);    //CMD    //CMD
   else
-    comp->comp.boot_string = 0;    
+    comp->comp.cmd = 0;        //CMD
 
   if(icon->daq.code[0] != NULL)
     comp->comp.code[0] = strsave(icon->daq.code[0]);
@@ -158,7 +158,7 @@ createIconInfoFromRcnetComp(rcNetComp* comp)
   iconCompList *p;
   int          i;
 
-  p = (iconCompList *)malloc(sizeof(iconCompList));
+  p = (iconCompList *)calloc(1,sizeof(iconCompList));
   if(p == NULL){
     fprintf(stderr,"cannot allocate memory for icon!\n");
     exit(1);
@@ -166,10 +166,10 @@ createIconInfoFromRcnetComp(rcNetComp* comp)
   daq = &(comp->daq);
   p->daq.comp_name = strsave(daq->comp_name);
   p->daq.node_name = strsave(daq->node_name);
-  if (daq->boot_string != 0)
-    p->daq.boot_string = strsave(daq->boot_string);
+  if (daq->cmd != 0)    //CMD
+    p->daq.cmd = strsave(daq->cmd);    //CMD    //CMD
   else
-    p->daq.boot_string = 0;    
+    p->daq.cmd = 0;        //CMD
 
   if(daq->code[0] != NULL)
     p->daq.code[0] = strsave(daq->code[0]);
@@ -190,7 +190,7 @@ createIconInfoFromRcnetComp(rcNetComp* comp)
   p->daq.type = daq->type;
   p->num_ports = comp->num_ports;
   if(p->num_ports != 0){
-    p->port_name = (char **)malloc((p->num_ports)*sizeof(char *));
+    p->port_name = (char **)calloc((p->num_ports),sizeof(char *));
     if(p->port_name == NULL){
       fprintf(stderr,"cannot allocate space for port_names!\n");
       exit(1);
@@ -217,7 +217,7 @@ createIconInfoFromDrawComp(drawComp* comp)
   iconCompList *p;
   int       i;
 
-  p = (iconCompList *)malloc(sizeof(iconCompList));
+  p = (iconCompList *)calloc(1,sizeof(iconCompList));
   if(p == NULL){
     fprintf(stderr,"Cannot allocate memory for icon information!\n");
     exit(1);
@@ -225,10 +225,10 @@ createIconInfoFromDrawComp(drawComp* comp)
   daq = &(comp->comp);
   p->daq.comp_name = strsave(daq->comp_name);
   p->daq.node_name = strsave(daq->node_name);
-  if (daq->boot_string != 0)
-    p->daq.boot_string = strsave(daq->boot_string);
+  if (daq->cmd != 0)    //CMD
+    p->daq.cmd = strsave(daq->cmd);    //CMD    //CMD
   else
-    p->daq.boot_string = 0;
+    p->daq.cmd = 0;    //CMD
 
   if(daq->code[0] != NULL)
     p->daq.code[0] = strsave(daq->code[0]);
@@ -249,7 +249,7 @@ createIconInfoFromDrawComp(drawComp* comp)
   p->daq.type = daq->type;
   p->num_ports = comp->num_ports;
   if(p->num_ports != 0){
-    p->port_name = (char **)malloc((p->num_ports)*sizeof(char *));
+    p->port_name = (char **)calloc((p->num_ports),sizeof(char *));
     for(i=0;i<p->num_ports;i++){
       port = &(comp->ip_port[i]);
       p->port_name[i] = strsave(port->ip_addr);
@@ -278,12 +278,12 @@ updateIconInfoFromDrawComp(iconCompList* p, drawComp* comp)
   if(p->daq.node_name != NULL)
     free(p->daq.node_name);
   p->daq.node_name = strsave(daq->node_name);
-  if(p->daq.boot_string != NULL) {
-    free(p->daq.boot_string);
-    p->daq.boot_string = 0;
+  if(p->daq.cmd != NULL) {    //CMD
+    free(p->daq.cmd);    //CMD
+    p->daq.cmd = 0;    //CMD
   }
-  if (daq->boot_string != 0)
-    p->daq.boot_string = strsave(daq->boot_string);
+  if (daq->cmd != 0)    //CMD
+    p->daq.cmd = strsave(daq->cmd);    //CMD    //CMD
 
   if(p->daq.code[0] != NULL)
     free(p->daq.code[0]);
@@ -318,7 +318,7 @@ updateIconInfoFromDrawComp(iconCompList* p, drawComp* comp)
   }
   p->num_ports = comp->num_ports;
   if(p->num_ports != 0){
-    p->port_name = (char **)malloc((p->num_ports)*sizeof(char *));
+    p->port_name = (char **)calloc((p->num_ports),sizeof(char *));
     for(i=0;i<p->num_ports;i++){
       port = &(comp->ip_port[i]);
       p->port_name[i] = strsave (port->ip_addr);
@@ -414,12 +414,12 @@ XcodaEditorIconBox(Widget parent)
   manager.icon_holder = rcl;
 
 /* setup icon component list */
-  icon_head = (iconCompList *)malloc(1*sizeof(iconCompList));
+  icon_head = (iconCompList *)calloc(1,sizeof(iconCompList));
   if(icon_head == NULL){
     fprintf(stderr,"Cannot allocate memory for icon list \n");
     exit(1);
   }
-  icon_tail = (iconCompList *)malloc(1*sizeof(iconCompList));
+  icon_tail = (iconCompList *)calloc(1,sizeof(iconCompList));
   if(icon_tail == NULL){
     fprintf(stderr,"Cannot allocate memory for icon list \n");
     exit(1);
@@ -629,8 +629,8 @@ delete_everyicons(void)
 	free(p->port_name);
       free(p->daq.comp_name);
       free(p->daq.node_name);
-      if (p->daq.boot_string)
-	free(p->daq.boot_string);
+      if (p->daq.cmd)    //CMD
+	free(p->daq.cmd);    //CMD
       if (p->daq.code[0])
 	free (p->daq.code[0]);
       if (p->daq.code[1])
@@ -745,9 +745,9 @@ updateInfoToIconList(drawComp* comp)
 	break;
     if (p != icon_tail){
       free (p->daq.node_name);
-      if (p->daq.boot_string != 0) {
-	free (p->daq.boot_string);
-	p->daq.boot_string = 0;
+      if (p->daq.cmd != 0) {    //CMD
+	free (p->daq.cmd);    //CMD
+	p->daq.cmd = 0;    //CMD
       }
 
       if (p->daq.code[0])
@@ -759,10 +759,10 @@ updateInfoToIconList(drawComp* comp)
 	
       p->daq.node_name = strsave (comp->comp.node_name);
       p->daq.id_num = comp->comp.id_num;
-      if (comp->comp.boot_string != 0)
-	p->daq.boot_string = strsave (comp->comp.boot_string);
+      if (comp->comp.cmd != 0)    //CMD
+	p->daq.cmd = strsave (comp->comp.cmd);       //CMD //CMD
       else
-	p->daq.boot_string = 0;
+	p->daq.cmd = 0;    //CMD
 
       if (comp->comp.code[0])
 	p->daq.code[0] = strsave (comp->comp.code[0]);
@@ -816,8 +816,8 @@ compressIconList(void)
       free(p->port_name);
       free(p->daq.comp_name);
       free(p->daq.node_name);
-      if (p->daq.boot_string)
-	free(p->daq.boot_string);
+      if (p->daq.cmd)    //CMD
+	free(p->daq.cmd);    //CMD
 
       if (p->daq.code[0])
 	free (p->daq.code[0]);

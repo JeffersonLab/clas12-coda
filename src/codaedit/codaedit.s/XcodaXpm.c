@@ -69,7 +69,7 @@ Pixmap XcodaCreatePixmapFromXpm(Widget parent,
     ac = 0;
   }    
   col_symbol[0].name = (char *)NULL;
-  col_symbol[0].value = (char *)malloc((strlen("LightBlue")+1)*sizeof(char));
+  col_symbol[0].value = (char *)calloc((strlen("LightBlue")+1),sizeof(char));
   strcpy(col_symbol[0].value,"LightBlue");
   col_symbol[0].pixel = parent_bg;
   
