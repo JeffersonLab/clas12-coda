@@ -1590,7 +1590,18 @@ updateCompAuxInfo(ConfigInfo** cinfo, int num_cinfo, rcNetComp* comp)
 	daq->code[2] = NULL;
       }
 
-      if(daq->code[3] != NULL)
+      /* if config table has a non-empty 'type' column, use it for daq->type and daq->code[3] (ROC/TS/TSROC) */
+      if(cinfo[i]->comp_type != NULL && !isEmptyLine(cinfo[i]->comp_type))
+      {
+        int cfg_type = compTypeInt(cinfo[i]->comp_type);
+        if(cfg_type == CODA_ROC || cfg_type == CODA_TRIG || cfg_type == CODA_TSROC)
+        {
+          if(daq->code[3] != NULL) free(daq->code[3]);
+          daq->code[3] = strsave(cinfo[i]->comp_type);
+          daq->type = cfg_type;
+        }
+      }
+      else if(daq->code[3] != NULL)
       {
 	/*sergey: update 'daq->type' in according to config info, if specified*/
 #ifdef DEBUG

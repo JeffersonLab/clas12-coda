@@ -1265,7 +1265,7 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   XtManageChild(sub_form6);  
 
 
-  /*Type (TS/ROC/TSROC)*/
+  /*Component Type*/
   XtSetArg(args[ac], XmNtopAttachment, XmATTACH_WIDGET); ac++;
   XtSetArg(args[ac], XmNtopWidget, sub_form6); ac++;
   XtSetArg(args[ac], XmNleftAttachment, XmATTACH_FORM); ac++;
@@ -1275,7 +1275,7 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   sub_form7 = XtCreateWidget("sub_form", xmFormWidgetClass,
 			     form, args, ac);
   ac = 0;
-  t = XmStringCreateSimple("Type (TS/ROC/TSROC):");
+  t = XmStringCreateSimple("Component Type:");
   XtSetArg(args[ac], XmNtopAttachment, XmATTACH_FORM); ac++;
   XtSetArg(args[ac], XmNbottomAttachment, XmATTACH_FORM); ac++;
   XtSetArg(args[ac], XmNleftAttachment, XmATTACH_FORM); ac++;
@@ -1472,125 +1472,103 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
 
     /*sergey: for CODA_ROC and CODA_TRIG suggests default readout lists,
       user can change it if necessary*/
-
-#ifdef _CODA_DEBUG
-    printf("444\n");fflush(stdout);
-#endif
-    if(comp->comp.code[0] == NULL)
     {
-#ifdef _CODA_DEBUG
-      printf("5\n");fflush(stdout);
-#endif
-      for(i=0; i<MAX_NUM_ROLS; i++) rols[i] = (char *) calloc(128,1);
-#ifdef _CODA_DEBUG
-      printf("6\n");fflush(stdout);
-#endif
+      char *def_class = "ROC";
       if(comp->comp.type == CODA_TRIG)
       {
-        res = getDefaultCodeFromDbase ("TS", rols);
+        def_class = "TS";
       }
-      else
+      else if(comp->comp.node_name != NULL)
       {
-
-	/*
-        res = getDefaultCodeFromDbase ("ROC", rols);
-	*/
-
-	/* distinguish ROC and VTP by name: VTP names ends on 'vtp' */
-        /* we can do it only if ROC name is set already (when component is selected from existing components menu) */
-
-        if(comp->comp.node_name != NULL)
-	{
-          int len;
-          char tmp[128];
-
-#ifdef _CODA_DEBUG
-          printf("ROC name 1 >%s<\n",comp->comp.node_name);
-#endif
-          /* get last 3 characters */
-          len = strlen(comp->comp.node_name);
-#ifdef _CODA_DEBUG
-          printf("len=%d\n",len);
-#endif
-          sprintf(tmp,"%s",comp->comp.node_name+(len-3));
-#ifdef _CODA_DEBUG
-          printf("tmp=>%s<\n",tmp);
-#endif
-
-          if(!strncmp(tmp,"vtp",3)) res = getDefaultCodeFromDbase ("VTP", rols);
-          else                      res = getDefaultCodeFromDbase ("ROC", rols);
-	}
-        else
-	{
-          res = getDefaultCodeFromDbase ("ROC", rols);
-	}
+        /* distinguish ROC and VTP by name: VTP names end on 'vtp' */
+        int len = strlen(comp->comp.node_name);
+        if(len >= 3 && !strncmp(comp->comp.node_name + (len - 3), "vtp", 3))
+          def_class = "VTP";
       }
+
 #ifdef _CODA_DEBUG
-      printf("7\n");fflush(stdout);
+      printf("444\n");fflush(stdout);
 #endif
+      if(comp->comp.code[0] == NULL)
+      {
+        for(i=0; i<MAX_NUM_ROLS; i++) rols[i] = (char *) calloc(128,1);
+        res = getDefaultCodeFromDbase (def_class, rols);
 
 #if 1
-      if(res==0)
-      {
-#ifdef _CODA_DEBUG
-	printf("--> rols[0] >%s< rols[1] >%s< rols[2] >%s< rols[3] >%s<\n",rols[0],rols[1],rols[2],rols[3]);
-#endif
-        /* handle legacy 3-field defaults where Type was in rols[2] */
-        if( (rols[3] == NULL || rols[3][0] == '\0') && rols[2] != NULL &&
-            ( !strcmp(rols[2],"TSROC") || !strcmp(rols[2],"TS") || !strcmp(rols[2],"ROC") ) )
+        if(res==0)
         {
-          if(rols[3]) free(rols[3]);
-          rols[3] = rols[2];
-          rols[2] = NULL;
-        }
-        for(i=0; i<MAX_NUM_ROLS; i++)
-          if(rols[i] != NULL) XmTextFieldSetString(atw.code_widget[i], rols[i]);
-      }
-#endif
-      //printf("8\n");fflush(stdout);
-      for(i=0; i<MAX_NUM_ROLS; i++) if(rols[i]) free(rols[i]);
-      //printf("9\n");fflush(stdout);
-    }
-
-
-
-
-
-
-    
-
-    /*sergey*/
-
-    /* handle legacy 3-field config where Type was in code[2] */
-    if( comp->comp.code[3] == NULL && comp->comp.code[2] != NULL &&
-        ( !strcmp(comp->comp.code[2],"TSROC") || !strcmp(comp->comp.code[2],"TS") || !strcmp(comp->comp.code[2],"ROC") ) )
-    {
-      comp->comp.code[3] = comp->comp.code[2];
-      comp->comp.code[2] = NULL;
-      XtVaSetValues(text_w6, XmNvalue, "", NULL);
-    }
-
-    t = XmStringCreateSimple("Type (TS/ROC/TSROC):");
-    ac = 0;
-    XtSetArg(args[ac], XmNlabelString, t); ac++;
-    XtSetValues (label_w7, args, ac);
-    XmStringFree(t);
 #ifdef _CODA_DEBUG
-    if(comp->comp.code[3] != NULL) printf("TS/ROC/etc: comp->comp.code[3] = >%s<\n",comp->comp.code[3]);fflush(stdout);
+          printf("--> rols[0] >%s< rols[1] >%s< rols[2] >%s< rols[3] >%s<\n",rols[0],rols[1],rols[2],rols[3]);
 #endif
-    if(comp->comp.code[3] != NULL)
-    {
-      if( (!strncmp(comp->comp.code[3],"TSROC",5)) || (!strncmp(comp->comp.code[3],"TS",2)) || (!strncmp(comp->comp.code[3],"ROC",3)) )
-      {
-        XmTextFieldSetString(text_w7, comp->comp.code[3]);
+          /* handle legacy 3-field defaults where Type was in rols[2] */
+          if( (rols[3] == NULL || rols[3][0] == '\0') && rols[2] != NULL &&
+              ( !strcmp(rols[2],"TSROC") || !strcmp(rols[2],"TS") || !strcmp(rols[2],"ROC") ) )
+          {
+            if(rols[3]) free(rols[3]);
+            rols[3] = rols[2];
+            rols[2] = NULL;
+          }
+          for(i=0; i<MAX_NUM_ROLS; i++)
+            if(rols[i] != NULL) XmTextFieldSetString(atw.code_widget[i], rols[i]);
+        }
+#endif
+        for(i=0; i<MAX_NUM_ROLS; i++) if(rols[i]) free(rols[i]);
       }
-      else
+
+      /*sergey*/
+
+      /* handle legacy 3-field config where Type was in code[2] */
+      if( comp->comp.code[3] == NULL && comp->comp.code[2] != NULL &&
+          ( !strcmp(comp->comp.code[2],"TSROC") || !strcmp(comp->comp.code[2],"TS") || !strcmp(comp->comp.code[2],"ROC") ) )
       {
-        comp->comp.code[3] = NULL;
-	XtVaSetValues(text_w7, XmNvalue, "", NULL);
+        comp->comp.code[3] = comp->comp.code[2];
+        comp->comp.code[2] = NULL;
+        XtVaSetValues(text_w6, XmNvalue, "", NULL);
       }
+
+      t = XmStringCreateSimple("Component Type:");
+      ac = 0;
+      XtSetArg(args[ac], XmNlabelString, t); ac++;
+      XtSetValues (label_w7, args, ac);
+      XmStringFree(t);
+#ifdef _CODA_DEBUG
+      if(comp->comp.code[3] != NULL) printf("TS/ROC/etc: comp->comp.code[3] = >%s<\n",comp->comp.code[3]);fflush(stdout);
+#endif
+      if(comp->comp.code[3] != NULL)
+      {
+        if( (!strncasecmp(comp->comp.code[3],"TSROC",5)) || (!strncasecmp(comp->comp.code[3],"TS",2)) || (!strncasecmp(comp->comp.code[3],"ROC",3)) )
+        {
+          XmTextFieldSetString(text_w7, comp->comp.code[3]);
+        }
+        else
+        {
+          free(comp->comp.code[3]);
+          comp->comp.code[3] = NULL;
+          XtVaSetValues(text_w7, XmNvalue, "", NULL);
+        }
+      }
+
+      /* if Component Type was not set from config table, fill it from defaults table */
+      if(comp->comp.code[0] != NULL && (comp->comp.code[3] == NULL || comp->comp.code[3][0] == '\0'))
+      {
+        for(i=0; i<MAX_NUM_ROLS; i++) rols[i] = (char *) calloc(128,1);
+        res = getDefaultCodeFromDbase (def_class, rols);
+        if(res==0)
+        {
+          if( (rols[3] == NULL || rols[3][0] == '\0') && rols[2] != NULL &&
+              ( !strcmp(rols[2],"TSROC") || !strcmp(rols[2],"TS") || !strcmp(rols[2],"ROC") ) )
+          {
+            if(rols[3]) free(rols[3]);
+            rols[3] = rols[2];
+            rols[2] = NULL;
+          }
+          if(rols[3] != NULL && rols[3][0] != '\0')
+            XmTextFieldSetString(text_w7, rols[3]);
+        }
+        for(i=0; i<MAX_NUM_ROLS; i++) if(rols[i]) free(rols[i]);
+      }
+      //else XmTextFieldSetString(text_w7, "ROC");
     }
-    //else XmTextFieldSetString(text_w7, "ROC");
     
     //comp->comp.type == CODA_TRIG
 
