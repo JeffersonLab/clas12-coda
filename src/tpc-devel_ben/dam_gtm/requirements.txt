@@ -1,7 +1,7 @@
 asn1crypto==0.24.0
 backcall==0.2.0
 #-e git+https://git.racf.bnl.gov/gitea/Instrumentation/bnl_daq_pyutils.git@cef4cbec79b4077d17c77969b97fe89bf60cdcf1#egg=bnl_daq_pyutils
-cryptography==2.1.4
+cryptography==50.0.0
 decorator==5.1.0
 enum34==1.1.6
 idna==2.6
