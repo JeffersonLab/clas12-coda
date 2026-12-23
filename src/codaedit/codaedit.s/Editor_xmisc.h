@@ -30,7 +30,7 @@ typedef struct _attr_widget {
   Widget    host_widget;
   Widget    id_widget;
   Widget    boot_widget;
-  Widget    code_widget[3];
+  Widget    code_widget[MAX_NUM_ROLS];
   Widget    ok_widget;
   Widget    cancel_widget;
   Widget    script_widget;

@@ -126,6 +126,18 @@ static char* compTypeString[] = {
   "UNKNOWN"
 };
 
+
+/*AI*/
+const char*
+compTypeStr(int type)
+{
+  if (type >= CODA_TRIG && type <= CODA_NONE)
+    return compTypeString[type];
+  return "UNKNOWN";
+}
+/*AI*/
+
+
 int
 compTypeInt(char* comp_type)
 {
@@ -1555,13 +1567,14 @@ updateDaqCompToProcTable (daqComp* comp)
 
 
 
-/*sergey*/
+/*sergey: PROBABLY SHOULD NEVER CALL IT !!!???*/
 int
 retrieveDaqCompFromProcTable (daqComp* daq)
 {
   char queryString [QUERY_LEN];
   MYSQL_RES *res = 0;
   MYSQL_ROW row;
+  my_ulonglong num_rows;
   char      errmsg[256];
   char *name = daq->comp_name;
 
@@ -1600,12 +1613,14 @@ retrieveDaqCompFromProcTable (daqComp* daq)
     pop_error_message (errmsg, sw_geometry.draw_area);
     return(-1);
   }
-  else
-  {
-    my_ulonglong num_rows = mysql_num_rows(res);
+
+  num_rows = mysql_num_rows(res);
 #ifdef _CODA_DEBUG
     printf("Editor_database::retrieveDaqCompFromProcTable: Number of rows: %llu\n", num_rows);
 #endif
+  if(num_rows != 1)
+  {
+    printf("Editor_database::retrieveDaqCompFromProcTable: Number of rows = %llu, component not in 'process' table\n", num_rows);
     return(0);
   }
     
@@ -2180,7 +2195,7 @@ retrieveConfigInfoFromDbase (char* config, ConfigInfo** cinfo, int* num)
 
 /*sergey*/
 int
-getDefaultCodeFromDbase (char* class, char *rols[3])
+getDefaultCodeFromDbase (char* class, char *rols[MAX_NUM_ROLS])
 {
   int i;
   char queryString[QUERY_LEN];
@@ -2188,7 +2203,7 @@ getDefaultCodeFromDbase (char* class, char *rols[3])
   MYSQL_ROW row;
   int num;
   char      errmsg[256];
-  char *r[3];
+  char *r[MAX_NUM_ROLS];
 
   if (!databaseIsOpen ()) return(-1);
 
@@ -2207,21 +2222,26 @@ getDefaultCodeFromDbase (char* class, char *rols[3])
 
 
 
+
+
+  
   /* 'defaults' table is optional, so if it does not exist, just return, no error message */
   res = mysql_store_result (mysql);
-  num = 0;
-  if(res)
-  {
-    num = mysql_num_rows(res);
-    /*printf("-------------------> num=%d\n",num);*/
-  }
-  mysql_free_result (res);
-  if(num != 1)
-  {
-    printf("Cannot find >%s< table, will not use default values to fill 'code' fields\n",DEFAULTS_TABLE_NAME);
-    return(-2);
-  }
 
+  num = mysql_num_rows(res);
+  if (num == 0)
+  {
+    //printf("Cannot find >%s< table, will not use default values to fill 'code' fields\n",DEFAULTS_TABLE_NAME);
+    mysql_free_result(res);
+    return (-2);
+  }
+  if (num != 1)
+  {
+    mysql_free_result(res);
+    sprintf(errmsg, "Query from %s table return %d rows, must be 1\n", DEFAULTS_TABLE_NAME, num);
+    pop_error_message(errmsg, sw_geometry.draw_area);
+    return (-1);
+  }
 
   sprintf (queryString, "SELECT * from %s where `class` = '%s'", DEFAULTS_TABLE_NAME, class);
   if (mysql_query (mysql, queryString) != 0)
@@ -2246,6 +2266,11 @@ getDefaultCodeFromDbase (char* class, char *rols[3])
   }
 
   num = mysql_num_rows(res);
+  if (num == 0)
+  {
+    mysql_free_result(res);
+    return (-2);
+  }
   if(num != 1)
   {
 #ifdef _CODA_DEBUG
@@ -2264,10 +2289,14 @@ getDefaultCodeFromDbase (char* class, char *rols[3])
 
   codeParser(r, row[1]);
 
-  for(i=0; i<3; i++) rols[i] = strsave(r[i]);
+  for(i=0; i<MAX_NUM_ROLS; i++)
+  {
+    if(rols[i]) free(rols[i]);
+    rols[i] = r[i];
+  }
 
 #ifdef _CODA_DEBUG
-  printf ("getDefaultCodeFromDbase: rols >%s< >%s< >%s<\n",rols[0], rols[1], rols[2]);
+  printf ("getDefaultCodeFromDbase: rols >%s< >%s< >%s< >%s<\n",rols[0], rols[1], rols[2], rols[3]);
 #endif
 
   mysql_free_result (res);

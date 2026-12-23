@@ -46,6 +46,11 @@ extern "C" {
 #endif
 
   
+/*AI*/
+extern const char* compTypeStr(int type);
+/*AI*/
+
+  
 int compTypeInt(char* comp_type);
 
 
@@ -394,7 +399,7 @@ extern int retrieveConfigInfoFromDbase (char* config, ConfigInfo** comp,
 
 
 /*sergey: get 'code' from 'defaults' table */
-extern int getDefaultCodeFromDbase (char* type, char *rols[3]);
+extern int getDefaultCodeFromDbase (char* type, char *rols[MAX_NUM_ROLS]);
 extern int getAllOptionInfos (char* config, char*** names, char*** values);
 
 

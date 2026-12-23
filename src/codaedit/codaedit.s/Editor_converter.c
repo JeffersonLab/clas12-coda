@@ -408,6 +408,11 @@ createDrawCompFromRcnetComp(XcodaEditorGraph* graph, rcNetComp* rc, ConfigInfo* 
     p->comp.code[2] = strsave(daq->code[2]);
   else
     p->comp.code[2] = (char *)NULL;
+
+  if(daq->code[3] != NULL)
+    p->comp.code[3] = strsave(daq->code[3]);
+  else
+    p->comp.code[3] = (char *)NULL;
   
   p->editable = 0;
 
@@ -534,9 +539,14 @@ createExtraDrawCompFromCinfo(XcodaEditorGraph* graph, ConfigInfo* cinfo, int typ
     p->comp.code[2] = strsave(cinfo->code[2]);
   else
     p->comp.code[2] = (char *)NULL;
+
+  if (cinfo->code[3])
+    p->comp.code[3] = strsave(cinfo->code[3]);
+  else
+    p->comp.code[3] = (char *)NULL;
   
 #ifdef DEBUG
-  printf("Editor_converter::createExtraDrawCompFromCinfo: code >%s< >%s< >%s<\n",p->comp.code[0],p->comp.code[1],p->comp.code[2]);
+  printf("Editor_converter::createExtraDrawCompFromCinfo: code >%s< >%s< >%s< >%s<\n",p->comp.code[0],p->comp.code[1],p->comp.code[2],p->comp.code[3]);
 #endif
 
   p->editable = 0;
@@ -708,6 +718,7 @@ ConfigInfo *newConfigInfo ()
   cinfo->code[0] = 0;
   cinfo->code[1] = 0;
   cinfo->code[2] = 0;
+  cinfo->code[3] = 0;
   cinfo->scripts = 0;
   cinfo->row = 0;
   cinfo->col = 0;
@@ -740,17 +751,21 @@ setConfigInfoType (ConfigInfo* cinfo, char* type)
 
 
 
-/*sergey: new function, it fills char[3] instead of ConfigInfo, so we can use parsing in other places;
+/*sergey: new function, it fills char[MAX_NUM_ROLS] instead of ConfigInfo, so we can use parsing in other places;
   it does allocates memory for rols[] */
 void
-codeParser(char *rols[3], char *code)
+codeParser(char *rols[MAX_NUM_ROLS], char *code)
 {
-  char c0[1024], c1[1024], c2[1024];
+  char c[MAX_NUM_ROLS][1024];
   char *p = code;
-  char *p0 = c0;
-  char *p1 = c1;
-  char *p2 = c2;
-  int len;
+  char *pc;
+  int i, len;
+
+  for (i = 0; i < MAX_NUM_ROLS; i++)
+    rols[i] = 0;
+
+  if (p == 0)
+    return;
 
   len = strlen(code);
   if(len>1024)
@@ -761,65 +776,32 @@ codeParser(char *rols[3], char *code)
 #ifdef DEBUG
   printf("codeParser: code >%s<, len=%d\n",code,len);
 #endif
-  /* initialize the code pointers */
-  rols[0] = 0;
-  rols[1] = 0;
-  rols[2] = 0;
 
-  if (p != 0)
+  for (i = 0; i < MAX_NUM_ROLS; i++)
   {
-    /* get first code */
     while (*p != '{' && *p != '\0')
       p++;
-    if (*p == '\0') 
-      return;
+    if (*p == '\0')
+      break;
 
     p++;
-    while (*p != '}')
+    pc = c[i];
+    while (*p != '}' && *p != '\0')
     {
-      *p0 = *p;
-      p0++; p++;
+      *pc = *p;
+      pc++; p++;
     }
-    *p0 = '\0';
-    if (!isEmptyLine (c0))
-      rols[0] = strsave (c0);
-    
-    p++;
-    /* get second code */
-    while (*p != '{' && *p != '\0')
-      p++;
+    *pc = '\0';
+    if (!isEmptyLine (c[i]))
+      rols[i] = strsave (c[i]);
+
     if (*p == '\0')
-      return;
-
+      break;
     p++;
-    while (*p != '}') {
-      *p1 = *p;
-      p1++; p++;
-    }
-    *p1 = '\0';
-    if (!isEmptyLine (c1))
-      rols[1] = strsave (c1);
-
-    p++;
-    /* get third code */
-    while (*p != '{' && *p != '\0')
-      p++;
-    if (*p == '\0')
-      return;
-
-    p++;
-    while (*p != '}') {
-      *p2 = *p;
-      p2++; p++;
-    }
-    *p2 = '\0';
-    p++;
-    if (!isEmptyLine (c2))
-      rols[2] = strsave (c2);
   }
 
 #ifdef DEBUG
-  printf("codeParser: >%s< >%s<\n",rols[0],rols[1]);
+  printf("codeParser: >%s< >%s< >%s< >%s<\n",rols[0],rols[1],rols[2],rols[3]);
 #endif
 }
 
@@ -830,6 +812,7 @@ setConfigInfoCode (ConfigInfo *cinfo, char *code)
   cinfo->code[0] = 0;
   cinfo->code[1] = 0;
   cinfo->code[2] = 0;
+  cinfo->code[3] = 0;
   codeParser((char **)&cinfo->code[0], code);
 }
 
@@ -1026,6 +1009,8 @@ freeConfigInfo (ConfigInfo* cinfo)
     free (cinfo->code[1]);
   if (cinfo->code[2])
     free (cinfo->code[2]);
+  if (cinfo->code[3])
+    free (cinfo->code[3]);
 
   if (cinfo->scripts)
     freeCodaScriptList (cinfo->scripts);
@@ -1052,6 +1037,7 @@ newRcNetComp (void)
   comp->daq.code[0] = 0;
   comp->daq.code[1] = 0;
   comp->daq.code[2] = 0;
+  comp->daq.code[3] = 0;
 
   comp->port_name = (char **)calloc(MAX_NUM_PORTS,sizeof(char *));
   comp->num_ports  = 0;
@@ -1292,7 +1278,7 @@ XcodaEditorWriteToConfig(char* config_name, XcodaEditorGraph* graph)
   drawComp *comp;
   compList *p;
   char     inputStr[2048], outputStr[2048], code[2048];
-  char     c[3][500];
+  char     c[MAX_NUM_ROLS][500];
   char     **inputs, **outputs;
   char     *nextComp;
   int      i, j, m, n, num_inputs, num_outputs;
@@ -1409,16 +1395,20 @@ XcodaEditorWriteToConfig(char* config_name, XcodaEditorGraph* graph)
 	  strcpy (outputStr, "");
 	}
 
-	if (daq->code[0]) sprintf (c[0], "{%s}", daq->code[0]);
-	else              sprintf (c[0], "");
+	{
+	  int last_code = -1;
+	  for (i = 0; i < MAXNUMROLS; i++)
+	    if (daq->code[i]) last_code = i;
 
-	if (daq->code[1]) sprintf (c[1], "{%s}", daq->code[1]);
-	else              sprintf (c[1], "");
-
-	if (daq->code[2]) sprintf (c[2], "{%s}", daq->code[2]);
-	else              sprintf (c[2], "");
-
-	sprintf (code, "%s %s %s", c[0], c[1], c[2]);
+	  code[0] = '\0';
+	  for (i = 0; i <= last_code; i++)
+	  {
+	    if (daq->code[i]) sprintf (c[i], "{%s}", daq->code[i]);
+	    else              sprintf (c[i], "{}");
+	    if (i > 0) strcat (code, " ");
+	    strcat (code, c[i]);
+	  }
+	}
 
 
 
@@ -1579,23 +1569,50 @@ updateCompAuxInfo(ConfigInfo** cinfo, int num_cinfo, rcNetComp* comp)
       }
 
       if(daq->code[2] != NULL) free(daq->code[2]);
+      daq->code[2] = NULL;
       if(cinfo[i]->code[2] != NULL)
       {
 	daq->code[2] = strsave(cinfo[i]->code[2]);
+      }
 
+      if(daq->code[3] != NULL) free(daq->code[3]);
+      daq->code[3] = NULL;
+
+      /* if config table has a non-empty 'type' column, use it for daq->type */
+      if(cinfo[i]->comp_type != NULL && !isEmptyLine(cinfo[i]->comp_type))
+      {
+        int cfg_type = compTypeInt(cinfo[i]->comp_type);
+        if(cfg_type != CODA_UNKNOWN)
+          daq->type = cfg_type;
+      }
+      else
+      {
+        /* migrate legacy 4-field code[3] or 3-field code[2] where Type was stored in 'code' */
+        char *legacy_type = cinfo[i]->code[3];
+        if(legacy_type == NULL &&
+           (daq->type == CODA_ROC || daq->type == CODA_TRIG || daq->type == CODA_TSROC) &&
+           daq->code[2] != NULL &&
+           (!strcmp(daq->code[2],"TSROC") || !strcmp(daq->code[2],"TS") || !strcmp(daq->code[2],"ROC")))
+        {
+          legacy_type = daq->code[2];
+          daq->code[2] = NULL; /* will be freed via legacy_type below if needed */
+        }
+
+        if(legacy_type != NULL)
+        {
 	/*sergey: update 'daq->type' in according to config info, if specified*/
 #ifdef DEBUG
         printf("updateCompAuxInfo: CURRENT daq->type = %d\n",daq->type);
 #endif
-        if( !strncmp(daq->code[2],"TSROC",5) )    daq->type = CODA_TSROC;
-        else if( !strncmp(daq->code[2],"TS",2) )  daq->type = CODA_TRIG;
-        else if( !strncmp(daq->code[2],"ROC",3) ) daq->type = CODA_ROC;
+          if( !strncmp(legacy_type,"TSROC",5) )    daq->type = CODA_TSROC;
+          else if( !strncmp(legacy_type,"TS",2) )  daq->type = CODA_TRIG;
+          else if( !strncmp(legacy_type,"ROC",3) ) daq->type = CODA_ROC;
 #ifdef DEBUG
         printf("updateCompAuxInfo: SET daq->type = %d\n",daq->type);
 #endif
-	/*sergey*/
+          if(legacy_type != cinfo[i]->code[3]) free(legacy_type);
+        }
       }
-
       
       /*sergey*/
       /*here daq->cmd came from process table, cinfo[i]->comp_cmd came from config table, we use the one from config (!?)*/

@@ -2147,25 +2147,32 @@ EndMovingNode(XcodaEditorGraph* graph,
     else
       (*q->unhigh_light)(q,xgc.dpy,XtWindow(sw_geometry.draw_area));
     return;
-  }      
+  }
+  
   /* first erase old arc, then draw new arc */
   k = 0;
-  for(i=0;i<q->num_ports;i++){
+  for(i=0;i<q->num_ports;i++)
+  {
     from_arcs = XcodaEditorGetFromArcs(graph,&(q->ip_port[i]),&num_from_arcs);
     for(j=0;j<num_from_arcs;j++)
       arcs[k++] = from_arcs[j];
+    
     to_arcs = XcodaEditorGetToArcs(graph,&(q->ip_port[i]),&num_to_arcs);
     for(j=0;j<num_to_arcs;j++)
       arcs[k++] = to_arcs[j];
   }
+  
   num_arcs = k;
   for(i=0;i<num_arcs;i++){
     (*arcs[i]->erase)(arcs[i], xgc.dpy, XtWindow(sw_geometry.draw_area));
   }
+
+  //AI: those two allocated 'q->num_ports' times in the loop above, but free'd only once here - memory leak
   if (num_from_arcs)
     free(from_arcs);
   if (num_to_arcs)
     free(to_arcs);
+  
   /* update all informations */
   q->x = xx;
   q->y = yy;
@@ -3284,6 +3291,7 @@ static drawComp* newDrawComp (drawComp* q,
   qq->comp.code[0] = (char *)NULL;
   qq->comp.code[1] = (char *)NULL;
   qq->comp.code[2] = (char *)NULL;
+  qq->comp.code[3] = (char *)NULL;
 
   qq->editable = 1;
   qq->selected = 0;
@@ -3411,6 +3419,7 @@ static drawComp* createDrawComp (XcodaEditorGraph* graph, int type)
   q->comp.code[0] = (char *)0;
   q->comp.code[1] = (char *)0;
   q->comp.code[2] = (char *)0;
+  q->comp.code[3] = (char *)0;
   //q->comp.cmd = (char *)0; //sergey    //CMD
   q->comp.id_num = -1;
 
@@ -3464,6 +3473,7 @@ static drawComp* dupDrawComp (int type, drawComp* comp)
   ncomp->comp.code[0] = (char *)0;
   ncomp->comp.code[1] = (char *)0;
   ncomp->comp.code[2] = (char *)0;
+  ncomp->comp.code[3] = (char *)0;
   ncomp->editable = comp->editable;
   ncomp->selected = comp->selected;
   ncomp->scripts = 0;
@@ -4865,6 +4875,10 @@ void free_daqcomp_res (daqComp* comp)
   if (comp->code[2]){
     free (comp->code[2]);
     comp->code[2] = (char *)0;
+  }
+  if (comp->code[3]){
+    free (comp->code[3]);
+    comp->code[3] = (char *)0;
   }
 }
 

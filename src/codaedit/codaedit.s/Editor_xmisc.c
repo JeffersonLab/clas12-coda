@@ -214,14 +214,16 @@ resize_comp (Widget w, XtPointer data, XtPointer callback_data)
     }
   }
 
-  if(num_ports > 1){
-    for(i=1; i < num_ports; i++){
+  if(num_ports > 1)
+  {
+    for(i=1; i < num_ports; i++)
+    {
       port = &(comp->ip_port[i]);
       port->left_x = comp->x;
       port->left_y = comp->y + i*comp->height + 3*comp->height/8.0;
       port->right_x = comp->x + 7*comp->width/8.0;
       port->right_y = port->left_y;
-      port->row = comp->row + 1;
+      port->row = comp->row + i; //AI: was '+1', AI corrected it
       port->col = comp->col;
       port->width = comp->width/8.0;
       port->height = comp->height/4.0;
@@ -839,53 +841,80 @@ setup_comp_attr(Widget w, XtPointer data, XtPointer callback_data)
     daq->code[1] = 0;
   XtFree(str);
 
+  /**********************/
+  /* rol3 for ROCs, etc */
+
   if(daq->code[2] != NULL)
   {
     free(daq->code[2]);
     daq->code[2] = 0;
   }
 
+  str = XmTextFieldGetString(widgets->code_widget[2]);
+  //printf("setup_comp_attr: coda_widget[2] (ROL3) >%s<\n",str);
+
+  if (str && *str)
+    daq->code[2] = strsave(str);
+  else
+    daq->code[2] = 0;
+  XtFree(str);
+
+  if(daq->code[3] != NULL)
+  {
+    free(daq->code[3]);
+    daq->code[3] = 0;
+  }
 
 
   
   /********************************************/
   /* type for ROCs (TS/ROC/etc), if specified */
 
-  str = XmTextFieldGetString(widgets->code_widget[2]);
-  //printf("setup_comp_attr: coda_widget[2] (TYPE) >%s<\n",str);
+  str = XmTextFieldGetString(widgets->code_widget[3]);
+  daq->code[3] = 0;
+  //printf("setup_comp_attr: coda_widget[3] (TYPE) >%s<\n",str);
 
-  //if type defined, use it
-  if (str && *str)
+  if (str && !isEmptyLine(str))
   {
-    daq->code[2] = strsave(str);
-    if(daq->type == CODA_ROC || daq->type == CODA_TRIG || daq->type == CODA_TSROC)
+    if (daq->type == CODA_ROC || daq->type == CODA_TRIG || daq->type == CODA_TSROC)
     {
 #ifdef _CODA_DEBUG
-      printf("\nSUBTYPE >%s<\n\n",daq->code[2]);
+      printf("\nSUBTYPE >%s<\n\n", str);
 #endif
-      /*change component type to specified in config gui*/
-      if( !strncmp(daq->code[2],"TSROC",5) )    daq->type = CODA_TSROC;
-      else if( !strncmp(daq->code[2],"TS",2) )  daq->type = CODA_TRIG;
-      else if( !strncmp(daq->code[2],"ROC",3) ) daq->type = CODA_ROC;
+      if      (!strncmp(str, "TSROC", 5)) daq->type = CODA_TSROC;
+      else if (!strncmp(str, "TS", 2))    daq->type = CODA_TRIG;
+      else if (!strncmp(str, "ROC", 3))   daq->type = CODA_ROC;
       else
       {
-	printf("ERROR: unknown type, can be 'ROC', 'TS' or 'TSROC' - set type to default CODA_ROC\n");
-	daq->type = CODA_ROC; // set type to default, otherwise previous setting will stick (probably from process table)
+        printf("ERROR: unknown type, can be 'ROC', 'TS' or 'TSROC' - set type to default CODA_ROC\n");
+        daq->type = CODA_ROC;
       }
 #ifdef _CODA_DEBUG
-      printf("++++++++++ COMP_TYPE >%s< -> set daq->type=%d\n",daq->code[2],daq->type);
+      printf("++++++++++ COMP_TYPE >%s< -> set daq->type=%d\n", str, daq->type);
 #endif
+    }
+    else
+    {
+      int new_type = compTypeInt(str);
+      if (new_type != CODA_UNKNOWN)
+        daq->type = new_type;
     }
   }
   else
   {
-    int comp_exist_in_proc_table = retrieveDaqCompFromProcTable(daq); //sergey: why calling again ?
-    printf("\nsetup_comp_attr: calling retrieveDaqCompFromProcTable() again, it returns %d\n\n",comp_exist_in_proc_table);
-    daq->type = daq->type0;
-    daq->code[2] = 0;
+    if (daq->type == CODA_ROC || daq->type == CODA_TRIG || daq->type == CODA_TSROC)
+    {
+      int comp_exist_in_proc_table = retrieveDaqCompFromProcTable(daq);
+      if (comp_exist_in_proc_table == 1)
+        daq->type = daq->type0;
+    }
   }
   XtFree(str);
 
+
+
+
+  
 
   /*sergey: have to check all that ...
 
@@ -930,6 +959,26 @@ setup_comp_attr: calling retrieveDaqCompFromProcTable() again, it returns 0
  *    type == 0 for creation                                         *
  *    type == 1 for later modification                              *
  ********************************************************************/
+
+static const char *
+get_comp_class_name(int type)
+{
+  switch (type)
+  {
+    case CODA_TRIG:  return "TS";
+    case CODA_ROC:   return "ROC";
+    case CODA_TSROC: return "TSROC";
+    case CODA_EB:    return "EB";
+    case CODA_ET:    return "ET";
+    case CODA_ETT:   return "ETT";
+    case CODA_SRO:   return "SRO";
+    case CODA_SPR:   return "SPR";
+    case CODA_L3:    return "L3";
+    case CODA_ER:    return "ER";
+    default:         return NULL;
+  }
+}
+
 static AttrWidgets atw;
 
 static void
@@ -949,14 +998,14 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   ipPort   *port;
   daqComp  *daq;
   Widget   shell, form, sub_form0, sub_form1, sub_form2;
-  Widget   sub_form3, sub_form4, sub_form5, sub_form6;
+  Widget   sub_form3, sub_form4, sub_form5, sub_form6, sub_form7;
   Widget   left_label,sep;
-  Widget   text_w0, text_w1, text_w2, text_w3, text_w4, text_w5, text_w6;
-  Widget   label_w0, label_w1, label_w2, label_w3, label_w4, label_w5, label_w6;
+  Widget   text_w0, text_w1, text_w2, text_w3, text_w4, text_w5, text_w6, text_w7;
+  Widget   label_w0, label_w1, label_w2, label_w3, label_w4, label_w5, label_w6, label_w7;
   XmString t;
   Dimension wwd;
   char     hname[80];
-  char     *rols[3];
+  char     *rols[MAX_NUM_ROLS];
 
 
 #ifdef _CODA_DEBUG
@@ -1244,6 +1293,50 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   XtManageChild(sub_form6);  
 
 
+  /*Component Type*/
+  XtSetArg(args[ac], XmNtopAttachment, XmATTACH_WIDGET); ac++;
+  XtSetArg(args[ac], XmNtopWidget, sub_form6); ac++;
+  XtSetArg(args[ac], XmNleftAttachment, XmATTACH_FORM); ac++;
+  XtSetArg(args[ac], XmNleftOffset, 5); ac++;
+  XtSetArg(args[ac], XmNrightAttachment, XmATTACH_FORM); ac++;  
+  XtSetArg(args[ac], XmNrightOffset, 5); ac++;
+  sub_form7 = XtCreateWidget("sub_form", xmFormWidgetClass,
+			     form, args, ac);
+  ac = 0;
+  t = XmStringCreateSimple("Component Type:");
+  XtSetArg(args[ac], XmNtopAttachment, XmATTACH_FORM); ac++;
+  XtSetArg(args[ac], XmNbottomAttachment, XmATTACH_FORM); ac++;
+  XtSetArg(args[ac], XmNleftAttachment, XmATTACH_FORM); ac++;
+  XtSetArg(args[ac], XmNleftOffset, 5); ac++;
+  XtSetArg(args[ac], XmNrightAttachment, XmATTACH_POSITION); ac++;
+  XtSetArg(args[ac], XmNrightPosition, 20); ac++;
+  XtSetArg(args[ac], XmNlabelString, t); ac++;
+  XtSetArg(args[ac], XmNalignment, XmALIGNMENT_END); ac++;
+  label_w7 = XtCreateManagedWidget("left_label", xmLabelWidgetClass,
+				     sub_form7, args, ac);
+  ac = 0;
+  XmStringFree(t);  
+  XtSetArg(args[ac], XmNtopAttachment, XmATTACH_FORM); ac++;
+  XtSetArg(args[ac], XmNbottomAttachment, XmATTACH_FORM); ac++;
+  XtSetArg(args[ac], XmNleftAttachment, XmATTACH_WIDGET); ac++;
+  XtSetArg(args[ac], XmNleftWidget, label_w7); ac++;
+  XtSetArg(args[ac], XmNleftOffset, 2); ac++;
+  XtSetArg(args[ac], XmNrightAttachment, XmATTACH_FORM); ac++;
+  XtSetArg(args[ac], XmNrightOffset, 5); ac++;  
+  text_w7 = XtCreateManagedWidget("text_window7", xmTextFieldWidgetClass,
+				  sub_form7, args, ac);
+  ac = 0;
+
+
+  int show_comp_type = (comp->comp.type == CODA_ROC || comp->comp.type == CODA_TRIG ||
+                      comp->comp.type == CODA_TSROC || comp->comp.type == CODA_EB ||
+                      comp->comp.type == CODA_ET || comp->comp.type == CODA_ETT ||
+                      comp->comp.type == CODA_SRO || comp->comp.type == CODA_SPR ||
+                      comp->comp.type == CODA_L3 || comp->comp.type == CODA_ER);
+  
+  if (show_comp_type) XtManageChild(sub_form7);
+
+
 
 
 
@@ -1263,11 +1356,18 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
 
   atw.code_widget[0] = text_w4;
   atw.code_widget[1] = text_w5;
-  atw.code_widget[2] = text_w6;    
+  atw.code_widget[2] = text_w6;
+  atw.code_widget[3] = text_w7;
   atw.comp = comp;
 
   XtSetArg(args[ac], XmNtopAttachment, XmATTACH_WIDGET); ac++;
-  XtSetArg(args[ac], XmNtopWidget, sub_form6); ac++;
+  
+  if (show_comp_type)
+    XtSetArg(args[ac], XmNtopWidget, sub_form7);
+  else
+    XtSetArg(args[ac], XmNtopWidget, sub_form6);
+
+  ac++;
   XtSetArg(args[ac], XmNtopOffset, 10); ac++;
   XtSetArg(args[ac], XmNleftAttachment, XmATTACH_FORM); ac++;
   XtSetArg(args[ac], XmNleftOffset, 2); ac++;
@@ -1353,6 +1453,8 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
 		(XtPointer)XmTRAVERSE_NEXT_TAB_GROUP);
   XtAddCallback(text_w6, XmNactivateCallback, codaXmProcessTraversal,
 		(XtPointer)XmTRAVERSE_NEXT_TAB_GROUP);
+  XtAddCallback(text_w7, XmNactivateCallback, codaXmProcessTraversal,
+		(XtPointer)XmTRAVERSE_NEXT_TAB_GROUP);
 
 
   /* OK button callback */
@@ -1370,7 +1472,7 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
   /****************************************************************/
   /* customize attributes for different component types if needed */
 
-  for (i = 0; i < 3; i++)
+  for (i = 0; i < MAX_NUM_ROLS; i++)
   {
     if(comp->comp.code[i] != NULL) XmTextFieldSetString(atw.code_widget[i], comp->comp.code[i]);
   }
@@ -1407,110 +1509,129 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
 
     /*sergey: for CODA_ROC and CODA_TRIG suggests default readout lists,
       user can change it if necessary*/
-
-#ifdef _CODA_DEBUG
-    printf("444\n");fflush(stdout);
-#endif
-    if(comp->comp.code[0] == NULL)
     {
-#ifdef _CODA_DEBUG
-      printf("5\n");fflush(stdout);
-#endif
-      for(i=0; i<3; i++) rols[i] = (char *) calloc(128,1);
-#ifdef _CODA_DEBUG
-      printf("6\n");fflush(stdout);
-#endif
+      char *def_class = "ROC";
       if(comp->comp.type == CODA_TRIG)
       {
-        res = getDefaultCodeFromDbase ("TS", rols);
+        def_class = "TS";
       }
-      else
+      else if(comp->comp.type == CODA_TSROC)
       {
-
-	/*
-        res = getDefaultCodeFromDbase ("ROC", rols);
-	*/
-
-	/* distinguish ROC and VTP by name: VTP names ends on 'vtp' */
-        /* we can do it only if ROC name is set already (when component is selected from existing components menu) */
-
-        if(comp->comp.node_name != NULL)
-	{
-          int len;
-          char tmp[128];
-
-#ifdef _CODA_DEBUG
-          printf("ROC name 1 >%s<\n",comp->comp.node_name);
-#endif
-          /* get last 3 characters */
-          len = strlen(comp->comp.node_name);
-#ifdef _CODA_DEBUG
-          printf("len=%d\n",len);
-#endif
-          sprintf(tmp,"%s",comp->comp.node_name+(len-3));
-#ifdef _CODA_DEBUG
-          printf("tmp=>%s<\n",tmp);
-#endif
-
-          if(!strncmp(tmp,"vtp",3)) res = getDefaultCodeFromDbase ("VTP", rols);
-          else                      res = getDefaultCodeFromDbase ("ROC", rols);
-	}
-        else
-	{
-          res = getDefaultCodeFromDbase ("ROC", rols);
-	}
+        def_class = "TSROC";
+      }      
+      else if(comp->comp.node_name != NULL)
+      {
+        /* distinguish ROC and VTP by name: VTP names end on 'vtp' */
+        int len = strlen(comp->comp.node_name);
+        if(len >= 3 && !strncmp(comp->comp.node_name + (len - 3), "vtp", 3))
+          def_class = "VTP";
       }
+
+
+      
 #ifdef _CODA_DEBUG
-      printf("7\n");fflush(stdout);
+      printf("444\n");fflush(stdout);
 #endif
+      if(comp->comp.code[0] == NULL)
+      {
+        for(i=0; i<MAX_NUM_ROLS; i++) rols[i] = (char *) calloc(128,1);
+        res = getDefaultCodeFromDbase (def_class, rols);
 
 #if 1
-      if(res==0)
-      {
+        if(res==0)
+        {
 #ifdef _CODA_DEBUG
-	printf("--> rols[0] >%s< rols[1] >%s<\n",rols[0],rols[1]);
+          printf("--> rols[0] >%s< rols[1] >%s< rols[2] >%s< rols[3] >%s<\n",rols[0],rols[1],rols[2],rols[3]);
 #endif
-        XmTextFieldSetString(atw.code_widget[0], rols[0]);
-        XmTextFieldSetString(atw.code_widget[1], rols[1]);
-        XmTextFieldSetString(atw.code_widget[2], rols[2]);
+          /* handle legacy 3-field defaults where Type was in rols[2] */
+          if( (rols[3] == NULL || rols[3][0] == '\0') && rols[2] != NULL &&
+              ( !strcmp(rols[2],"TSROC") || !strcmp(rols[2],"TS") || !strcmp(rols[2],"ROC") ) )
+          {
+            if(rols[3]) free(rols[3]);
+            rols[3] = rols[2];
+            rols[2] = NULL;
+          }
+          for(i=0; i<MAX_NUM_ROLS; i++)
+            if(rols[i] != NULL) XmTextFieldSetString(atw.code_widget[i], rols[i]);
+        }
+#endif
+        for(i=0; i<MAX_NUM_ROLS; i++) if(rols[i]) free(rols[i]);
       }
-#endif
-      //printf("8\n");fflush(stdout);
-      for(i=0; i<3; i++) free(rols[i]);
-      //printf("9\n");fflush(stdout);
-    }
 
+      /*sergey*/
 
-
-
-
-
-    
-
-    /*sergey*/
-
-    /* replace label 'Readout List 3' by desired one */
-    t = XmStringCreateSimple("Type (TS/ROC/TSROC):");
-    ac = 0;
-    XtSetArg(args[ac], XmNlabelString, t); ac++;
-    XtSetValues (label_w6, args, ac);
-    XmStringFree(t);
-#ifdef _CODA_DEBUG
-    if(comp->comp.code[2] != NULL) printf("TS/ROC/etc: comp->comp.code[2] = >%s<\n",comp->comp.code[2]);fflush(stdout);
-#endif
-    if(comp->comp.code[2] != NULL)
-    {
-      if( (!strncmp(comp->comp.code[2],"TSROC",5)) || (!strncmp(comp->comp.code[2],"TS",2)) || (!strncmp(comp->comp.code[2],"ROC",3)) )
+      /* handle legacy 3-field config where Type was in code[2] */
+      if( comp->comp.code[3] == NULL && comp->comp.code[2] != NULL &&
+          ( !strcmp(comp->comp.code[2],"TSROC") || !strcmp(comp->comp.code[2],"TS") || !strcmp(comp->comp.code[2],"ROC") ) )
       {
-        XmTextFieldSetString(text_w6, comp->comp.code[2]);
-      }
-      else
-      {
+        comp->comp.code[3] = comp->comp.code[2];
         comp->comp.code[2] = NULL;
-	XtVaSetValues(text_w6, XmNvalue, "", NULL);
+        XtVaSetValues(text_w6, XmNvalue, "", NULL);
       }
+
+      t = XmStringCreateSimple("Component Type:");
+      ac = 0;
+      XtSetArg(args[ac], XmNlabelString, t); ac++;
+      XtSetValues (label_w7, args, ac);
+      XmStringFree(t);
+#ifdef _CODA_DEBUG
+      if(comp->comp.code[3] != NULL) printf("TS/ROC/etc: comp->comp.code[3] = >%s<\n",comp->comp.code[3]);fflush(stdout);
+#endif
+      if(comp->comp.code[3] != NULL)
+      {
+        if( (!strncasecmp(comp->comp.code[3],"TSROC",5)) || (!strncasecmp(comp->comp.code[3],"TS",2)) || (!strncasecmp(comp->comp.code[3],"ROC",3)) )
+        {
+          XmTextFieldSetString(text_w7, comp->comp.code[3]);
+        }
+        else
+        {
+          free(comp->comp.code[3]);
+          comp->comp.code[3] = NULL;
+          XtVaSetValues(text_w7, XmNvalue, "", NULL);
+        }
+      }
+
+
+
+      
+      /* if Component Type was not set from config table, fill it from defaults table */
+
+      
+#if 0
+      if(comp->comp.code[0] != NULL && (comp->comp.code[3] == NULL || comp->comp.code[3][0] == '\0'))
+      {
+        for(i=0; i<MAX_NUM_ROLS; i++) rols[i] = (char *) calloc(128,1);
+        res = getDefaultCodeFromDbase (def_class, rols);
+        if(res==0)
+        {
+          if( (rols[3] == NULL || rols[3][0] == '\0') && rols[2] != NULL &&
+              ( !strcmp(rols[2],"TSROC") || !strcmp(rols[2],"TS") || !strcmp(rols[2],"ROC") ) )
+          {
+            if(rols[3]) free(rols[3]);
+            rols[3] = rols[2];
+            rols[2] = NULL;
+          }
+          if(rols[3] != NULL && rols[3][0] != '\0')
+            XmTextFieldSetString(text_w7, rols[3]);
+        }
+        for(i=0; i<MAX_NUM_ROLS; i++) if(rols[i]) free(rols[i]);
+      }
+#endif
+
+
+      
+
+      
+      /* if any of Readout List 1/2/3 fields are empty, fill with "none none" */
+      for(i=0; i<3; i++)
+      {
+        char *val = XmTextFieldGetString(atw.code_widget[i]);
+        if(val == NULL || isEmptyLine(val))
+          XmTextFieldSetString(atw.code_widget[i], "none none");
+        if(val) XtFree(val);
+      }
+      //else XmTextFieldSetString(text_w7, "ROC");
     }
-    //else XmTextFieldSetString(text_w6, "ROC");
     
     //comp->comp.type == CODA_TRIG
 
@@ -1965,6 +2086,51 @@ popup_comp_attributes(drawComp* comp, Widget base, XEvent* event, int type)
 
     XmTextFieldSetString(text_w3, "N/A");
   }
+
+  /*AI*/
+  /* Fill 'Component Type:' from 'defaults' table if still empty (new EB/ET/ETT/SRO/SPR/L3/ER, etc.)
+    It does not overwrite text_w4/text_w5/text_w6 (so EB keeps "CODA", ET keeps "1000" / "50000", SRO/SPR keep their fields, etc.).
+    It only fills text_w7 (Component Type:) when it is still empty, using rols[3] from defaults (or rols[0] if defaults just stores {EB}),
+      and falls back to def_class ("EB", "ET", "ETT", ...) if defaults doesn't have an entry for that class.
+  */
+  if (show_comp_type)
+  {
+    char *cur_type = XmTextFieldGetString(text_w7);
+    if (cur_type == NULL || isEmptyLine(cur_type))
+    {
+      const char *def_class = get_comp_class_name(comp->comp.type);
+      if (type != 0)
+      {
+        /* Existing component: show its actual type from the config table's 'type' column */
+        if (def_class != NULL)
+          XmTextFieldSetString(text_w7, (char *)def_class);
+      }
+      else if (def_class != NULL)
+      {
+        /* New component: fill Component Type from 'defaults' table (fallback to button class) */
+        for (i = 0; i < MAX_NUM_ROLS; i++) rols[i] = (char *)calloc(128, 1);
+        res = getDefaultCodeFromDbase((char *)def_class, rols);
+        if (res == 0)
+        {
+          if (rols[3] != NULL && rols[3][0] != '\0')
+            XmTextFieldSetString(text_w7, rols[3]);
+          else if (compTypeInt(rols[0]) != CODA_UNKNOWN)
+            XmTextFieldSetString(text_w7, rols[0]);
+          else
+            XmTextFieldSetString(text_w7, (char *)def_class);
+        }
+        else
+        {
+          XmTextFieldSetString(text_w7, (char *)def_class);
+        }
+        for (i = 0; i < MAX_NUM_ROLS; i++) if (rols[i]) free(rols[i]);
+      }
+    }
+    if (cur_type) XtFree(cur_type);
+  }
+  /*AI*/
+
+
   
   if(comp->comp.id_num >= 0){
     char     *temp = (char *) calloc(1,200);
